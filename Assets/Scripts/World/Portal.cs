@@ -1,44 +1,15 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using Fantasy.Data;
 using Fantasy.Player;
 
 namespace Fantasy.World
 {
-    /// <summary>장면을 넘어갈 때 플레이어 데이터를 메모리로 넘겨 주는 정거장.</summary>
-    public static class MapTransition
-    {
-        /// <summary>다음 장면이 시작할 때 적용할 플레이어 데이터. 없으면 null.</summary>
-        public static PlayerSave Pending;
-
-        /// <summary>저장 데이터를 들고 장면을 불러온다. 장면이 없으면 false.</summary>
-        public static bool Go(PlayerSave data, string scene)
-        {
-            if (!Application.CanStreamedLevelBeLoaded(scene))
-            {
-                Debug.LogWarning($"'{scene}' 장면이 Build Settings 에 없습니다.");
-                return false;
-            }
-            Pending = data;
-            ScreenFader.FadeOutThen(() => SceneManager.LoadScene(scene));   // 화면이 검어진 뒤 장면 전환
-            return true;
-        }
-
-        /// <summary>대기 중인 데이터를 꺼내고 비운다.</summary>
-        public static bool TryConsume(out PlayerSave data)
-        {
-            data = Pending; Pending = null;
-            return data != null;
-        }
-    }
-
     /// <summary>
     /// 다른 맵으로 가는 문. 플레이어가 영역 안에 들어서면 자동으로 이동한다.
-    /// 이동할 때 직업·레벨·경험치·HP/MP 를 그대로 가져가고 arrival 위치에서 시작한다.
+    /// 같은 장면에서 맵만 바뀌므로 직업·레벨·경험치·HP/MP 가 그대로 유지되고, arrival 위치에서 시작한다.
     /// </summary>
     public class Portal : MonoBehaviour
     {
-        public string targetScene;
+        public string targetMap;
         public string label;
         /// <summary>도착 맵에서의 시작 위치.</summary>
         public Vector3 arrival;
@@ -100,11 +71,9 @@ namespace Fantasy.World
             if (_player == null || !_player.Ready || _player.Dead) return;
             if (!Contains(_player.transform.position)) return;
 
+            if (MapLoader.Instance == null) return;
             _used = true;
-            var data = _player.ToSave();
-            data.mapId = targetScene;
-            data.posX = arrival.x; data.posY = arrival.y; data.posZ = arrival.z;
-            if (!MapTransition.Go(data, targetScene)) _used = false;
+            MapLoader.Instance.Go(targetMap, arrival);
         }
 
         void OnGUI()

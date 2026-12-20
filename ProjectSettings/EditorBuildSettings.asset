@@ -6,11 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Forest.unity
-    guid: cac44ca2b381f7e43a439becbdc0a589
-  - enabled: 1
-    path: Assets/Scenes/Plateau.unity
-    guid: cff934cc7d25585489a417c4f6f3c467
+    path: Assets/Scenes/Field.unity
+    guid: a64166280d299e444803d42e6e2d2653
   - enabled: 1
     path: Assets/Scenes/TestPlateau.unity
     guid: 60aa640fa111a7a4c8de3faa3cd88217

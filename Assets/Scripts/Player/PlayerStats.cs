@@ -31,21 +31,15 @@ namespace Fantasy.Player
             Recalc(true);
         }
 
-        void Start()
-        {
-            // 포탈로 넘어온 경우 이전 맵의 플레이어 데이터를 이어받는다
-            if (Fantasy.World.MapTransition.TryConsume(out var carried)) ApplySave(carried);
-        }
-
         public bool LoadSaved()
         {
             var s = SaveSystem.Load();
             if (s == null || Db.Find(s.classId) == null) return false;
-            // 저장한 맵이 지금 맵과 다르면 그 맵으로 가서 이어받는다
-            string cur = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-            if (!string.IsNullOrEmpty(s.mapId) && !string.Equals(s.mapId, cur, System.StringComparison.OrdinalIgnoreCase)
-                && Fantasy.World.MapTransition.Go(s, s.mapId)) return true;
             ApplySave(s);
+            // 저장한 맵이 지금 맵과 다르면 그 맵으로 옮긴다(화면 암전 후 저장 위치에서 시작)
+            var loader = Fantasy.World.MapLoader.Instance;
+            if (loader != null && !string.IsNullOrEmpty(s.mapId) && s.mapId != loader.CurrentId && Fantasy.World.MapLoader.Exists(s.mapId))
+                loader.Go(s.mapId, new Vector3(s.posX, s.posY, s.posZ));
             return true;
         }
 
@@ -60,14 +54,14 @@ namespace Fantasy.Player
             cc.enabled = false; transform.position = new Vector3(s.posX, s.posY, s.posZ); cc.enabled = true;
         }
 
-        /// <summary>현재 상태를 저장 데이터로 만든다. 맵 이름은 지금 장면 이름.</summary>
+        /// <summary>현재 상태를 저장 데이터로 만든다. mapId 는 지금 맵 id(맵 로더가 없으면 장면 이름).</summary>
         public PlayerSave ToSave()
         {
             var p = transform.position;
             return new PlayerSave
             {
                 classId = Class.id, level = Level, exp = CurExp, hp = Hp, mp = Mp,
-                mapId = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
+                mapId = Fantasy.World.MapLoader.Instance != null ? Fantasy.World.MapLoader.Instance.CurrentId : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
                 posX = p.x, posY = p.y, posZ = p.z
             };
         }

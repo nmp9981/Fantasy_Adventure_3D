@@ -7,99 +7,194 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Fantasy.Combat;
 using Fantasy.Player;
+using Fantasy.World;
 
 namespace Fantasy.Tests
 {
-    /// <summary>첫 맵 '고원'의 구조(바닥·경계·발판 높이·몬스터 배치)를 확인한다.</summary>
+    /// <summary>필드 장면을 열고 맵을 불러오는 도우미.</summary>
+    public static class FieldHelper
+    {
+        public static PlayerStats Stats => UnityEngine.Object.FindFirstObjectByType<PlayerStats>();
+        public static MapLoader Loader => MapLoader.Instance;
+
+        /// <summary>Field 장면을 열고(처음 맵 자동 로드 포함) 지정한 맵을 불러온다.</summary>
+        public static IEnumerator Open(string mapId)
+        {
+            yield return SceneManager.LoadSceneAsync("Field");
+            yield return null; yield return null;
+            if (mapId != null) { Assert.IsTrue(Loader.Load(mapId), $"맵 {mapId} 를 불러와야 한다"); yield return null; yield return null; }
+        }
+
+        public static void Teleport(PlayerStats s, Vector3 pos)
+        {
+            var cc = s.GetComponent<CharacterController>();
+            cc.enabled = false; s.transform.position = pos; cc.enabled = true;
+        }
+
+        public static Portal PortalIn(string name)
+        {
+            foreach (var p in UnityEngine.Object.FindObjectsByType<Portal>(FindObjectsSortMode.None))
+                if (p.name == name) return p;
+            return null;
+        }
+
+        public static float TopOf(string n) => GameObject.Find(n).GetComponent<Collider>().bounds.max.y;
+    }
+
+    /// <summary>JSON 맵 데이터로 지은 두 맵(숲, 고원)의 구조를 확인한다.</summary>
     public class MapTests
     {
-        PlayerStats _stats;
+        static readonly (string id, int monsters)[] Maps = { ("forest", 12), ("plateau", 11) };
 
-        IEnumerator Load()
+        [UnityTest]
+        public IEnumerator Field_StartsInForest_ByDefault()
         {
-            yield return SceneManager.LoadSceneAsync("Plateau");
-            yield return null; yield return null;
-            _stats = UnityEngine.Object.FindFirstObjectByType<PlayerStats>();
+            yield return FieldHelper.Open(null);
+            Assert.AreEqual("forest", FieldHelper.Loader.CurrentId, "게임은 숲에서 시작해야 한다");
+            Assert.AreEqual("Field", GameBootstrap.GameScene);
         }
 
         [UnityTest]
-        public IEnumerator Plateau_LoadsWithOnePlayerCameraHud_AndMonsters()
+        public IEnumerator EveryMap_HasOnePlayerCameraHud_AndItsMonsters()
         {
-            yield return Load();
-            Assert.IsNotNull(_stats, "플레이어가 있어야 한다");
-            Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<PlayerStats>(FindObjectsSortMode.None).Length);
-            Assert.IsNotNull(UnityEngine.Object.FindFirstObjectByType<FollowCamera>());
-            Assert.IsNotNull(UnityEngine.Object.FindFirstObjectByType<Fantasy.UI.GameHUD>());
-            Assert.AreEqual(11, Enemy.All.Count, "슬라임 11마리(세 무리)가 있어야 한다");
+            foreach (var (id, monsters) in Maps)
+            {
+                yield return FieldHelper.Open(id);
+                Assert.AreEqual(id, FieldHelper.Loader.CurrentId);
+                Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<PlayerStats>(FindObjectsSortMode.None).Length, id);
+                Assert.IsNotNull(UnityEngine.Object.FindFirstObjectByType<FollowCamera>(), id);
+                Assert.IsNotNull(UnityEngine.Object.FindFirstObjectByType<Fantasy.UI.GameHUD>(), id);
+                Assert.AreEqual(monsters, Enemy.All.Count, $"{id}: 슬라임 수");
+            }
         }
 
         [UnityTest]
-        public IEnumerator Plateau_EverythingStandsOnGround()
+        public IEnumerator SwitchingMaps_LeavesNothingBehind()
         {
-            yield return Load();
-            var points = new System.Collections.Generic.List<Vector3> { _stats.transform.position };
-            foreach (var e in Enemy.All) points.Add(e.transform.position);
-            foreach (var p in points)
-                Assert.IsTrue(Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var hit, 4f),
-                    $"{p} 아래에 바닥이 있어야 한다");
+            yield return FieldHelper.Open("forest");
+            int forestEnemies = Enemy.All.Count;
+            FieldHelper.Loader.Load("plateau"); yield return null; yield return null;
+            Assert.AreEqual(11, Enemy.All.Count, "이전 맵의 몬스터가 남으면 안 된다");
+            Assert.IsNull(GameObject.Find("Map_forest"), "이전 맵 루트가 지워져야 한다");
+            Assert.IsNull(GameObject.Find("Stump1"), "숲 지형이 남아 있으면 안 된다");
+            FieldHelper.Loader.Load("forest"); yield return null; yield return null;
+            Assert.AreEqual(forestEnemies, Enemy.All.Count);
+            Assert.IsNull(GameObject.Find("PlatformL"), "고원 지형이 남아 있으면 안 된다");
         }
 
         [UnityTest]
-        public IEnumerator Plateau_IsEnclosed_OnAllFourSides()
+        public IEnumerator UnknownMap_IsRefused_AndCurrentMapStays()
         {
-            yield return Load();
-            Vector3 o = new Vector3(0, 1.5f, 0);
-            foreach (var dir in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
-                Assert.IsTrue(Physics.Raycast(o, dir, out var hit, 70f), $"{dir} 방향이 막혀 있어야 한다");
+            yield return FieldHelper.Open("plateau");
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("맵 'nowhere'"));
+            Assert.IsFalse(FieldHelper.Loader.Load("nowhere"));
+            Assert.AreEqual("plateau", FieldHelper.Loader.CurrentId);
+            Assert.IsFalse(MapLoader.Exists("nowhere"));
+            Assert.IsTrue(MapLoader.Exists("forest") && MapLoader.Exists("plateau"));
         }
 
         [UnityTest]
-        public IEnumerator Plateau_PlatformSteps_AreWithinJumpHeight()
+        public IEnumerator EveryMap_EverythingStandsOnGround()
         {
-            yield return Load();
-            float jump = _stats.GetComponent<PlayerController>().jumpHeight;      // 1.6
-            float TopOf(string n) { var c = GameObject.Find(n).GetComponent<Collider>(); return c.bounds.max.y; }
-
-            Assert.LessOrEqual(TopOf("Step1"), jump - 0.3f, "첫 디딤돌은 점프로 올라갈 수 있어야 한다");
-            Assert.LessOrEqual(TopOf("Step2") - TopOf("Step1"), jump - 0.3f);
-            Assert.LessOrEqual(TopOf("PlatformL"), jump - 0.3f);
-            Assert.LessOrEqual(TopOf("PlatformR1"), jump - 0.3f);
-            Assert.LessOrEqual(TopOf("PlatformR2") - TopOf("PlatformR1"), jump - 0.3f, "2단 고지의 높이 차도 점프 범위 안이어야 한다");
+            foreach (var (id, _) in Maps)
+            {
+                yield return FieldHelper.Open(id);
+                var points = new System.Collections.Generic.List<Vector3> { FieldHelper.Stats.transform.position };
+                foreach (var e in Enemy.All) points.Add(e.transform.position);
+                foreach (var p in points)
+                    Assert.IsTrue(Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out _, 4f), $"{id}: {p} 아래에 바닥이 있어야 한다");
+            }
         }
 
         [UnityTest]
-        public IEnumerator Plateau_SpawnsAtLeftEnd_AndCairnIsSolid()
+        public IEnumerator EveryMap_IsEnclosed_OnAllFourSides()
         {
-            yield return Load();
-            Assert.Less(_stats.transform.position.x, -30f, "왼쪽 끝에서 시작해야 한다");
-            Assert.IsTrue(Physics.Raycast(new Vector3(0, 2f, 3f), Vector3.forward, out var hit, 10f), "돌무더기에 충돌체가 있어야 한다");
+            foreach (var (id, _) in Maps)
+            {
+                yield return FieldHelper.Open(id);
+                var o = new Vector3(0, 1.5f, -2f);
+                foreach (var dir in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
+                    Assert.IsTrue(Physics.Raycast(o, dir, out _, 80f), $"{id}: {dir} 방향이 막혀 있어야 한다");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EveryMap_SpawnsAtLeftEnd()
+        {
+            foreach (var (id, _) in Maps)
+            {
+                yield return FieldHelper.Open(id);
+                Assert.Less(FieldHelper.Stats.transform.position.x, -30f, $"{id}: 왼쪽 끝에서 시작해야 한다");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Plateau_Steps_AreWithinJumpHeight_AndCairnIsSolid()
+        {
+            yield return FieldHelper.Open("plateau");
+            float jump = FieldHelper.Stats.GetComponent<PlayerController>().jumpHeight - 0.3f;
+            var T = (Func<string, float>)FieldHelper.TopOf;
+            Assert.LessOrEqual(T("Step1"), jump);
+            Assert.LessOrEqual(T("Step2") - T("Step1"), jump);
+            Assert.LessOrEqual(T("PlatformL"), jump);
+            Assert.LessOrEqual(T("PlatformR1"), jump);
+            Assert.LessOrEqual(T("PlatformR2") - T("PlatformR1"), jump, "2단 고지의 높이 차도 점프 범위 안이어야 한다");
+            Assert.IsTrue(Physics.Raycast(new Vector3(0, 2f, 3f), Vector3.forward, out var hit, 10f));
             StringAssert.Contains("Cairn", hit.collider.name);
         }
 
         [UnityTest]
-        public IEnumerator Screenshots_Plateau()
+        public IEnumerator Forest_Steps_AreWithinJumpHeight_AndHollowTrunkIsSolid()
+        {
+            yield return FieldHelper.Open("forest");
+            float jump = FieldHelper.Stats.GetComponent<PlayerController>().jumpHeight - 0.3f;
+            var T = (Func<string, float>)FieldHelper.TopOf;
+            Assert.LessOrEqual(T("Stump1"), jump);
+            Assert.LessOrEqual(T("Stump2") - T("Stump1"), jump);
+            Assert.LessOrEqual(T("LogPlatform"), jump);
+            Assert.LessOrEqual(T("StumpHill1"), jump);
+            Assert.LessOrEqual(T("StumpHill2") - T("StumpHill1"), jump);
+            Assert.LessOrEqual(T("MossLedge"), jump);
+            Assert.IsTrue(Physics.Raycast(new Vector3(-1.6f, 2f, 3f), Vector3.forward, out var hit, 10f));
+            StringAssert.Contains("HollowTrunk", hit.collider.name);
+        }
+
+        [UnityTest]
+        public IEnumerator Atmosphere_FollowsTheMapTheme()
+        {
+            yield return FieldHelper.Open("forest");
+            Assert.IsTrue(RenderSettings.fog, "숲은 안개가 있어야 한다");
+            Assert.AreEqual(CameraClearFlags.SolidColor, Camera.main.clearFlags);
+            FieldHelper.Loader.Load("plateau"); yield return null;
+            Assert.IsFalse(RenderSettings.fog, "고원에는 안개가 없다");
+            Assert.AreEqual(CameraClearFlags.Skybox, Camera.main.clearFlags);
+        }
+
+        [UnityTest]
+        public IEnumerator Screenshots_Maps()
         {
             string dir = Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
             if (string.IsNullOrEmpty(dir)) Assert.Ignore("FANTASY_SHOT_DIR 이 없어 건너뜀");
             Directory.CreateDirectory(dir);
-            yield return Load();
-            _stats.StartNew("warrior");
-            var cc = _stats.GetComponent<CharacterController>();
-
-            foreach (var (name, x, z) in new[] { ("spawn", -38f, 0f), ("middle", 0f, 0f), ("right", 28f, -2f) })
+            foreach (var id in new[] { "forest", "plateau" })
             {
-                cc.enabled = false; _stats.transform.position = new Vector3(x, 1.2f, z); cc.enabled = true;
-                for (int i = 0; i < 8; i++) yield return null;
-                var cam = Camera.main;
-                var rt = new RenderTexture(1920, 1024, 24);
-                cam.targetTexture = rt; cam.Render();
-                RenderTexture.active = rt;
-                var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
-                tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
-                cam.targetTexture = null; RenderTexture.active = null;
-                File.WriteAllBytes(Path.Combine(dir, $"plateau_{name}.png"), tex.EncodeToPNG());
+                yield return FieldHelper.Open(id);
+                var stats = FieldHelper.Stats; stats.StartNew("warrior");
+                foreach (var (name, x, z) in new[] { ("spawn", -38f, 0f), ("middle", 0f, -1f), ("right", 38f, -2f) })
+                {
+                    FieldHelper.Teleport(stats, new Vector3(x, 1.2f, z));
+                    for (int i = 0; i < 8; i++) yield return null;
+                    var cam = Camera.main;
+                    var rt = new RenderTexture(1920, 1024, 24);
+                    cam.targetTexture = rt; cam.Render();
+                    RenderTexture.active = rt;
+                    var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                    tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+                    cam.targetTexture = null; RenderTexture.active = null;
+                    File.WriteAllBytes(Path.Combine(dir, $"{id}_{name}.png"), tex.EncodeToPNG());
+                }
             }
-            Assert.IsTrue(File.Exists(Path.Combine(dir, "plateau_spawn.png")));
+            Assert.IsTrue(File.Exists(Path.Combine(dir, "forest_spawn.png")));
         }
     }
 }

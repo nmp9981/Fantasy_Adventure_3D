@@ -1,0 +1,490 @@
+{
+ "id": "forest",
+ "name": "속삭이는 숲",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "theme": {
+  "ground": "#429447",
+  "patch": "#66B852",
+  "path": "#8C6647",
+  "patchCount": 30,
+  "patchSeed": 21,
+  "pathAmp": 1.8,
+  "pathFreq": 0.6,
+  "pathPhase": 1.5707963267948966,
+  "pathW": 4.2,
+  "pathD": 3.0,
+  "sky": "#8CBF99",
+  "fog": true,
+  "fogColor": "#8CBF99",
+  "fogStart": 22,
+  "fogEnd": 70,
+  "sunColor": "#E6FFCC",
+  "sunIntensity": 0.95,
+  "sunPitch": 55,
+  "sunYaw": -20,
+  "shadeTint": "#334073",
+  "shadeMix": 0.5
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "TrunkWall",
+   "x": -46,
+   "z": 12,
+   "sx": 4.2,
+   "sz": 4.5,
+   "bottom": 0,
+   "top": 22,
+   "color": "#734C33",
+   "collider": true,
+   "colorAlt": "#54382B",
+   "repeat": 16,
+   "stepX": 6.2,
+   "zAlt": 2,
+   "sxCycle": 0.8,
+   "decor": "bark",
+   "seed": 33
+  },
+  {
+   "kind": "sphere",
+   "name": "Canopy",
+   "x": -46,
+   "y": 18,
+   "z": 10,
+   "sx": 9,
+   "sy": 6,
+   "sz": 6,
+   "color": "#1F7340",
+   "collider": false,
+   "colorAlt": "#38994C",
+   "repeat": 16,
+   "stepX": 6.2,
+   "zAlt": 2
+  },
+  {
+   "kind": "box",
+   "name": "GiantTrunkL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 24,
+   "color": "#734C33",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "GiantTrunkR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 24,
+   "color": "#734C33",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "GiantCanopyL",
+   "x": -46,
+   "y": 20,
+   "z": 0,
+   "sx": 9,
+   "sy": 8,
+   "sz": 26,
+   "color": "#1F7340",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "GiantCanopyR",
+   "x": 46,
+   "y": 20,
+   "z": 0,
+   "sx": 9,
+   "sy": 8,
+   "sz": 26,
+   "color": "#1F7340",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Stump1",
+   "x": -30,
+   "z": 3,
+   "sx": 3,
+   "sz": 3,
+   "bottom": 0,
+   "top": 0.6,
+   "color": "#734C33",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "Stump2",
+   "x": -26,
+   "z": 4.2,
+   "sx": 3,
+   "sz": 3,
+   "bottom": 0,
+   "top": 1.0,
+   "color": "#734C33",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "LogPlatform",
+   "x": -13,
+   "z": 5.5,
+   "sx": 10,
+   "sz": 2.4,
+   "bottom": 0,
+   "top": 1.0,
+   "color": "#54382B",
+   "collider": true,
+   "cap": "#66B852",
+   "capHeight": 0.1
+  },
+  {
+   "kind": "box",
+   "name": "StumpHill1",
+   "x": 14,
+   "z": 5.5,
+   "sx": 9,
+   "sz": 4.5,
+   "bottom": 0,
+   "top": 1.0,
+   "color": "#734C33",
+   "collider": true,
+   "cap": "#66B852",
+   "capHeight": 0.1
+  },
+  {
+   "kind": "box",
+   "name": "StumpHill2",
+   "x": 16.5,
+   "z": 6.5,
+   "sx": 4.5,
+   "sz": 2.8,
+   "bottom": 1.0,
+   "top": 2.0,
+   "color": "#54382B",
+   "collider": true,
+   "cap": "#66B852",
+   "capHeight": 0.1
+  },
+  {
+   "kind": "box",
+   "name": "MossLedge",
+   "x": 30,
+   "z": 5,
+   "sx": 6,
+   "sz": 3.6,
+   "bottom": 0,
+   "top": 1.0,
+   "color": "#8C999E",
+   "collider": true,
+   "cap": "#66B852",
+   "capHeight": 0.1
+  },
+  {
+   "kind": "box",
+   "name": "HollowTrunkL",
+   "x": -1.6,
+   "z": 7,
+   "sx": 2.2,
+   "sz": 3,
+   "bottom": 0,
+   "top": 7,
+   "color": "#734C33",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "HollowTrunkR",
+   "x": 1.6,
+   "z": 7,
+   "sx": 2.2,
+   "sz": 3,
+   "bottom": 0,
+   "top": 7,
+   "color": "#734C33",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "HollowTrunkBack",
+   "x": 0,
+   "z": 8.4,
+   "sx": 5.4,
+   "sz": 0.8,
+   "bottom": 0,
+   "top": 7,
+   "color": "#54382B",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "HollowTrunkTop",
+   "x": 0,
+   "z": 7,
+   "sx": 5.6,
+   "sz": 3,
+   "bottom": 5,
+   "top": 7,
+   "color": "#734C33",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "HollowCrown",
+   "x": 0,
+   "y": 8.5,
+   "z": 7,
+   "sx": 7,
+   "sy": 3.5,
+   "sz": 5,
+   "color": "#1F7340",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "SignPost",
+   "x": -36,
+   "y": 1.0,
+   "z": 4.5,
+   "sx": 0.18,
+   "sy": 1.0,
+   "sz": 0.18,
+   "color": "#734C33",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "SignBoard",
+   "x": -36,
+   "z": 4.5,
+   "sx": 1.8,
+   "sz": 0.12,
+   "bottom": 1.45,
+   "top": 2.35,
+   "color": "#734C33",
+   "collider": false
+  }
+ ],
+ "props": [
+  {
+   "kind": "tree",
+   "count": 14,
+   "seed": 5,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 8.2,
+   "zMax": 9.8,
+   "skipX": 4,
+   "minScale": 0.9,
+   "maxScale": 1.5,
+   "trunkW": 0.7,
+   "trunkH": 1.4,
+   "crownY": 3.6,
+   "crownW": 3.2,
+   "crownH": 3.4,
+   "crown2": false,
+   "colors": [
+    "#734C33",
+    "#1F7340",
+    "#38994C"
+   ]
+  },
+  {
+   "kind": "mushroom",
+   "count": 28,
+   "seed": 6,
+   "zMin": -9,
+   "zMax": 9.5,
+   "avoidZ": 1.5,
+   "minScale": 0.6,
+   "maxScale": 1.4,
+   "colors": [
+    "#E64040",
+    "#F2A633",
+    "#A666D9"
+   ]
+  },
+  {
+   "kind": "fern",
+   "count": 40,
+   "seed": 7,
+   "zMax": 9.5,
+   "minScale": 0.6,
+   "maxScale": 1.2,
+   "colors": [
+    "#38994C",
+    "#1F7340"
+   ]
+  },
+  {
+   "kind": "boulder",
+   "count": 12,
+   "seed": 8,
+   "avoidZ": 2,
+   "minScale": 0.5,
+   "maxScale": 1.2,
+   "colors": [
+    "#8C999E"
+   ]
+  },
+  {
+   "kind": "bush",
+   "count": 16,
+   "seed": 9,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#1F7340",
+    "#38994C"
+   ]
+  },
+  {
+   "kind": "canopy",
+   "count": 14,
+   "seed": 10,
+   "xMin": -46,
+   "xMax": 46,
+   "zMin": 8.6,
+   "zMax": 9.8,
+   "y": 11,
+   "y2": 2.5,
+   "colors": [
+    "#1F7340",
+    "#38994C"
+   ]
+  },
+  {
+   "kind": "vine",
+   "count": 12,
+   "seed": 11,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 9,
+   "y": 12,
+   "colors": [
+    "#38994C"
+   ]
+  },
+  {
+   "kind": "leaf",
+   "count": 70,
+   "seed": 12,
+   "zMax": 9.5,
+   "colors": [
+    "#E68C33",
+    "#F2CC4C",
+    "#BF5933"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 40,
+   "seed": 13,
+   "zMax": 9.5,
+   "colors": [
+    "#66B852",
+    "#38994C"
+   ]
+  },
+  {
+   "kind": "firefly",
+   "count": 26,
+   "seed": 14,
+   "zMin": -6,
+   "zMax": 9,
+   "y": 1,
+   "y2": 4.5,
+   "colors": [
+    "#FFFF8CE6"
+   ]
+  },
+  {
+   "kind": "lightshaft",
+   "count": 6,
+   "seed": 15,
+   "xMin": -34,
+   "xMax": 36,
+   "zMin": 6,
+   "colors": [
+    "#FFF2991C"
+   ]
+  }
+ ],
+ "monsterColor": "#59CCE6",
+ "monsters": [
+  {
+   "x": -22,
+   "z": 1.5
+  },
+  {
+   "x": -19,
+   "z": -2
+  },
+  {
+   "x": -16,
+   "z": 3
+  },
+  {
+   "x": -6,
+   "z": -3
+  },
+  {
+   "x": -3,
+   "z": 1
+  },
+  {
+   "x": 4,
+   "z": -2
+  },
+  {
+   "x": 7,
+   "z": 3
+  },
+  {
+   "x": 24,
+   "z": 0
+  },
+  {
+   "x": 27,
+   "z": -3
+  },
+  {
+   "x": 31,
+   "z": 2
+  },
+  {
+   "x": 35,
+   "z": -1
+  },
+  {
+   "x": 32,
+   "z": 2.5
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_ToPlateau",
+   "x": 44,
+   "z": 0,
+   "target": "plateau",
+   "label": "고원으로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#80E6FF"
+  }
+ ]
+}

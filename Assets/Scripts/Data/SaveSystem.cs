@@ -15,7 +15,7 @@ namespace Fantasy.Data
         public int level = 1;
         public long exp;
         public int hp, mp;
-        /// <summary>저장한 맵의 장면 이름(Forest, Plateau). 비어 있으면 지금 맵에서 이어받는다.</summary>
+        /// <summary>저장한 맵 id(forest, plateau). 비어 있으면 지금 맵에서 이어받는다.</summary>
         public string mapId = "";
         public float posX, posY, posZ;
     }
