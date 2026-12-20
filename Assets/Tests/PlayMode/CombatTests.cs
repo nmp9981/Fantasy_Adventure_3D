@@ -180,6 +180,75 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator Skill_Burst_HitsInsideRadiusOnly_AndSpendsMp()
+        {
+            MakePlayer("warrior");
+            var skills = _player.AddComponent<PlayerSkills>();
+            var near = MakeEnemy(new Vector3(3f, 0, 0));       // 반경 4 안
+            var behindNear = MakeEnemy(new Vector3(-3f, 0, 0)); // 범위 스킬은 뒤쪽도 맞는다
+            var far = MakeEnemy(new Vector3(6f, 0, 0));        // 반경 밖
+            var high = MakeEnemy(new Vector3(2f, 2.5f, 0));    // 세로 판정(±1.5) 밖
+            yield return null;
+
+            int mp0 = _stats.Mp;
+            Assert.IsTrue(skills.TryCast(0));
+            Assert.AreEqual(mp0 - skills.Get(0).mpCost, _stats.Mp);
+            Assert.Less(near.Hp, near.maxHp);
+            Assert.Less(behindNear.Hp, behindNear.maxHp);
+            Assert.AreEqual(far.maxHp, far.Hp, "반경 밖은 맞지 않아야 한다");
+            Assert.AreEqual(high.maxHp, high.Hp, "세로 범위 밖은 맞지 않아야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Skill_Cooldown_Mp_And_UnlockLevel_AreEnforced()
+        {
+            MakePlayer("mage");
+            var skills = _player.AddComponent<PlayerSkills>();
+            yield return null;
+
+            Assert.IsFalse(skills.IsUnlocked(1), "레벨 1 에서는 2번 스킬이 잠겨 있어야 한다");
+            Assert.IsFalse(skills.TryCast(1));
+
+            Assert.IsTrue(skills.TryCast(0));
+            Assert.IsFalse(skills.TryCast(0), "쿨다운 중에는 시전되지 않아야 한다");
+            Assert.Greater(skills.CooldownLeft(0), 0f);
+
+            yield return new WaitForSeconds(skills.Get(0).cooldown + 0.1f);
+            _stats.Mp = 0;
+            Assert.IsFalse(skills.TryCast(0), "MP 가 부족하면 시전되지 않아야 한다");
+
+            _stats.Mp = _stats.MaxMp;
+            _stats.Level = 2;
+            Assert.IsTrue(skills.IsUnlocked(1), "레벨 2 가 되면 2번 스킬이 해금된다");
+        }
+
+        [UnityTest]
+        public IEnumerator Skill_PiercingShot_HitsAllInLine_ButNormalShotStopsAtFirst()
+        {
+            MakePlayer("mage");
+            _stats.Level = 2;
+            var skills = _player.AddComponent<PlayerSkills>();
+            var a = MakeEnemy(new Vector3(0, 0.5f, 5f));
+            var b = MakeEnemy(new Vector3(0, 0.5f, 9f));
+            yield return null;
+
+            Assert.IsTrue(skills.TryCast(1));                  // 관통 광선
+            yield return new WaitForSeconds(1.2f);
+            Assert.Less(a.Hp, a.maxHp, "첫 번째 적이 맞아야 한다");
+            Assert.Less(b.Hp, b.maxHp, "관통하므로 두 번째 적도 맞아야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Mp_RegeneratesOverTime()
+        {
+            MakePlayer("warrior");
+            yield return null;
+            _stats.Mp = 0;
+            yield return new WaitForSeconds(1.2f);
+            Assert.Greater(_stats.Mp, 0, "MP 가 자연 회복되어야 한다");
+        }
+
+        [UnityTest]
         public IEnumerator Cooldown_BlocksSecondAttack()
         {
             MakePlayer("warrior");

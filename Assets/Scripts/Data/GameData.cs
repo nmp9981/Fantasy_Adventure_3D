@@ -30,11 +30,29 @@ namespace Fantasy.Data
     }
 
     [Serializable]
+    public class SkillData
+    {
+        public string id;
+        public string name;
+        public string key;          // 입력 키 이름(UnityEngine.InputSystem.Key), 예: "Z"
+        public int unlockLevel;
+        public int mpCost;
+        public float cooldown;
+        public string type;         // "burst"(주변 범위) | "shot"(전방 투사체)
+        public float power;         // 기본 공격 피해에 곱하는 배율
+        public float radius;        // burst 반경
+        public float range;         // shot 사거리
+        public bool pierce;         // shot 이 적을 관통하는가
+        public string fxColor = "#ffffff";
+    }
+
+    [Serializable]
     public class ClassData
     {
         public string id;
         public string name;
         public AttackData attack;
+        public List<SkillData> skills = new List<SkillData>();
         public StatBlock baseStats;
         public StatBlock perLevel;
         public List<JobData> jobs;

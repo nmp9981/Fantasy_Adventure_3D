@@ -84,6 +84,40 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator Alt_And_Space_Both_Jump()
+        {
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.position = new Vector3(0, -0.5f, 0); floor.transform.localScale = new Vector3(50, 1, 50);
+            MakePlayer("warrior");
+            _player.transform.position = new Vector3(0, 1.2f, 0);
+            yield return new WaitForSeconds(0.6f);          // 바닥에 안착
+            float ground = _player.transform.position.y;
+
+            foreach (var key in new[] { Key.LeftAlt, Key.Space })
+            {
+                float peak = ground;
+                float end = Time.time + 0.5f;
+                Hold(key); yield return null;
+                while (Time.time < end) { Hold(); peak = Mathf.Max(peak, _player.transform.position.y); yield return null; }
+                Assert.Greater(peak - ground, 0.8f, $"{key} 로 점프해야 한다");
+                yield return new WaitForSeconds(0.9f);       // 착지
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SkillKey_Z_CastsAndSpendsMp()
+        {
+            MakePlayer("warrior");
+            var go = new GameObject("TestEnemy"); go.transform.position = new Vector3(2f, 0, 0);
+            var e = go.AddComponent<Enemy>(); e.speed = 0; e.touchDamage = 0;
+            yield return null;
+            int mp0 = _stats.Mp;
+            yield return HoldFor(0.1f, Key.Z);
+            Assert.Less(_stats.Mp, mp0, "Z 키로 스킬이 나가 MP 가 줄어야 한다");
+            Assert.Less(e.Hp, e.maxHp, "범위 스킬이 적을 맞혀야 한다");
+        }
+
+        [UnityTest]
         public IEnumerator LeftCtrl_Attacks_Enemy()
         {
             MakePlayer("warrior");

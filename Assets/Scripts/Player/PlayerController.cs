@@ -27,6 +27,7 @@ namespace Fantasy.Player
             _cc = GetComponent<CharacterController>();
             // 시작할 때 오른쪽(+X)을 본다. 옆면 시점에서 앞모습이 측면으로 보인다.
             if (SideScroll) transform.rotation = Quaternion.LookRotation(Vector3.right);
+            if (GetComponent<PlayerSkills>() == null) gameObject.AddComponent<PlayerSkills>();
             // 시험 장면의 캡슐 대신 사람 모양을 쓴다.
             if (GetComponent<HumanoidModel>() == null)
             {
@@ -66,7 +67,8 @@ namespace Fantasy.Player
                     Quaternion.LookRotation(move), turnSpeed * Time.deltaTime);
 
             if (_cc.isGrounded && _vy < 0f) _vy = -2f;
-            if (_cc.isGrounded && kb.spaceKey.wasPressedThisFrame)
+            bool jumpPressed = kb.spaceKey.wasPressedThisFrame || kb.leftAltKey.wasPressedThisFrame || kb.rightAltKey.wasPressedThisFrame;
+            if (_cc.isGrounded && jumpPressed)
                 _vy = Mathf.Sqrt(jumpHeight * -2f * gravity);
             _vy += gravity * Time.deltaTime;
 

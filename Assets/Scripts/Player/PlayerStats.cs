@@ -76,6 +76,25 @@ namespace Fantasy.Player
             }
         }
 
+        float _mpAcc;
+
+        void Update()
+        {
+            // MP 자연 회복: 초당 최대 MP 의 2%(최소 1)
+            if (!Ready || Dead) return;
+            _mpAcc += Mathf.Max(1f, MaxMp * 0.02f) * Time.deltaTime;
+            int whole = (int)_mpAcc;
+            if (whole > 0) { Mp = Mathf.Min(MaxMp, Mp + whole); _mpAcc -= whole; }
+        }
+
+        /// <summary>MP 가 충분하면 소모하고 true.</summary>
+        public bool SpendMp(int amount)
+        {
+            if (!Ready || Mp < amount) return false;
+            Mp -= amount;
+            return true;
+        }
+
         /// <summary>받는 피해 배율. 0.5 = 몬스터 피해 절반.</summary>
         public float DamageTakenScale = 0.5f;
         /// <summary>피격 직후 무적 시간(초).</summary>
