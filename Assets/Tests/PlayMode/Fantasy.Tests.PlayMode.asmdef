@@ -1,6 +1,6 @@
 {
   "name": "Fantasy.Tests.PlayMode",
-  "references": [ "Fantasy.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+  "references": [ "Fantasy.Runtime", "Unity.InputSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
   "includePlatforms": [],
   "overrideReferences": true,
   "precompiledReferences": [ "nunit.framework.dll" ],

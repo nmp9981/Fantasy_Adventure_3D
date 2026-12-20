@@ -4,13 +4,14 @@ using UnityEngine.InputSystem;
 namespace Fantasy.Player
 {
     /// <summary>
-    /// 횡스크롤식 이동: 좌우 방향키(또는 A/D)로 X 축을 따라 움직이고 이동 방향을 바라본다. Space 로 점프.
-    /// 시작 위치의 Z 에 고정(레인)된다. SideScroll 을 끄면 예전의 카메라 기준 자유 이동으로 돌아간다.
+    /// 이동: 좌우 방향키(또는 A/D)는 X 축, 위아래 방향키(또는 W/S)는 Z 축(깊이) 이동. Space 점프.
+    /// SideScroll 이 켜져 있으면 카메라가 옆면 고정 시점이라 방향이 화면 기준 좌우·앞뒤로 일정하다.
+    /// 끄면 카메라 기준 자유 이동으로 돌아간다.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
     {
-        /// <summary>true 면 횡스크롤(좌우 이동, 옆면 카메라).</summary>
+        /// <summary>true 면 옆면 시점 이동(월드 X/Z 고정 방향).</summary>
         public static bool SideScroll = true;
 
         public float moveSpeed = 6f;
@@ -19,12 +20,13 @@ namespace Fantasy.Player
         public float turnSpeed = 18f;
 
         CharacterController _cc;
-        float _vy, _laneZ;
+        float _vy;
 
         void Awake()
         {
             _cc = GetComponent<CharacterController>();
-            _laneZ = transform.position.z;
+            // 시작할 때 오른쪽(+X)을 본다. 옆면 시점에서 앞모습이 측면으로 보인다.
+            if (SideScroll) transform.rotation = Quaternion.LookRotation(Vector3.right);
             // 시험 장면의 캡슐 대신 사람 모양을 쓴다.
             if (GetComponent<HumanoidModel>() == null)
             {
@@ -34,9 +36,6 @@ namespace Fantasy.Player
             }
         }
 
-        /// <summary>레인의 Z 좌표. 적이 같은 선으로 모여들 때 쓴다.</summary>
-        public float LaneZ => _laneZ;
-
         void Update()
         {
             var kb = Keyboard.current;
@@ -45,17 +44,14 @@ namespace Fantasy.Player
             Vector2 input = Vector2.zero;
             if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) input.x += 1;
             if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) input.x -= 1;
-            if (!SideScroll)
-            {
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) input.y += 1;
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) input.y -= 1;
-            }
+            if (kb.wKey.isPressed || kb.upArrowKey.isPressed) input.y += 1;
+            if (kb.sKey.isPressed || kb.downArrowKey.isPressed) input.y -= 1;
             input = Vector2.ClampMagnitude(input, 1f);
 
             Vector3 move;
             if (SideScroll)
             {
-                move = Vector3.right * input.x;
+                move = new Vector3(input.x, 0f, input.y);     // 오른쪽=+X, 위=+Z(화면 안쪽)
             }
             else
             {
@@ -74,10 +70,7 @@ namespace Fantasy.Player
                 _vy = Mathf.Sqrt(jumpHeight * -2f * gravity);
             _vy += gravity * Time.deltaTime;
 
-            Vector3 velocity = move * moveSpeed + Vector3.up * _vy;
-            if (SideScroll)   // 레인에서 벗어나면 되돌린다
-                velocity.z = Mathf.Clamp((_laneZ - transform.position.z) * 10f, -moveSpeed, moveSpeed);
-            _cc.Move(velocity * Time.deltaTime);
+            _cc.Move((move * moveSpeed + Vector3.up * _vy) * Time.deltaTime);
         }
     }
 }

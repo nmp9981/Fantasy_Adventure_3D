@@ -15,7 +15,13 @@ namespace Fantasy.Player
 
         void LateUpdate()
         {
-            if (target == null) return;
+            // 장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.
+            if (target == null)
+            {
+                var pc = FindFirstObjectByType<PlayerController>();
+                if (pc == null) return;
+                target = pc.transform;
+            }
             var mouse = Mouse.current;
             if (PlayerController.SideScroll)
             {

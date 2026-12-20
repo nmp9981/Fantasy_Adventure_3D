@@ -10,8 +10,15 @@ namespace Fantasy.UI
         public PlayerStats player;
         string _msg; float _msgUntil;
 
+        /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
+        void EnsurePlayer()
+        {
+            if (player == null) player = FindFirstObjectByType<PlayerStats>();
+        }
+
         void Update()
         {
+            EnsurePlayer();
             var kb = Keyboard.current;
             if (kb == null || player == null || !player.Ready) return;
             if (kb.f5Key.wasPressedThisFrame) { player.Save(); Toast("저장했습니다"); }
@@ -23,6 +30,7 @@ namespace Fantasy.UI
 
         void OnGUI()
         {
+            EnsurePlayer();
             if (player == null) return;
             float s = Screen.height / 1024f * 1.0f; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
             float W = Screen.width / s;
@@ -36,7 +44,7 @@ namespace Fantasy.UI
             long need = player.Exp.NeedFor(player.Level);
             Bar(32, 106, 336, "EXP", player.CurExp, need == 0 ? 1 : need, new Color(0.95f, 0.8f, 0.2f));
 
-            GUI.Label(new Rect(20, 144, 600, 24), "← → 이동 / Space 점프 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / F5 저장 / F9 불러오기");
+            GUI.Label(new Rect(20, 144, 600, 24), "방향키 이동(↑↓ 깊이) / Space 점프 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / F5 저장 / F9 불러오기");
             if (player.Dead)
             {
                 GUI.Box(new Rect(W / 2 - 160, 360, 320, 130), "\n부활하시겠습니까?\n(HP·MP 50%로 부활)");

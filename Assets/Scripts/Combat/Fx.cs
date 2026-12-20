@@ -60,7 +60,7 @@ namespace Fantasy.Combat
             var go = new GameObject("FxSlash");
             go.transform.position = origin;       // 높이는 메시가 위아래 height/2 로 가진다
             go.transform.rotation = Quaternion.LookRotation(forward);
-            go.AddComponent<MeshFilter>().sharedMesh = FanMesh(range * VisualScale, height, 140f, 14);
+            go.AddComponent<MeshFilter>().sharedMesh = FanMesh(range * VisualScale, height / 3f, 140f, 14);   // 판정 높이를 3등분한 가운데만 그린다(판정은 그대로)
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = Mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

@@ -39,15 +39,6 @@ namespace Fantasy.Combat
             if (_player == null || !_player.Ready || _player.Dead) return;
 
             Vector3 to = _player.transform.position - transform.position; to.y = 0;
-            // 횡스크롤에서는 플레이어의 레인(Z)으로 서서히 모여들고, 거리는 가로(X)만 본다.
-            var pc = _player.GetComponent<PlayerController>();
-            if (PlayerController.SideScroll && pc != null)
-            {
-                Vector3 p = transform.position;
-                p.z = Mathf.MoveTowards(p.z, pc.LaneZ, speed * Time.deltaTime);
-                transform.position = p;
-                to.z = 0;
-            }
             float d = to.magnitude;
             if (d <= sightRange && d > attackRange)
             {

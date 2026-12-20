@@ -14,7 +14,8 @@ namespace Fantasy.Player
         static readonly Color Boot = new Color(0.35f, 0.22f, 0.15f);
 
         Transform _armL, _armR, _legL, _legR, _head;
-        Renderer[] _outfit = new Renderer[0];
+        Renderer[] _outfit = new Renderer[0], _all = new Renderer[0];
+        PlayerStats _stats; bool _shown = true;
         Material _mat;
         MaterialPropertyBlock _mpb;
         Vector3 _lastPos; float _phase, _walk, _attackT = 1f;
@@ -69,6 +70,8 @@ namespace Fantasy.Player
             Part(head, PrimitiveType.Sphere, "Cheek_R", new Vector3(0.26f, -0.1f, 0.28f), new Vector3(0.1f, 0.06f, 0.04f), new Color(1f, 0.6f, 0.6f));
 
             _outfit = outfit.ToArray();
+            _all = root.GetComponentsInChildren<Renderer>();
+            _stats = GetComponent<PlayerStats>();
             Apply(new Color(0.9f, 0.45f, 0.25f));
         }
 
@@ -105,6 +108,14 @@ namespace Fantasy.Player
                 armR = Mathf.Lerp(-150f, 20f, Mathf.Clamp01(_attackT));   // 위로 든 팔이 앞으로 내려옴
             }
             _armR.localRotation = Quaternion.Euler(armR, 0, 0);
+
+            // 무적 중에는 깜빡인다.
+            bool show = _stats == null || !_stats.Invincible || ((int)(Time.time * 12f) % 2 == 0);
+            if (show != _shown)
+            {
+                _shown = show;
+                foreach (var r in _all) if (r != null) r.enabled = show;
+            }
         }
 
         // ── 도형 생성 도우미 ──

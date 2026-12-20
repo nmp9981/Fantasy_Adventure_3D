@@ -76,10 +76,20 @@ namespace Fantasy.Player
             }
         }
 
+        /// <summary>받는 피해 배율. 0.5 = 몬스터 피해 절반.</summary>
+        public float DamageTakenScale = 0.5f;
+        /// <summary>피격 직후 무적 시간(초).</summary>
+        public float InvincibleSeconds = 1f;
+        float _invincibleUntil;
+        public bool Invincible => Time.time < _invincibleUntil;
+
+        /// <summary>피해를 받는다. 무적 중이면 무시하고, 피해를 받으면 InvincibleSeconds 동안 무적이 된다.</summary>
         public void TakeDamage(int dmg)
         {
-            if (!Ready || Dead) return;
-            Hp = Mathf.Max(0, Hp - dmg);
+            if (!Ready || Dead || dmg <= 0 || Invincible) return;
+            int real = Mathf.Max(1, Mathf.RoundToInt(dmg * DamageTakenScale));
+            Hp = Mathf.Max(0, Hp - real);
+            if (Hp > 0) _invincibleUntil = Time.time + InvincibleSeconds;
         }
 
         public void Respawn()

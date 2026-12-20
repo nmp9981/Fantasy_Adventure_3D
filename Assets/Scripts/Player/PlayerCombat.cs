@@ -5,11 +5,16 @@ using Fantasy.Combat;
 namespace Fantasy.Player
 {
     /// <summary>왼쪽 Ctrl 로 기본 공격(누르고 있으면 쿨다운마다 반복). 근접은 전방 부채꼴, 원거리는 투사체.</summary>
-    [RequireComponent(typeof(PlayerStats))]
+    // 주의: [RequireComponent(typeof(PlayerStats))] 를 붙이지 않는다. 장면 로드 순서에 따라 PlayerStats 가
+    // 자동으로 하나 더 생겨, 이 스크립트가 직업이 정해지지 않은 쪽을 참조하게 되는 문제가 있었다.
     public class PlayerCombat : MonoBehaviour
     {
         PlayerStats _s;
         float _next;
+
+        /// <summary>지금까지 실제로 일어난 공격 횟수. 진단과 테스트용.</summary>
+        public int AttackCount { get; private set; }
+        public float NextAttackTime => _next;
 
         void Awake() => _s = GetComponent<PlayerStats>();
 
@@ -25,6 +30,7 @@ namespace Fantasy.Player
             if (!_s.Ready || _s.Dead || Time.time < _next) return false;
             var a = _s.Class.attack;
             _next = Time.time + a.cooldown;
+            AttackCount++;
 
             if (!PlayerController.SideScroll && Camera.main != null)
             {

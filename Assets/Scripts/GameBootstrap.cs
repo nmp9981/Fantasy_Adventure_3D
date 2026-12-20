@@ -14,8 +14,10 @@ namespace Fantasy
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void EnsureGameScene()
         {
+            var active = SceneManager.GetActiveScene().name;
+            if (active == GameScene) return;
+            if (active.StartsWith("InitTestScene")) return;   // 테스트 실행용 임시 장면은 건드리지 않는다
             if (Object.FindFirstObjectByType<Fantasy.Player.PlayerStats>() != null) return;
-            if (SceneManager.GetActiveScene().name == GameScene) return;
             if (Application.CanStreamedLevelBeLoaded(GameScene)) SceneManager.LoadScene(GameScene);
             else Debug.LogWarning($"'{GameScene}' 장면이 Build Settings 에 없습니다. Fantasy/Set Build Scenes 를 실행하세요.");
         }

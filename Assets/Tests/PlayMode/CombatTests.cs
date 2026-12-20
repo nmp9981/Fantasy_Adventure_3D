@@ -154,6 +154,32 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator Camera_FindsPlayer_WhenTargetUnassigned()
+        {
+            MakePlayer("warrior");
+            _player.AddComponent<PlayerController>();
+            _player.transform.position = new Vector3(5, 1.1f, 0);
+            var camGo = new GameObject("Cam");
+            camGo.AddComponent<Camera>();
+            camGo.AddComponent<FollowCamera>();            // target 을 비워 둔다
+            yield return null; yield return null;
+
+            Vector3 toPlayer = _player.transform.position - camGo.transform.position;
+            Assert.Greater(toPlayer.magnitude, 3f, "카메라가 플레이어에서 떨어져 있어야 한다");
+            Assert.Less(Vector3.Angle(camGo.transform.forward, toPlayer), 30f, "카메라가 플레이어를 향해야 한다");
+            Assert.AreEqual(5f, camGo.transform.position.x, 0.5f, "옆면 시점이라 X 가 플레이어를 따라가야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_FindsPlayer_WhenUnassigned()
+        {
+            MakePlayer("warrior");
+            var hud = new GameObject("HUD").AddComponent<Fantasy.UI.GameHUD>();   // player 를 비워 둔다
+            yield return null;
+            Assert.IsNotNull(hud.player, "HUD 가 플레이어를 스스로 찾아야 한다");
+        }
+
+        [UnityTest]
         public IEnumerator Cooldown_BlocksSecondAttack()
         {
             MakePlayer("warrior");
