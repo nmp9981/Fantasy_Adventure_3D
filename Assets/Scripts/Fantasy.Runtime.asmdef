@@ -1,0 +1,6 @@
+{
+  "name": "Fantasy.Runtime",
+  "rootNamespace": "Fantasy",
+  "references": [ "Unity.InputSystem" ],
+  "autoReferenced": true
+}

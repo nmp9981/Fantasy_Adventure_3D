@@ -1,0 +1,166 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Fantasy.Combat;
+using Fantasy.Player;
+
+namespace Fantasy.Tests
+{
+    public class CombatTests
+    {
+        GameObject _player;
+        PlayerStats _stats;
+        PlayerCombat _combat;
+
+        void MakePlayer(string classId)
+        {
+            _player = new GameObject("TestPlayer");
+            _player.AddComponent<CharacterController>();
+            _stats = _player.AddComponent<PlayerStats>();
+            _combat = _player.AddComponent<PlayerCombat>();
+            _stats.StartNew(classId);          // 플레이어는 원점에서 +Z 를 본다
+        }
+
+        Enemy MakeEnemy(Vector3 pos, int hp = 60)
+        {
+            var go = new GameObject("TestEnemy");
+            go.transform.position = pos;
+            var e = go.AddComponent<Enemy>();
+            e.maxHp = hp; e.speed = 0f; e.touchDamage = 0;
+            return e;
+        }
+
+        [TearDown]
+        public void Cleanup()
+        {
+            foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None))
+                if (go != null) Object.DestroyImmediate(go);
+        }
+
+        [UnityTest]
+        public IEnumerator Melee_HitsEnemyInFront_NotBehindOrFar()
+        {
+            MakePlayer("warrior");
+            var front = MakeEnemy(new Vector3(0, 0, 2f));
+            var behind = MakeEnemy(new Vector3(0, 0, -2f));
+            var far = MakeEnemy(new Vector3(0, 0, 8f));
+            yield return null;                  // Start 실행
+
+            Assert.IsTrue(_combat.TryAttack());
+            Assert.Less(front.Hp, front.maxHp, "앞의 적이 맞아야 한다");
+            Assert.AreEqual(behind.maxHp, behind.Hp, "뒤의 적은 맞지 않아야 한다");
+            Assert.AreEqual(far.maxHp, far.Hp, "사거리 밖의 적은 맞지 않아야 한다");
+            Assert.IsNotNull(GameObject.Find("FxSlash"), "근접 이펙트가 생겨야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Melee_VerticalReach_IsHalfOfHitHeight()
+        {
+            MakePlayer("warrior");                       // hitHeight 3 → 위아래 1.5m
+            var within = MakeEnemy(new Vector3(0, 1.4f, 2f));
+            var beyond = MakeEnemy(new Vector3(0, 1.7f, 2f));
+            var below = MakeEnemy(new Vector3(0, -1.4f, 2f));
+            var farBelow = MakeEnemy(new Vector3(0, -1.7f, 2f));
+            yield return null;
+            Assert.AreEqual(3f, _stats.Class.attack.hitHeight, 0.001f);
+            _combat.TryAttack();
+            Assert.Less(within.Hp, within.maxHp, "위 1.4m 는 맞아야 한다");
+            Assert.Less(below.Hp, below.maxHp, "아래 1.4m 는 맞아야 한다");
+            Assert.AreEqual(beyond.maxHp, beyond.Hp, "위 1.7m 는 맞지 않아야 한다");
+            Assert.AreEqual(farBelow.maxHp, farBelow.Hp, "아래 1.7m 는 맞지 않아야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Ranged_ProjectileHitsEnemy_WithTrail()
+        {
+            MakePlayer("archer");
+            var target = MakeEnemy(new Vector3(0, 0.5f, 10f));
+            yield return null;
+
+            Assert.IsTrue(_combat.TryAttack());
+            var proj = GameObject.Find("Projectile");
+            Assert.IsNotNull(proj, "투사체가 생겨야 한다");
+            Assert.IsNotNull(proj.GetComponent<TrailRenderer>(), "꼬리 이펙트가 있어야 한다");
+            yield return new WaitForSeconds(1.0f);
+            Assert.Less(target.Hp, target.maxHp, "투사체가 적을 맞혀야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Mage_Projectile_HitsEnemy()
+        {
+            MakePlayer("mage");
+            var target = MakeEnemy(new Vector3(0, 0.5f, 9f));
+            yield return null;
+            _combat.TryAttack();
+            yield return new WaitForSeconds(1.0f);
+            Assert.Less(target.Hp, target.maxHp);
+        }
+
+        [UnityTest]
+        public IEnumerator Killing_GivesExp()
+        {
+            MakePlayer("warrior");
+            var e = MakeEnemy(new Vector3(0, 0, 2f), hp: 1);
+            e.expReward = 25;
+            yield return null;
+            _combat.TryAttack();
+            Assert.IsTrue(e.Dead);
+            Assert.IsTrue(_stats.Level > 1 || _stats.CurExp > 0, "경험치가 올라야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Respawn_RestoresHalfHpMp_OnlyWhenDead()
+        {
+            MakePlayer("warrior");
+            yield return null;
+            _stats.Respawn();                                   // 살아 있으면 무시
+            Assert.AreEqual(_stats.MaxHp, _stats.Hp);
+
+            _stats.TakeDamage(_stats.MaxHp * 2);
+            Assert.IsTrue(_stats.Dead);
+            _stats.Respawn();
+            Assert.IsFalse(_stats.Dead);
+            Assert.AreEqual(_stats.MaxHp / 2, _stats.Hp);
+            Assert.AreEqual(_stats.MaxMp / 2, _stats.Mp);
+        }
+
+        [UnityTest]
+        public IEnumerator LevelUp_SpawnsEffect()
+        {
+            MakePlayer("warrior");
+            yield return null;
+            _stats.AddExp(1);                                   // 레벨업 아님
+            Assert.IsNull(GameObject.Find("FxLevelUp"));
+            _stats.AddExp(_stats.Exp.NeedFor(1));               // 정확히 레벨업
+            Assert.AreEqual(2, _stats.Level);
+            Assert.IsNotNull(GameObject.Find("FxLevelUp"), "레벨업 이펙트가 생겨야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Humanoid_HasFrontAndBack()
+        {
+            MakePlayer("warrior");
+            _player.AddComponent<HumanoidModel>();
+            yield return null;
+            var eye = GameObject.Find("Eye_L").transform;
+            var hairBack = GameObject.Find("Hair_Back").transform;
+            var buckle = GameObject.Find("BeltBuckle_Front").transform;
+            Assert.Greater(eye.localPosition.z, 0.2f, "눈은 앞(+Z)에 있어야 한다");
+            Assert.Less(hairBack.localPosition.z, 0f, "뒷머리는 뒤(-Z)에 있어야 한다");
+            Assert.Greater(buckle.localPosition.z, 0.2f, "허리띠 버클은 앞에 있어야 한다");
+            Assert.AreEqual(0, _player.transform.Find("Model").GetComponentsInChildren<Collider>().Length,
+                "모델(자식)에 충돌체가 없어야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Cooldown_BlocksSecondAttack()
+        {
+            MakePlayer("warrior");
+            MakeEnemy(new Vector3(0, 0, 2f));
+            yield return null;
+            Assert.IsTrue(_combat.TryAttack());
+            Assert.IsFalse(_combat.TryAttack(), "쿨다운 중에는 공격되지 않아야 한다");
+        }
+    }
+}

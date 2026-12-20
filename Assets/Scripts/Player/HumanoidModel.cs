@@ -1,0 +1,132 @@
+using UnityEngine;
+
+namespace Fantasy.Player
+{
+    /// <summary>
+    /// 도형으로 만든 3등신 사람 모양. 앞(+Z)에는 눈·입·허리띠 버클, 뒤에는 뒷머리가 있어 앞뒤를 구분할 수 있다.
+    /// 이동하면 팔다리가 흔들리고, PlayAttack() 으로 오른팔을 휘두른다. 발바닥은 로컬 y=-1(CharacterController 높이 2 기준).
+    /// </summary>
+    public class HumanoidModel : MonoBehaviour
+    {
+        static readonly Color Skin = new Color(1f, 0.82f, 0.68f);
+        static readonly Color Hair = new Color(0.45f, 0.27f, 0.15f);
+        static readonly Color Dark = new Color(0.12f, 0.1f, 0.12f);
+        static readonly Color Boot = new Color(0.35f, 0.22f, 0.15f);
+
+        Transform _armL, _armR, _legL, _legR, _head;
+        Renderer[] _outfit = new Renderer[0];
+        Material _mat;
+        MaterialPropertyBlock _mpb;
+        Vector3 _lastPos; float _phase, _walk, _attackT = 1f;
+
+        public Transform Head => _head;
+
+        void Awake()
+        {
+            var sh = Shader.Find("Fantasy/ToonLit") ?? Shader.Find("Universal Render Pipeline/Lit");
+            _mat = new Material(sh);
+            _mpb = new MaterialPropertyBlock();
+            Build();
+            _lastPos = transform.position;
+        }
+
+        void Build()
+        {
+            var root = new GameObject("Model").transform;
+            root.SetParent(transform, false);
+
+            var outfit = new System.Collections.Generic.List<Renderer>();
+            // 다리(엉덩이 높이 -0.35 에서 회전)
+            _legL = Limb(root, "Leg_L", new Vector3(-0.17f, -0.35f, 0), new Vector3(0.22f, 0.65f, 0.26f), new Color(0.3f, 0.3f, 0.45f));
+            _legR = Limb(root, "Leg_R", new Vector3(0.17f, -0.35f, 0), new Vector3(0.22f, 0.65f, 0.26f), new Color(0.3f, 0.3f, 0.45f));
+            Part(_legL, PrimitiveType.Cube, "Boot", new Vector3(0, -0.6f, 0.03f), new Vector3(0.25f, 0.12f, 0.32f), Boot);
+            Part(_legR, PrimitiveType.Cube, "Boot", new Vector3(0, -0.6f, 0.03f), new Vector3(0.25f, 0.12f, 0.32f), Boot);
+
+            // 몸통
+            outfit.Add(Part(root, PrimitiveType.Cube, "Torso", new Vector3(0, -0.05f, 0), new Vector3(0.62f, 0.6f, 0.4f), Color.white));
+            Part(root, PrimitiveType.Cube, "Belt", new Vector3(0, -0.3f, 0), new Vector3(0.66f, 0.1f, 0.44f), Dark);
+            Part(root, PrimitiveType.Cube, "BeltBuckle_Front", new Vector3(0, -0.3f, 0.23f), new Vector3(0.14f, 0.12f, 0.04f), new Color(1f, 0.85f, 0.3f));
+
+            // 팔(어깨 높이 0.2)
+            _armL = Limb(root, "Arm_L", new Vector3(-0.42f, 0.2f, 0), new Vector3(0.17f, 0.55f, 0.17f), Color.white);
+            _armR = Limb(root, "Arm_R", new Vector3(0.42f, 0.2f, 0), new Vector3(0.17f, 0.55f, 0.17f), Color.white);
+            outfit.Add(_armL.GetComponentInChildren<Renderer>());
+            outfit.Add(_armR.GetComponentInChildren<Renderer>());
+            Part(_armL, PrimitiveType.Sphere, "Hand", new Vector3(0, -0.57f, 0), Vector3.one * 0.18f, Skin);
+            Part(_armR, PrimitiveType.Sphere, "Hand", new Vector3(0, -0.57f, 0), Vector3.one * 0.18f, Skin);
+
+            // 머리(크게)
+            var head = new GameObject("Head").transform;
+            head.SetParent(root, false); head.localPosition = new Vector3(0, 0.58f, 0);
+            _head = head;
+            Part(head, PrimitiveType.Sphere, "Face", Vector3.zero, new Vector3(0.74f, 0.7f, 0.7f), Skin);
+            Part(head, PrimitiveType.Sphere, "Hair_Top", new Vector3(0, 0.14f, -0.04f), new Vector3(0.8f, 0.58f, 0.78f), Hair);
+            Part(head, PrimitiveType.Sphere, "Hair_Back", new Vector3(0, -0.02f, -0.16f), new Vector3(0.78f, 0.66f, 0.5f), Hair);
+            Part(head, PrimitiveType.Sphere, "Eye_L", new Vector3(-0.17f, -0.02f, 0.32f), new Vector3(0.1f, 0.14f, 0.06f), Dark);
+            Part(head, PrimitiveType.Sphere, "Eye_R", new Vector3(0.17f, -0.02f, 0.32f), new Vector3(0.1f, 0.14f, 0.06f), Dark);
+            Part(head, PrimitiveType.Sphere, "Mouth", new Vector3(0, -0.16f, 0.33f), new Vector3(0.12f, 0.04f, 0.04f), new Color(0.7f, 0.3f, 0.3f));
+            Part(head, PrimitiveType.Sphere, "Cheek_L", new Vector3(-0.26f, -0.1f, 0.28f), new Vector3(0.1f, 0.06f, 0.04f), new Color(1f, 0.6f, 0.6f));
+            Part(head, PrimitiveType.Sphere, "Cheek_R", new Vector3(0.26f, -0.1f, 0.28f), new Vector3(0.1f, 0.06f, 0.04f), new Color(1f, 0.6f, 0.6f));
+
+            _outfit = outfit.ToArray();
+            Apply(new Color(0.9f, 0.45f, 0.25f));
+        }
+
+        /// <summary>옷(몸통·팔) 색을 바꾼다. 직업 색을 쓴다.</summary>
+        public void Apply(Color outfitColor)
+        {
+            foreach (var r in _outfit)
+            {
+                if (r == null) continue;
+                _mpb.SetColor("_BaseColor", outfitColor);
+                r.SetPropertyBlock(_mpb);
+            }
+        }
+
+        /// <summary>공격 동작: 오른팔을 위로 들었다 내려친다.</summary>
+        public void PlayAttack() => _attackT = 0f;
+
+        void Update()
+        {
+            Vector3 d = transform.position - _lastPos; d.y = 0; _lastPos = transform.position;
+            float speed = Time.deltaTime > 0 ? d.magnitude / Time.deltaTime : 0f;
+            _walk = Mathf.MoveTowards(_walk, speed > 0.3f ? 1f : 0f, Time.deltaTime * 8f);
+            _phase += speed * 1.6f * Time.deltaTime;
+            float swing = Mathf.Sin(_phase * Mathf.PI) * 40f * _walk;
+
+            _legL.localRotation = Quaternion.Euler(swing, 0, 0);
+            _legR.localRotation = Quaternion.Euler(-swing, 0, 0);
+            _armL.localRotation = Quaternion.Euler(-swing, 0, 0);
+
+            float armR = swing;
+            if (_attackT < 1f)
+            {
+                _attackT += Time.deltaTime / 0.25f;
+                armR = Mathf.Lerp(-150f, 20f, Mathf.Clamp01(_attackT));   // 위로 든 팔이 앞으로 내려옴
+            }
+            _armR.localRotation = Quaternion.Euler(armR, 0, 0);
+        }
+
+        // ── 도형 생성 도우미 ──
+        Transform Limb(Transform parent, string name, Vector3 pivot, Vector3 size, Color c)
+        {
+            var p = new GameObject(name).transform;
+            p.SetParent(parent, false); p.localPosition = pivot;
+            Part(p, PrimitiveType.Cube, "Mesh", new Vector3(0, -size.y / 2f, 0), size, c);
+            return p;
+        }
+
+        Renderer Part(Transform parent, PrimitiveType type, string name, Vector3 pos, Vector3 scale, Color c)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos; go.transform.localScale = scale;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = _mat;
+            var mpb = new MaterialPropertyBlock(); mpb.SetColor("_BaseColor", c); r.SetPropertyBlock(mpb);
+            return r;
+        }
+    }
+}

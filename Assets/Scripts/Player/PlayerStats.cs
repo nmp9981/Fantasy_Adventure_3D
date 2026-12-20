@@ -1,0 +1,96 @@
+using UnityEngine;
+using Fantasy.Data;
+
+namespace Fantasy.Player
+{
+    /// <summary>플레이어의 직업·레벨·HP/MP·경험치와 저장/불러오기.</summary>
+    public class PlayerStats : MonoBehaviour
+    {
+        public ClassDatabase Db { get; private set; }
+        public ExpTable Exp { get; private set; }
+        public ClassData Class { get; private set; }
+        public StatBlock Stats { get; private set; }
+        public int Level = 1;
+        public long CurExp;
+        public int Hp, Mp;
+        public bool Ready => Class != null;
+        public bool Dead => Ready && Hp <= 0;
+        public int MaxHp => Stats.hp;
+        public int MaxMp => Stats.mp;
+
+        void Awake()
+        {
+            Db = ClassDatabase.Load();
+            Exp = ExpTable.Load(Db.maxLevel);
+        }
+
+        public void StartNew(string classId)
+        {
+            Class = Db.Find(classId);
+            Level = 1; CurExp = 0;
+            Recalc(true);
+        }
+
+        public bool LoadSaved()
+        {
+            var s = SaveSystem.Load();
+            if (s == null || Db.Find(s.classId) == null) return false;
+            Class = Db.Find(s.classId);
+            Level = Mathf.Clamp(s.level, 1, Db.maxLevel); CurExp = s.exp;
+            Recalc(true);
+            Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
+            var cc = GetComponent<CharacterController>();
+            cc.enabled = false; transform.position = new Vector3(s.posX, s.posY, s.posZ); cc.enabled = true;
+            return true;
+        }
+
+        public void Save()
+        {
+            if (!Ready) return;
+            var p = transform.position;
+            SaveSystem.Save(new PlayerSave
+            {
+                classId = Class.id, level = Level, exp = CurExp, hp = Hp, mp = Mp,
+                posX = p.x, posY = p.y, posZ = p.z
+            });
+        }
+
+        void Recalc(bool fill)
+        {
+            Stats = Class.StatsAt(Level);
+            var model = GetComponent<HumanoidModel>();
+            if (model != null) model.Apply(Fantasy.Combat.Fx.Parse(Class.attack.fxColor));
+            if (fill) { Hp = MaxHp; Mp = MaxMp; }
+        }
+
+        public void AddExp(long gain)
+        {
+            int before = Level;
+            int lv = Level; long ex = CurExp;
+            Exp.AddExp(ref lv, ref ex, gain);
+            Level = lv; CurExp = ex;
+            if (Level != before)
+            {
+                Recalc(true);
+                Fantasy.Combat.Fx.LevelUp(transform);
+            }
+        }
+
+        public void TakeDamage(int dmg)
+        {
+            if (!Ready || Dead) return;
+            Hp = Mathf.Max(0, Hp - dmg);
+        }
+
+        public void Respawn()
+        {
+            if (!Dead) return;
+            Hp = Mathf.Max(1, MaxHp / 2); Mp = MaxMp / 2;      // 부활 시 HP·MP 50%
+            var cc = GetComponent<CharacterController>();
+            cc.enabled = false; transform.position = new Vector3(0, 1.1f, 0); cc.enabled = true;
+        }
+
+        public int AttackDamage() =>
+            Mathf.Max(1, Mathf.RoundToInt(Class.MainStat(Stats) * Class.attack.power * Random.Range(0.9f, 1.1f)));
+    }
+}

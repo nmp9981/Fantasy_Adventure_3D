@@ -1,0 +1,193 @@
+using UnityEngine;
+
+namespace Fantasy.Combat
+{
+    /// <summary>공격 이펙트: 근접 베기 부채꼴, 폭발형 링, 투사체 꼬리. 코드로 만든 도형이라 별도 에셋이 없다.</summary>
+    public static class Fx
+    {
+        static Material _mat;
+        public static Material Mat
+        {
+            get
+            {
+                if (_mat == null)
+                {
+                    var sh = Shader.Find("Fantasy/FxUnlit") ?? Shader.Find("Sprites/Default");
+                    _mat = new Material(sh);
+                }
+                return _mat;
+            }
+        }
+
+        public static Color Parse(string hex) =>
+            ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.white;
+
+        /// <summary>전방 부채꼴 베기. forward 방향으로 휘둘러진다.</summary>
+        // 근접 베기 이펙트의 가로(x,z) 크기 배율. 판정 범위(range)와는 별개이며, 높이는 이 값의 영향을 받지 않는다.
+        // 이전 1.5 에서 70% 로 줄여 1.05.
+        public const float VisualScale = 1.05f;
+
+        /// <summary>레벨업: 금빛 빛기둥과 위로 올라가며 퍼지는 고리 2개. 플레이어를 따라다닌다.</summary>
+        public static void LevelUp(Transform target)
+        {
+            var gold = new Color(1f, 0.85f, 0.3f);
+            var root = new GameObject("FxLevelUp");
+            root.transform.SetParent(target, false);
+            root.transform.localPosition = new Vector3(0, -1f, 0);    // 발 높이
+
+            Part(root.transform, PrimitiveType.Cylinder, gold * new Color(1, 1, 1, 0.55f), 0.9f,
+                 new Vector3(1.6f, 0.05f, 1.6f), new Vector3(1.2f, 2.2f, 1.2f), 0f, 0.8f);   // 빛기둥(원기둥 높이=2*scale.y)
+            for (int i = 0; i < 2; i++)
+                Part(root.transform, PrimitiveType.Cylinder, gold, 0.8f,
+                     new Vector3(0.8f, 0.03f, 0.8f), new Vector3(3.2f, 0.03f, 3.2f), 0.2f * i, 1.8f);
+            Object.Destroy(root, 1.2f);
+        }
+
+        static void Part(Transform parent, PrimitiveType type, Color color, float dur,
+                         Vector3 s0, Vector3 s1, float delay, float rise)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = Mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<FxRise>().Init(dur, delay, color, s0, s1, rise);
+        }
+
+        public static void Slash(Vector3 origin, Vector3 forward, float range, float height, Color color)
+        {
+            var go = new GameObject("FxSlash");
+            go.transform.position = origin;       // 높이는 메시가 위아래 height/2 로 가진다
+            go.transform.rotation = Quaternion.LookRotation(forward);
+            go.AddComponent<MeshFilter>().sharedMesh = FanMesh(range * VisualScale, height, 140f, 14);
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = Mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<FxFade>().Init(0.22f, color, 0.85f, 1.05f, 70f);
+        }
+
+        /// <summary>커지면서 사라지는 구. 피격·시전 순간에 쓴다.</summary>
+        public static void Burst(Vector3 pos, Color color, float size)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "FxBurst";
+            Object.Destroy(go.GetComponent<Collider>());
+            go.transform.position = pos;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = Mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<FxFade>().Init(0.25f, color, size * 0.4f, size, 0f);
+        }
+
+        /// <summary>투사체 꼬리.</summary>
+        public static void Trail(GameObject go, Color color)
+        {
+            var t = go.AddComponent<TrailRenderer>();
+            t.sharedMaterial = Mat;
+            t.time = 0.25f; t.widthMultiplier = 0.55f; t.minVertexDistance = 0.05f;
+            t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(color, 0f), new GradientColorKey(color, 1f) },
+                      new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
+            t.colorGradient = g;
+        }
+
+        /// <summary>바깥쪽이 진하고 안쪽이 옅은 초승달형 부채꼴. 앞쪽이 +Z.</summary>
+        static Mesh FanMesh(float range, float height, float arcDeg, int seg)
+        {
+            // 한 각도마다 4점: 안쪽(가운데 높이), 바깥 가운데, 바깥 위, 바깥 아래.
+            // 바깥 위·아래는 판정 높이(height)의 절반만큼 떨어져 있고 투명으로 끝난다.
+            var v = new Vector3[(seg + 1) * 4]; var c = new Color[v.Length];
+            var tri = new System.Collections.Generic.List<int>();
+            float inner = range * 0.45f, h = height * 0.5f, mid = 0.9f;
+            for (int i = 0; i <= seg; i++)
+            {
+                float a = Mathf.Lerp(-arcDeg / 2f, arcDeg / 2f, i / (float)seg) * Mathf.Deg2Rad;
+                var dir = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a));
+                int b = i * 4;
+                v[b] = dir * inner + Vector3.up * mid;       c[b] = new Color(1, 1, 1, 0.1f);
+                v[b + 1] = dir * range + Vector3.up * mid;   c[b + 1] = new Color(1, 1, 1, 0.95f);
+                v[b + 2] = dir * range + Vector3.up * (mid + h); c[b + 2] = new Color(1, 1, 1, 0f);
+                v[b + 3] = dir * range + Vector3.up * (mid - h); c[b + 3] = new Color(1, 1, 1, 0f);
+                if (i < seg)
+                {
+                    int n = b + 4;
+                    Quad(tri, b, b + 1, n, n + 1);          // 안쪽 → 바깥 가운데 (초승달)
+                    Quad(tri, b + 1, b + 2, n + 1, n + 2);  // 가운데 → 위
+                    Quad(tri, b + 1, b + 3, n + 1, n + 3);  // 가운데 → 아래
+                }
+            }
+            return new Mesh { vertices = v, colors = c, triangles = tri.ToArray() };
+        }
+
+        static void Quad(System.Collections.Generic.List<int> t, int a0, int a1, int b0, int b1)
+        {
+            t.Add(a0); t.Add(a1); t.Add(b0);
+            t.Add(b0); t.Add(a1); t.Add(b1);
+        }
+    }
+
+    /// <summary>지연 뒤 위로 올라가며 크기가 변하고 투명해지는 이펙트 조각(레벨업용).</summary>
+    public class FxRise : MonoBehaviour
+    {
+        float _dur, _delay, _t, _rise; Color _color; Vector3 _s0, _s1; Renderer _r; MaterialPropertyBlock _mpb;
+
+        public void Init(float dur, float delay, Color color, Vector3 s0, Vector3 s1, float rise)
+        {
+            _dur = dur; _delay = delay; _color = color; _s0 = s0; _s1 = s1; _rise = rise;
+            _r = GetComponent<Renderer>(); _mpb = new MaterialPropertyBlock();
+            Apply(0f); _r.enabled = delay <= 0f;
+        }
+
+        void Update()
+        {
+            _t += Time.deltaTime;
+            if (_t < _delay) return;
+            _r.enabled = true;
+            float k = Mathf.Clamp01((_t - _delay) / _dur);
+            Apply(k);
+            if (k >= 1f) Destroy(gameObject);
+        }
+
+        void Apply(float k)
+        {
+            transform.localScale = Vector3.Lerp(_s0, _s1, k);
+            // 원기둥은 높이의 절반이 scale.y 라서, 바닥이 발에 닿도록 그만큼 올린다
+            transform.localPosition = new Vector3(0, transform.localScale.y + _rise * k, 0);
+            var c = _color; c.a *= 1f - k * k;
+            _mpb.SetColor("_Color", c); _r.SetPropertyBlock(_mpb);
+        }
+    }
+
+    /// <summary>시간에 따라 크기를 키우고 투명해지다 사라지는 이펙트.</summary> 선택적으로 좌우로 휘두른다.</summary>
+    public class FxFade : MonoBehaviour
+    {
+        float _dur, _t, _s0, _s1, _sweep; Color _color; Renderer _r; MaterialPropertyBlock _mpb; Quaternion _baseRot;
+
+        public void Init(float dur, Color color, float s0, float s1, float sweepDeg)
+        {
+            _dur = dur; _color = color; _s0 = s0; _s1 = s1; _sweep = sweepDeg;
+            _r = GetComponent<Renderer>(); _mpb = new MaterialPropertyBlock(); _baseRot = transform.rotation;
+            Apply(0f);
+        }
+
+        void Update()
+        {
+            _t += Time.deltaTime;
+            if (_t >= _dur) { Destroy(gameObject); return; }
+            Apply(_t / _dur);
+        }
+
+        void Apply(float k)
+        {
+            float s = Mathf.Lerp(_s0, _s1, k);
+            transform.localScale = _sweep > 0f ? new Vector3(s, 1f, s) : Vector3.one * s;
+            if (_sweep > 0f)
+                transform.rotation = _baseRot * Quaternion.Euler(0, Mathf.Lerp(-_sweep, _sweep, k), 0);
+            var c = _color; c.a = 1f - k * k;
+            _mpb.SetColor("_Color", c);
+            _r.SetPropertyBlock(_mpb);
+        }
+    }
+}

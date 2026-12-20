@@ -1,0 +1,169 @@
+{
+  "maxLevel": 100,
+  "classes": [
+    {
+      "id": "warrior",
+      "name": "전사",
+      "baseStats": {
+        "hp": 80,
+        "mp": 20,
+        "str": 14,
+        "dex": 6,
+        "intel": 4,
+        "luk": 4
+      },
+      "perLevel": {
+        "hp": 24,
+        "mp": 3,
+        "str": 3,
+        "dex": 1,
+        "intel": 0,
+        "luk": 1
+      },
+      "jobs": [
+        {
+          "id": "fighter",
+          "name": "파이터"
+        },
+        {
+          "id": "page",
+          "name": "페이지"
+        },
+        {
+          "id": "spearman",
+          "name": "스피어맨"
+        }
+      ],
+      "attack": {
+        "mainStat": "str",
+        "ranged": false,
+        "range": 2.6,
+        "cooldown": 0.55,
+        "power": 1.0,
+        "fxColor": "#ff9a3c",
+        "hitHeight": 3.0
+      }
+    },
+    {
+      "id": "mage",
+      "name": "마법사",
+      "baseStats": {
+        "hp": 50,
+        "mp": 60,
+        "str": 4,
+        "dex": 5,
+        "intel": 15,
+        "luk": 5
+      },
+      "perLevel": {
+        "hp": 12,
+        "mp": 14,
+        "str": 0,
+        "dex": 1,
+        "intel": 3,
+        "luk": 1
+      },
+      "jobs": [
+        {
+          "id": "fire_poison_wizard",
+          "name": "불독 위자드"
+        },
+        {
+          "id": "ice_lightning_wizard",
+          "name": "썬콜 위자드"
+        },
+        {
+          "id": "cleric",
+          "name": "클레릭"
+        }
+      ],
+      "attack": {
+        "mainStat": "intel",
+        "ranged": true,
+        "range": 14,
+        "cooldown": 0.8,
+        "power": 1.3,
+        "fxColor": "#5aa8ff",
+        "hitHeight": 3.0
+      }
+    },
+    {
+      "id": "archer",
+      "name": "궁수",
+      "baseStats": {
+        "hp": 60,
+        "mp": 30,
+        "str": 5,
+        "dex": 14,
+        "intel": 4,
+        "luk": 6
+      },
+      "perLevel": {
+        "hp": 16,
+        "mp": 5,
+        "str": 1,
+        "dex": 3,
+        "intel": 0,
+        "luk": 1
+      },
+      "jobs": [
+        {
+          "id": "hunter",
+          "name": "헌터"
+        },
+        {
+          "id": "crossbowman",
+          "name": "사수"
+        }
+      ],
+      "attack": {
+        "mainStat": "dex",
+        "ranged": true,
+        "range": 16,
+        "cooldown": 0.6,
+        "power": 1.0,
+        "fxColor": "#7be05a",
+        "hitHeight": 3.0
+      }
+    },
+    {
+      "id": "thief",
+      "name": "도적",
+      "baseStats": {
+        "hp": 62,
+        "mp": 28,
+        "str": 6,
+        "dex": 8,
+        "intel": 4,
+        "luk": 13
+      },
+      "perLevel": {
+        "hp": 16,
+        "mp": 5,
+        "str": 1,
+        "dex": 1,
+        "intel": 0,
+        "luk": 3
+      },
+      "jobs": [
+        {
+          "id": "bandit",
+          "name": "시프"
+        },
+        {
+          "id": "assassin",
+          "name": "어쌔신"
+        }
+      ],
+      "attack": {
+        "mainStat": "luk",
+        "ranged": false,
+        "range": 2.2,
+        "cooldown": 0.35,
+        "power": 0.8,
+        "fxColor": "#c27bff",
+        "hitHeight": 3.0
+      }
+    }
+  ]
+}
