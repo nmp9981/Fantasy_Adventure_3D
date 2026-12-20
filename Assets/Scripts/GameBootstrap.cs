@@ -9,7 +9,7 @@ namespace Fantasy
     /// </summary>
     public static class GameBootstrap
     {
-        public const string GameScene = "Plateau";
+        public const string GameScene = "Forest";   // 게임은 숲에서 시작하고 포탈로 고원으로 이어진다
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void EnsureGameScene()

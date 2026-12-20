@@ -31,28 +31,51 @@ namespace Fantasy.Player
             Recalc(true);
         }
 
+        void Start()
+        {
+            // 포탈로 넘어온 경우 이전 맵의 플레이어 데이터를 이어받는다
+            if (Fantasy.World.MapTransition.TryConsume(out var carried)) ApplySave(carried);
+        }
+
         public bool LoadSaved()
         {
             var s = SaveSystem.Load();
             if (s == null || Db.Find(s.classId) == null) return false;
+            // 저장한 맵이 지금 맵과 다르면 그 맵으로 가서 이어받는다
+            string cur = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (!string.IsNullOrEmpty(s.mapId) && !string.Equals(s.mapId, cur, System.StringComparison.OrdinalIgnoreCase)
+                && Fantasy.World.MapTransition.Go(s, s.mapId)) return true;
+            ApplySave(s);
+            return true;
+        }
+
+        /// <summary>저장 데이터(직업·레벨·경험치·HP/MP·위치)를 적용한다.</summary>
+        public void ApplySave(PlayerSave s)
+        {
             Class = Db.Find(s.classId);
             Level = Mathf.Clamp(s.level, 1, Db.maxLevel); CurExp = s.exp;
             Recalc(true);
             Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
             var cc = GetComponent<CharacterController>();
             cc.enabled = false; transform.position = new Vector3(s.posX, s.posY, s.posZ); cc.enabled = true;
-            return true;
+        }
+
+        /// <summary>현재 상태를 저장 데이터로 만든다. 맵 이름은 지금 장면 이름.</summary>
+        public PlayerSave ToSave()
+        {
+            var p = transform.position;
+            return new PlayerSave
+            {
+                classId = Class.id, level = Level, exp = CurExp, hp = Hp, mp = Mp,
+                mapId = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
+                posX = p.x, posY = p.y, posZ = p.z
+            };
         }
 
         public void Save()
         {
             if (!Ready) return;
-            var p = transform.position;
-            SaveSystem.Save(new PlayerSave
-            {
-                classId = Class.id, level = Level, exp = CurExp, hp = Hp, mp = Mp,
-                posX = p.x, posY = p.y, posZ = p.z
-            });
+            SaveSystem.Save(ToSave());
         }
 
         void Recalc(bool fill)

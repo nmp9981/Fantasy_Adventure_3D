@@ -40,6 +40,8 @@ namespace Fantasy.EditorTools
             var player = Player();
             Camera(player);
             Slimes();
+            // 왼쪽 끝 포탈 → 숲 오른쪽 끝(숲 포탈에서 떨어진 위치)에 도착
+            PortalBuilder.Create(_env, "Portal_ToForest", new Vector3(-44f, 0f, 0f), "Forest", "숲으로", new Vector3(40f, 1.1f, 0f), new Color(0.6f, 1f, 0.6f));
 
             System.IO.Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
