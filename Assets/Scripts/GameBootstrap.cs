@@ -9,13 +9,13 @@ namespace Fantasy
     /// </summary>
     public static class GameBootstrap
     {
-        public const string GameScene = "TestPlateau";
+        public const string GameScene = "Plateau";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void EnsureGameScene()
         {
             var active = SceneManager.GetActiveScene().name;
-            if (active == GameScene) return;
+            if (active == GameScene || active == "TestPlateau") return;   // 게임 장면·시험 장면은 그대로 둔다
             if (active.StartsWith("InitTestScene")) return;   // 테스트 실행용 임시 장면은 건드리지 않는다
             if (Object.FindFirstObjectByType<Fantasy.Player.PlayerStats>() != null) return;
             if (Application.CanStreamedLevelBeLoaded(GameScene)) SceneManager.LoadScene(GameScene);

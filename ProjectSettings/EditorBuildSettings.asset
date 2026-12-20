@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Plateau.unity
+    guid: cff934cc7d25585489a417c4f6f3c467
+  - enabled: 1
     path: Assets/Scenes/TestPlateau.unity
     guid: 60aa640fa111a7a4c8de3faa3cd88217
   m_configObjects:

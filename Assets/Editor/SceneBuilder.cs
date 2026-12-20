@@ -14,7 +14,8 @@ namespace Fantasy.EditorTools
         {
             EditorBuildSettings.scenes = new[]
             {
-                new EditorBuildSettingsScene("Assets/Scenes/TestPlateau.unity", true),
+                new EditorBuildSettingsScene("Assets/Scenes/Plateau.unity", true),      // 첫 맵: 게임 시작 장면
+                new EditorBuildSettingsScene("Assets/Scenes/TestPlateau.unity", true),  // 시험 장면(테스트용)
             };
             AssetDatabase.SaveAssets();
         }
