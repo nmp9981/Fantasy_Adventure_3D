@@ -14,7 +14,7 @@ namespace Fantasy.Tests
         static readonly (string id, string kind, string name)[] Cases =
         {
             ("warrior", "sword", "카알 대검"), ("mage", "wand", "우드 완드"),
-            ("archer", "bow", "워 보우"), ("thief", "dagger", "후루츠 대거"),
+            ("archer", "bow", "워 보우"), ("thief", "claw", "가니어"),
         };
 
         [UnityTest]
@@ -49,6 +49,42 @@ namespace Fantasy.Tests
             Assert.IsNotNull(shots[0].transform.Find("Head"));
         }
 
+        [UnityTest]
+        public IEnumerator Claw_ThrowsOneShuriken_WhenEnemyIsNotClose()
+        {
+            yield return FieldHelper.Open("forest");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("thief");
+            yield return null;
+            Assert.IsTrue(stats.GetComponent<PlayerCombat>().TryAttack());
+            var shots = Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None);
+            Assert.AreEqual(1, shots.Length, "한 번 공격에 표창 한 개");
+            Assert.IsNotNull(shots[0].transform.Find("Blade_Up"), "표창 모양이어야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator Claw_SwingsWithoutThrowing_WhenGapIsSmall()
+        {
+            yield return FieldHelper.Open("forest");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("thief");
+            foreach (var other in Enemy.All.ToArray()) Object.DestroyImmediate(other.gameObject);
+            var roll = CombatRules.Roll;
+            CombatRules.Roll = () => 0.99f;                 // 빗나감·치명타 없음
+            var go = new GameObject("CloseEnemy");
+            var e = go.AddComponent<Enemy>(); e.speed = 0f; e.touchDamage = 0;
+            yield return null;
+            yield return new WaitForSeconds(0.3f);
+            // 틈 0.3m = 중심 거리 0.3 + 플레이어 반지름 + 몬스터 반지름
+            float radius = stats.GetComponent<CharacterController>().radius + e.Radius;
+            go.transform.position = stats.transform.position + stats.transform.forward * (radius + 0.3f);
+            int hp = e.Hp;
+            Assert.IsTrue(stats.GetComponent<PlayerCombat>().TryAttack());
+            CombatRules.Roll = roll;
+            Assert.AreEqual(0, Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None).Length, "표창을 던지지 않는다");
+            Assert.AreEqual(hp - 1, e.Hp, "피해 = Max(1, 공격력 × 0.05)");
+        }
+
         static int CountWeapons(Transform root)
         {
             int n = 0;
@@ -72,7 +108,7 @@ namespace Fantasy.Tests
                 stats.transform.rotation = Quaternion.Euler(0, 90f, 0);
                 for (int i = 0; i < 30; i++) yield return null;
                 Shoot(cam, stats.transform, Path.Combine(dir, id + "_stand.png"));
-                if (id == "archer") stats.GetComponent<PlayerCombat>().TryAttack();
+                if (id == "archer" || id == "thief") stats.GetComponent<PlayerCombat>().TryAttack();
                 else stats.GetComponent<HumanoidModel>().PlayAttack();
                 yield return new WaitForSeconds(0.1f);
                 Shoot(cam, stats.transform, Path.Combine(dir, id + "_attack.png"));

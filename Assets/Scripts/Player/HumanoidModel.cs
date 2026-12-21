@@ -24,7 +24,7 @@ namespace Fantasy.Player
 
         /// <summary>지금 오른손에 든 무기. 없으면 null.</summary>
         public Transform Weapon { get; private set; }
-        /// <summary>지금 든 무기 종류(sword, wand, bow, dagger). 없으면 null.</summary>
+        /// <summary>지금 든 무기 종류(sword, wand, bow, claw). 없으면 null.</summary>
         public string WeaponKind { get; private set; }
 
         static readonly Vector3 HandPos = new Vector3(0, -0.57f, 0);
@@ -39,8 +39,8 @@ namespace Fantasy.Player
             if (Weapon != null)
             {
                 Weapon.localPosition = HandPos;
-                // 검·완드·단검은 날 끝을 살짝 아래로 내려 든다. 활은 시위가 위로 가게 눕혀 든다.
-                if (kind != "bow") Weapon.localRotation = Quaternion.Euler(15f, 0f, 0f);
+                // 검·완드는 끝을 살짝 아래로 내려 든다. 활은 눕혀 들고, 아대는 팔을 감싸므로 돌리지 않는다.
+                if (kind != "bow" && kind != "claw") Weapon.localRotation = Quaternion.Euler(15f, 0f, 0f);
             }
             _all = transform.Find("Model").GetComponentsInChildren<Renderer>();
             foreach (var r in _all) r.enabled = _shown;

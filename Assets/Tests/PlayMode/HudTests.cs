@@ -2,6 +2,8 @@ using System.Collections;
 using System.IO;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using Fantasy.UI;
 
@@ -47,6 +49,115 @@ namespace Fantasy.Tests
             Object.DestroyImmediate(go);
         }
 
+        [UnityTest]
+        public IEnumerator StatWindow_Rows_FollowTheForm_AndValues()
+        {
+            var go = new GameObject("StatTest");
+            go.AddComponent<CharacterController>();
+            var s = go.AddComponent<Fantasy.Player.PlayerStats>();
+            yield return null;
+            s.StartNew("warrior", "시그마");
+
+            var info = StatWindow.InfoRows(s);
+            CollectionAssert.AreEqual(new[] { "이름", "직업", "레벨", "길드", "HP", "MP", "경험치", "인기도" }, System.Array.ConvertAll(info, r => r.Label));
+            Assert.AreEqual("시그마", info[0].Value);
+            Assert.AreEqual("전사", info[1].Value);
+            Assert.AreEqual($"{s.Hp} / {s.MaxHp}", info[4].Value);
+            CollectionAssert.AreEqual(new[] { "14", "6", "4", "4" }, System.Array.ConvertAll(StatWindow.AbilityRows(s), r => r.Value));
+            var detail = StatWindow.DetailRows(s);
+            CollectionAssert.AreEqual(new[] { "공격력", "물리방어력", "마력", "마법방어력", "명중률", "회피율", "손재주", "이동속도", "점프력" },
+                System.Array.ConvertAll(detail, r => r.Label));
+            s.AttackRange(out int min, out int max);
+            Assert.AreEqual($"{min} ~ {max}", detail[0].Value);
+            Assert.AreEqual("6.8", detail[4].Value, "명중률 = 0.8×DEX 6 + 0.5×LUK 4, % 없음");
+            Object.DestroyImmediate(go);
+        }
+
+        [UnityTest]
+        public IEnumerator AbilityPoints_FivePerLevel_DistributedByHand()
+        {
+            var go = new GameObject("ApTest");
+            go.AddComponent<CharacterController>();
+            var s = go.AddComponent<Fantasy.Player.PlayerStats>();
+            yield return null;
+            s.StartNew("warrior");
+            Assert.AreEqual(0, s.AbilityPoints);
+            Assert.IsFalse(s.AddStat("STR"), "포인트가 없으면 올릴 수 없다");
+
+            s.AddExp(s.Exp.NeedFor(1));
+            Assert.AreEqual(2, s.Level);
+            Assert.AreEqual(5, s.AbilityPoints);
+            Assert.AreEqual(14, s.Stats.str, "STR 은 자동으로 오르지 않는다");
+
+            s.Hp = 10;
+            foreach (var stat in new[] { "STR", "STR", "DEX", "INT", "LUK" }) Assert.IsTrue(s.AddStat(stat));
+            Assert.IsFalse(s.AddStat("STR"));
+            CollectionAssert.AreEqual(new[] { "16", "7", "5", "5" }, System.Array.ConvertAll(StatWindow.AbilityRows(s), r => r.Value));
+            Assert.AreEqual(10, s.Hp, "포인트를 써도 HP 가 채워지지 않는다");
+
+            var save = s.ToSave();
+            s.StartNew("warrior");
+            Assert.AreEqual(14, s.Stats.str);
+            s.ApplySave(save);
+            Assert.AreEqual(16, s.Stats.str);
+            Assert.AreEqual(0, s.AbilityPoints);
+            save.apStr = 999;                                   // 손댄 저장 파일
+            s.ApplySave(save);
+            Assert.AreEqual(14 + 5, s.Stats.str);
+            Assert.AreEqual(0, s.AbilityPoints);
+            Object.DestroyImmediate(go);
+        }
+
+        [UnityTest]
+        public IEnumerator AutoAssign_SpendsAllPoints_ByClassOrder()
+        {
+            var go = new GameObject("AutoApTest");
+            go.AddComponent<CharacterController>();
+            var s = go.AddComponent<Fantasy.Player.PlayerStats>();
+            yield return null;
+            foreach (var (id, str, dex, intel, luk) in new[] {
+                ("warrior", 4, 1, 0, 0), ("mage", 0, 0, 4, 1), ("archer", 1, 4, 0, 0), ("thief", 0, 1, 0, 4) })
+            {
+                s.StartNew(id);
+                var before = s.Class.StatsAt(1);
+                Assert.AreEqual(0, s.AutoAssign());
+                s.AddExp(s.Exp.NeedFor(1));
+                Assert.AreEqual(5, s.AutoAssign(), id);
+                Assert.AreEqual(0, s.AbilityPoints);
+                Assert.AreEqual(before.str + str, s.Stats.str, id);
+                Assert.AreEqual(before.dex + dex, s.Stats.dex, id);
+                Assert.AreEqual(before.intel + intel, s.Stats.intel, id);
+                Assert.AreEqual(before.luk + luk, s.Stats.luk, id);
+            }
+            var r = StatWindow.AutoButtonRect(0f, 0f);
+            Assert.AreEqual(160f, r.width); Assert.AreEqual(45f, r.height);
+            Object.DestroyImmediate(go);
+        }
+
+        [UnityTest]
+        public IEnumerator SKey_TogglesStatWindow_WithoutMoving()
+        {
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            yield return FieldHelper.Open("forest");
+            var s = FieldHelper.Stats; s.StartNew("warrior");
+            var hud = Object.FindFirstObjectByType<GameHUD>();
+            var kb = InputSystem.AddDevice<Keyboard>();
+            yield return new WaitForSeconds(0.3f);
+            float z = s.transform.position.z;
+
+            foreach (var open in new[] { true, false })
+            {
+                InputSystem.QueueStateEvent(kb, new KeyboardState(Key.S)); yield return null;
+                InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
+                Assert.AreEqual(open, hud.StatOpen);
+            }
+            Assert.AreEqual(z, s.transform.position.z, 0.05f, "S 키로는 움직이지 않는다");
+            InputSystem.RemoveDevice(kb);
+        }
+
         /// <summary>HUD 는 화면에 직접 그려서, 창이 있는 에디터(-batchmode 없이)에서만 찍힌다.</summary>
         [UnityTest]
         public IEnumerator Screenshot_Hud()
@@ -62,6 +173,18 @@ namespace Fantasy.Tests
             s.Hp = s.MaxHp * 2 / 3; s.Mp = s.MaxMp / 2;
             yield return new WaitForSeconds(0.5f);
             yield return Capture(dir, "hud.png");
+
+            var kb = InputSystem.AddDevice<Keyboard>();
+            var hud = Object.FindFirstObjectByType<GameHUD>();
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.S)); yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
+            Assert.IsTrue(hud.StatOpen);
+            yield return Capture(dir, "stat.png");
+            InputSystem.RemoveDevice(kb);
         }
 
         static IEnumerator Capture(string dir, string file)

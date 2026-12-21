@@ -14,6 +14,8 @@ namespace Fantasy.Combat
 
         public int Hp { get; private set; }
         public bool Dead => Hp <= 0;
+        /// <summary>몸통의 가로 반지름(m). 맞아서 납작해진 동안에도 원래 크기를 쓴다.</summary>
+        public float Radius => (_baseScale.x > 0f ? _baseScale.x : transform.localScale.x) * 0.5f;
         Vector3 _home; float _nextAttack, _respawnAt;
         PlayerStats _player;
         Renderer _r;

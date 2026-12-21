@@ -15,6 +15,8 @@ namespace Fantasy.Data
         public int level = 1;
         public long exp;
         public int hp, mp;
+        /// <summary>STR·DEX·INT·LUK 에 나눠 준 포인트. 남은 포인트는 레벨로 계산한다.</summary>
+        public int apStr, apDex, apInt, apLuk;
         /// <summary>저장한 맵 id(forest, plateau). 비어 있으면 지금 맵에서 이어받는다.</summary>
         public string mapId = "";
         public float posX, posY, posZ;

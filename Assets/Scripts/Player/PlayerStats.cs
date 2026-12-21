@@ -17,6 +17,9 @@ namespace Fantasy.Player
         public int Level = 1;
         public long CurExp;
         public int Hp, Mp;
+        int _apStr, _apDex, _apInt, _apLuk;
+        /// <summary>아직 나눠 주지 않은 능력치 포인트.</summary>
+        public int AbilityPoints => Db.apPerLevel * (Level - 1) - (_apStr + _apDex + _apInt + _apLuk);
         public bool Ready => Class != null;
         public bool Dead => Ready && Hp <= 0;
         public int MaxHp => Stats.hp;
@@ -41,6 +44,7 @@ namespace Fantasy.Player
             CharacterName = CleanName(characterName);
             Class = Db.Find(classId);
             Level = 1; CurExp = 0;
+            _apStr = _apDex = _apInt = _apLuk = 0;
             Recalc(true);
         }
 
@@ -62,6 +66,10 @@ namespace Fantasy.Player
             Class = Db.Find(s.classId);
             CharacterName = CleanName(s.name);
             Level = Mathf.Clamp(s.level, 1, Db.maxLevel); CurExp = s.exp;
+            // 저장 값이 레벨로 받을 수 있는 포인트를 넘지 않게 차례로 자른다.
+            int left = Db.apPerLevel * (Level - 1);
+            int Take(int v) { int t = Mathf.Clamp(v, 0, left); left -= t; return t; }
+            _apStr = Take(s.apStr); _apDex = Take(s.apDex); _apInt = Take(s.apInt); _apLuk = Take(s.apLuk);
             Recalc(true);
             Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
             var cc = GetComponent<CharacterController>();
@@ -75,6 +83,7 @@ namespace Fantasy.Player
             return new PlayerSave
             {
                 classId = Class.id, name = CharacterName, level = Level, exp = CurExp, hp = Hp, mp = Mp,
+                apStr = _apStr, apDex = _apDex, apInt = _apInt, apLuk = _apLuk,
                 mapId = Fantasy.World.MapLoader.Instance != null ? Fantasy.World.MapLoader.Instance.CurrentId : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
                 posX = p.x, posY = p.y, posZ = p.z
             };
@@ -88,7 +97,7 @@ namespace Fantasy.Player
 
         void Recalc(bool fill)
         {
-            Stats = Class.StatsAt(Level);
+            RefreshStats();
             var model = GetComponent<HumanoidModel>();
             if (model != null)
             {
@@ -96,6 +105,37 @@ namespace Fantasy.Player
                 model.Equip(Class.weapon?.kind);
             }
             if (fill) { Hp = MaxHp; Mp = MaxMp; }
+        }
+
+        void RefreshStats()
+        {
+            Stats = Class.StatsAt(Level);
+            Stats.str += _apStr; Stats.dex += _apDex; Stats.intel += _apInt; Stats.luk += _apLuk;
+        }
+
+        /// <summary>능력치 포인트 1 을 stat("STR", "DEX", "INT", "LUK")에 쓴다. 남은 포인트가 없으면 false.</summary>
+        public bool AddStat(string stat)
+        {
+            if (!Ready || Dead || AbilityPoints <= 0) return false;
+            switch (stat)
+            {
+                case "STR": _apStr++; break;
+                case "DEX": _apDex++; break;
+                case "INT": _apInt++; break;
+                case "LUK": _apLuk++; break;
+                default: return false;
+            }
+            RefreshStats();
+            return true;
+        }
+
+        /// <summary>남은 포인트를 직업의 autoAp 순서대로 모두 나눠 주고, 쓴 개수를 돌려준다.</summary>
+        public int AutoAssign()
+        {
+            if (!Ready || Class.autoAp == null || Class.autoAp.Count == 0) return 0;
+            int used = 0;
+            while (AddStat(Class.autoAp[used % Class.autoAp.Count])) used++;
+            return used;
         }
 
         public void AddExp(long gain)
@@ -170,7 +210,11 @@ namespace Fantasy.Player
             cc.enabled = false; transform.position = new Vector3(0, 1.1f, 0); cc.enabled = true;
         }
 
-        public int AttackDamage() =>
-            Mathf.Max(1, Mathf.RoundToInt(Class.MainStat(Stats) * Class.attack.power * Random.Range(0.9f, 1.1f)));
+        public int AttackDamage() => DamageAt(Random.Range(0.9f, 1.1f));
+
+        /// <summary>기본 공격 한 번의 피해 범위(치명타 제외).</summary>
+        public void AttackRange(out int min, out int max) { min = DamageAt(0.9f); max = DamageAt(1.1f); }
+
+        int DamageAt(float roll) => Mathf.Max(1, Mathf.RoundToInt(Class.MainStat(Stats) * Class.attack.power * roll));
     }
 }

@@ -14,6 +14,9 @@ namespace Fantasy.Combat
             public float critMultiplier = 1.5f;
             public float attackMissChance = 0.05f;
             public float enemyMissChance = 0.1f;
+            /// <summary>능력치 창의 명중률 = DEX × accuracyPerDex + LUK × accuracyPerLuk.</summary>
+            public float accuracyPerDex = 0.8f;
+            public float accuracyPerLuk = 0.5f;
             public float knockbackDistance = 0.5f;
             public float knockbackSeconds = 0.12f;
             public float hitStunSeconds = 0.3f;

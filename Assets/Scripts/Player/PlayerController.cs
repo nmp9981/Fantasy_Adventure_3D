@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace Fantasy.Player
 {
     /// <summary>
-    /// 이동: 좌우 방향키(또는 A/D)는 X 축, 위아래 방향키(또는 W/S)는 Z 축(깊이) 이동. Space 점프.
+    /// 이동: 좌우 방향키(또는 A/D)는 X 축, 위아래 방향키(위는 W 도)는 Z 축(깊이) 이동. Space 점프.
     /// SideScroll 이 켜져 있으면 카메라가 옆면 고정 시점이라 방향이 화면 기준 좌우·앞뒤로 일정하다.
     /// 끄면 카메라 기준 자유 이동으로 돌아간다.
     /// </summary>
@@ -46,7 +46,7 @@ namespace Fantasy.Player
             if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) input.x += 1;
             if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) input.x -= 1;
             if (kb.wKey.isPressed || kb.upArrowKey.isPressed) input.y += 1;
-            if (kb.sKey.isPressed || kb.downArrowKey.isPressed) input.y -= 1;
+            if (kb.downArrowKey.isPressed) input.y -= 1;   // S 는 능력치 창
             input = Vector2.ClampMagnitude(input, 1f);
 
             Vector3 move;

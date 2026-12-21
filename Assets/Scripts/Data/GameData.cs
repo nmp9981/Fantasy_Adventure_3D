@@ -20,7 +20,7 @@ namespace Fantasy.Data
     [Serializable]
     public class WeaponData
     {
-        public string kind;   // sword, wand, bow, dagger
+        public string kind;   // sword, wand, bow, claw
         public string name;
     }
 
@@ -33,6 +33,10 @@ namespace Fantasy.Data
         public float cooldown;
         public float power;       // 주 능력치에 곱하는 배율
         public string fxColor = "#ffffff"; // 공격 이펙트 색
+        /// <summary>몬스터와의 틈(m)이 이 값 이하면 던지지 않고 무기를 휘두른다. 0 이면 쓰지 않는다.</summary>
+        public float closeRange;
+        /// <summary>휘두르기 피해 = Max(1, 스탯 공격력 × closePower).</summary>
+        public float closePower;
         public float hitHeight = 3f;       // 근접 판정의 전체 높이(m). 플레이어 위치를 중심으로 위아래 절반씩
     }
 
@@ -59,6 +63,8 @@ namespace Fantasy.Data
         public string id;
         public string name;
         public WeaponData weapon;
+        /// <summary>자동배분이 포인트를 넣는 순서("STR", "DEX", "INT", "LUK"). 끝까지 가면 처음부터 반복한다.</summary>
+        public List<string> autoAp;
         public AttackData attack;
         public List<SkillData> skills = new List<SkillData>();
         public StatBlock baseStats;
@@ -70,7 +76,10 @@ namespace Fantasy.Data
             switch (attack.mainStat) { case "dex": return s.dex; case "intel": return s.intel; case "luk": return s.luk; default: return s.str; }
         }
 
-        /// <summary>레벨 level(1부터)의 능력치. 기본치 + 레벨당 증가량 × (level-1).</summary>
+        /// <summary>
+        /// 레벨 level(1부터)의 능력치. HP·MP 는 기본치 + 레벨당 증가량 × (level-1).
+        /// STR·DEX·INT·LUK 는 기본치 그대로이며, 레벨업 포인트를 직접 나눠 올린다.
+        /// </summary>
         public StatBlock StatsAt(int level)
         {
             int n = Mathf.Max(0, level - 1);
@@ -78,10 +87,10 @@ namespace Fantasy.Data
             {
                 hp = baseStats.hp + perLevel.hp * n,
                 mp = baseStats.mp + perLevel.mp * n,
-                str = baseStats.str + perLevel.str * n,
-                dex = baseStats.dex + perLevel.dex * n,
-                intel = baseStats.intel + perLevel.intel * n,
-                luk = baseStats.luk + perLevel.luk * n,
+                str = baseStats.str,
+                dex = baseStats.dex,
+                intel = baseStats.intel,
+                luk = baseStats.luk,
             };
         }
     }
@@ -90,6 +99,8 @@ namespace Fantasy.Data
     public class ClassDatabase
     {
         public int maxLevel = 100;
+        /// <summary>레벨이 1 오를 때마다 받는 능력치 포인트.</summary>
+        public int apPerLevel = 5;
         public List<ClassData> classes;
 
         /// <summary>Resources/Game/classes.json 을 읽는다.</summary>

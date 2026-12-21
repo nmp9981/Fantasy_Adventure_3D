@@ -4,7 +4,7 @@ using Fantasy.Player;
 
 namespace Fantasy.UI
 {
-    /// <summary>직업 선택 화면과 HP/MP/EXP 표시. F5 저장, F9 불러오기. (임시 OnGUI 구현)</summary>
+    /// <summary>직업 선택 화면과 HP/MP/EXP 표시. S 능력치 창, F5 저장, F9 불러오기. (임시 OnGUI 구현)</summary>
     public class GameHUD : MonoBehaviour
     {
         public PlayerStats player;
@@ -14,6 +14,9 @@ namespace Fantasy.UI
         /// <summary>하단 상태 바의 높이(기준 해상도 1024 기준).</summary>
         public const float BarHeight = 60f;
         string _msg; float _msgUntil;
+
+        /// <summary>능력치 창이 열려 있는가.</summary>
+        public bool StatOpen { get; private set; }
 
         /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
         void EnsurePlayer()
@@ -26,6 +29,7 @@ namespace Fantasy.UI
             EnsurePlayer();
             var kb = Keyboard.current;
             if (kb == null || player == null || !player.Ready) return;
+            if (kb.sKey.wasPressedThisFrame) StatOpen = !StatOpen;
             if (kb.f5Key.wasPressedThisFrame) { player.Save(); Toast("저장했습니다"); }
             if (kb.f9Key.wasPressedThisFrame) Toast(player.LoadSaved() ? "불러왔습니다" : "저장 파일이 없습니다");
             if (player.Dead && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) player.Respawn();
@@ -44,8 +48,9 @@ namespace Fantasy.UI
 
             DrawStatusBar(W);
 
-            GUI.Label(new Rect(20, 12, 900, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X 스킬 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / F5 저장 / F9 불러오기");
+            GUI.Label(new Rect(20, 12, 900, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X 스킬 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / F5 저장 / F9 불러오기");
             DrawSkillBar(W);
+            if (StatOpen) StatWindow.Draw(player, 20f, 44f);
 
             if (player.Dead)
             {

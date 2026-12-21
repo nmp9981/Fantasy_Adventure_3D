@@ -7,24 +7,22 @@ namespace Fantasy.Combat
     /// <summary>직선으로 날아가 적에게 피해를 주는 투사체. 꼬리 이펙트가 따라온다. pierce 면 적을 관통한다.</summary>
     public class Projectile : MonoBehaviour
     {
-        Vector3 _dir; float _left; int _dmg; PlayerStats _owner; Color _color; bool _pierce, _arrow;
+        Vector3 _dir; float _left; int _dmg; PlayerStats _owner; Color _color; bool _pierce; Shape _shape;
         readonly HashSet<Enemy> _hit = new HashSet<Enemy>();
         const float Speed = 22f, Radius = 1.0f;
 
-        /// <summary>투사체를 쏜다. arrow 면 빛 구슬 대신 화살 모양이 날아간다.</summary>
-        public static Projectile Spawn(Vector3 pos, Vector3 dir, float range, int dmg, PlayerStats owner, Color color, bool pierce = false, bool arrow = false)
+        /// <summary>투사체 모양. Orb 는 빛 구슬.</summary>
+        public enum Shape { Orb, Arrow, Shuriken }
+
+        const float SpinDegrees = 1440f;
+
+        /// <summary>투사체를 쏜다. shape 에 따라 빛 구슬·화살·표창이 날아간다.</summary>
+        public static Projectile Spawn(Vector3 pos, Vector3 dir, float range, int dmg, PlayerStats owner, Color color, bool pierce = false, Shape shape = Shape.Orb)
         {
-            var go = arrow ? new GameObject() : GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var go = shape == Shape.Orb ? GameObject.CreatePrimitive(PrimitiveType.Sphere) : new GameObject();
             go.name = "Projectile";
             go.transform.position = pos;
-            if (arrow)
-            {
-                go.transform.rotation = Quaternion.LookRotation(dir);
-                WeaponModel.BuildArrow(go.transform);
-                Fx.Trail(go, Color.white);
-                go.GetComponent<TrailRenderer>().widthMultiplier = 0.08f;
-            }
-            else
+            if (shape == Shape.Orb)
             {
                 Destroy(go.GetComponent<Collider>());
                 go.transform.localScale = Vector3.one * (pierce ? 0.9f : 0.65f);
@@ -34,8 +32,16 @@ namespace Fantasy.Combat
                 var mpb = new MaterialPropertyBlock(); mpb.SetColor("_Color", color); r.SetPropertyBlock(mpb);
                 Fx.Trail(go, color);
             }
+            else
+            {
+                go.transform.rotation = Quaternion.LookRotation(dir);
+                if (shape == Shape.Arrow) WeaponModel.BuildArrow(go.transform);
+                else WeaponModel.BuildShuriken(go.transform);
+                Fx.Trail(go, Color.white);
+                go.GetComponent<TrailRenderer>().widthMultiplier = 0.08f;
+            }
             var p = go.AddComponent<Projectile>();
-            p._dir = dir.normalized; p._left = range; p._dmg = dmg; p._owner = owner; p._color = color; p._pierce = pierce; p._arrow = arrow;
+            p._dir = dir.normalized; p._left = range; p._dmg = dmg; p._owner = owner; p._color = color; p._pierce = pierce; p._shape = shape;
             return p;
         }
 
@@ -43,6 +49,7 @@ namespace Fantasy.Combat
         {
             float step = Speed * Time.deltaTime;
             transform.position += _dir * step; _left -= step;
+            if (_shape == Shape.Shuriken) transform.Rotate(SpinDegrees * Time.deltaTime, 0f, 0f, Space.Self);
             foreach (var e in Enemy.All.ToArray())
             {
                 if (e.Dead || _hit.Contains(e)) continue;
@@ -51,7 +58,7 @@ namespace Fantasy.Combat
                 if (new Vector2(d.x, d.z).magnitude <= Radius && Mathf.Abs(d.y) <= Radius * 1.5f)
                 {
                     e.Hit(_dmg, _owner);
-                    Fx.Burst(transform.position, _color, _arrow ? 1.2f : 2.3f);
+                    Fx.Burst(transform.position, _color, _shape == Shape.Orb ? 2.3f : 1.2f);
                     _hit.Add(e);
                     if (!_pierce) { Destroy(gameObject); return; }
                 }

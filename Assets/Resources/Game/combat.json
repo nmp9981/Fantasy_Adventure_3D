@@ -3,6 +3,8 @@
   "critMultiplier": 1.5,
   "attackMissChance": 0.05,
   "enemyMissChance": 0.1,
+  "accuracyPerDex": 0.8,
+  "accuracyPerLuk": 0.5,
   "knockbackDistance": 0.5,
   "knockbackSeconds": 0.12,
   "hitStunSeconds": 0.3
