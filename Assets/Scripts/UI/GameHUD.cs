@@ -17,6 +17,8 @@ namespace Fantasy.UI
 
         /// <summary>능력치 창이 열려 있는가.</summary>
         public bool StatOpen { get; private set; }
+        /// <summary>미니맵이 켜져 있는가.</summary>
+        public bool MiniMapOpen { get; private set; } = true;
 
         /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
         void EnsurePlayer()
@@ -30,6 +32,7 @@ namespace Fantasy.UI
             var kb = Keyboard.current;
             if (kb == null || player == null || !player.Ready) return;
             if (kb.sKey.wasPressedThisFrame) StatOpen = !StatOpen;
+            if (kb.mKey.wasPressedThisFrame) MiniMapOpen = !MiniMapOpen;
             if (kb.f5Key.wasPressedThisFrame) { player.Save(); Toast("저장했습니다"); }
             if (kb.f9Key.wasPressedThisFrame) Toast(player.LoadSaved() ? "불러왔습니다" : "저장 파일이 없습니다");
             if (player.Dead && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) player.Respawn();
@@ -48,9 +51,10 @@ namespace Fantasy.UI
 
             DrawStatusBar(W);
 
-            GUI.Label(new Rect(20, 12, 900, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X 스킬 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / F5 저장 / F9 불러오기");
+            GUI.Label(new Rect(W - 920, 12, 900, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X 스킬 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / F5 저장 / F9 불러오기", RightAligned());
             DrawSkillBar(W);
-            if (StatOpen) StatWindow.Draw(player, 20f, 44f);
+            if (MiniMapOpen) MiniMap.Draw(player);
+            if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
 
             if (player.Dead)
             {
@@ -59,6 +63,13 @@ namespace Fantasy.UI
             }
             if (Time.time < _msgUntil) GUI.Box(new Rect(W / 2 - 100, 60, 200, 30), _msg);
         }
+
+        /// <summary>능력치 창의 왼쪽 위치. 미니맵이 켜져 있으면 그 오른쪽에 둔다(HUD 는 1024 높이 기준).</summary>
+        public static float StatWindowX(bool miniMapOpen) =>
+            miniMapOpen ? MiniMap.PanelRect(1920f, 1024f).xMax + 14f : 20f;
+
+        GUIStyle _help;
+        GUIStyle RightAligned() => _help ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight };
 
         /// <summary>화면 아래 가운데의 스킬 슬롯. 잠김·MP 부족·쿨다운을 어둡게/막대로 표시한다.</summary>
         void DrawSkillBar(float W)

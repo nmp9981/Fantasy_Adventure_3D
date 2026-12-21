@@ -37,6 +37,29 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator Forest_LeftPortal_GoesToHenesys_AndBack()
+        {
+            yield return FieldHelper.Open("forest");
+            var s = Stats; s.StartNew("warrior");
+            var toHenesys = FieldHelper.PortalIn("Portal_ToHenesys");
+            Assert.IsNotNull(toHenesys); Assert.AreEqual("henesys", toHenesys.targetMap);
+            Assert.Less(toHenesys.transform.position.x, -35f, "숲의 왼쪽에 있어야 한다");
+            Assert.IsFalse(toHenesys.Contains(s.transform.position), "숲 시작 위치가 포탈 안이면 안 된다");
+
+            yield return new WaitForSeconds(1.1f);
+            FieldHelper.Teleport(s, toHenesys.transform.position + Vector3.up * 1.1f);
+            yield return WaitForMap("henesys");
+            yield return new WaitForSeconds(1.5f);
+            Assert.AreEqual("henesys", FieldHelper.Loader.CurrentId, "도착 후 다시 튕기면 안 된다");
+
+            FieldHelper.Teleport(s, FieldHelper.PortalIn("Portal_ToForest").transform.position + Vector3.up * 1.1f);
+            yield return WaitForMap("forest");
+            yield return new WaitForSeconds(1.5f);
+            Assert.AreEqual("forest", FieldHelper.Loader.CurrentId);
+            Assert.Less(s.transform.position.x, -30f, "숲의 왼쪽으로 돌아온다");
+        }
+
+        [UnityTest]
         public IEnumerator Arrival_Points_AreOutsideTheDestinationPortal_AndTargetsExist()
         {
             yield return FieldHelper.Open("forest");

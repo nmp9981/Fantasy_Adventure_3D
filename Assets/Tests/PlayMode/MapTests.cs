@@ -44,7 +44,7 @@ namespace Fantasy.Tests
     /// <summary>JSON 맵 데이터로 지은 두 맵(숲, 고원)의 구조를 확인한다.</summary>
     public class MapTests
     {
-        static readonly (string id, int monsters)[] Maps = { ("forest", 12), ("plateau", 11) };
+        static readonly (string id, int monsters)[] Maps = { ("forest", 12), ("plateau", 11), ("henesys", 0) };
 
         [UnityTest]
         public IEnumerator Field_StartsInForest_ByDefault()
@@ -165,9 +165,10 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             Assert.IsTrue(RenderSettings.fog, "숲은 안개가 있어야 한다");
             Assert.AreEqual(CameraClearFlags.SolidColor, Camera.main.clearFlags);
+            var forestSky = (Color32)Camera.main.backgroundColor;
             FieldHelper.Loader.Load("plateau"); yield return null;
-            Assert.IsFalse(RenderSettings.fog, "고원에는 안개가 없다");
-            Assert.AreEqual(CameraClearFlags.Skybox, Camera.main.clearFlags);
+            Assert.IsTrue(RenderSettings.fog, "페리온은 옅은 흙먼지 안개가 있다");
+            Assert.AreNotEqual(forestSky, (Color32)Camera.main.backgroundColor, "맵마다 하늘 색이 달라야 한다");
         }
 
         [UnityTest]
@@ -176,7 +177,7 @@ namespace Fantasy.Tests
             string dir = Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
             if (string.IsNullOrEmpty(dir)) Assert.Ignore("FANTASY_SHOT_DIR 이 없어 건너뜀");
             Directory.CreateDirectory(dir);
-            foreach (var id in new[] { "forest", "plateau" })
+            foreach (var id in new[] { "forest", "plateau", "henesys" })
             {
                 yield return FieldHelper.Open(id);
                 var stats = FieldHelper.Stats; stats.StartNew("warrior");

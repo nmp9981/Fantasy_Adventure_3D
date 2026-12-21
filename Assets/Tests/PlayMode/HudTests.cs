@@ -158,6 +158,22 @@ namespace Fantasy.Tests
             InputSystem.RemoveDevice(kb);
         }
 
+        [Test]
+        public void MiniMap_Is450x330_At1920x1080_AndMapsWorldPositions()
+        {
+            var r = MiniMap.PanelRect(1920f, 1080f);
+            Assert.AreEqual(450f, r.width); Assert.AreEqual(330f, r.height);
+            Assert.AreEqual(10f, r.x, 0.01f, "왼쪽 위에 붙는다");
+            Assert.AreEqual(10f, r.y, 0.01f);
+            Assert.Greater(GameHUD.StatWindowX(true), MiniMap.PanelRect(1920f, 1024f).xMax, "능력치 창이 미니맵을 가리지 않는다");
+            Assert.AreEqual(225f, MiniMap.PanelRect(960f, 540f).width, 0.01f, "해상도에 비례한다");
+
+            var area = new Rect(0, 0, 400, 200);
+            Assert.AreEqual(new Vector2(200, 100), MiniMap.ToMap(Vector3.zero, 46, 10, area));
+            Assert.AreEqual(new Vector2(0, 0), MiniMap.ToMap(new Vector3(-46, 0, 10), 46, 10, area), "왼쪽 위 = -X, +Z");
+            Assert.AreEqual(new Vector2(400, 200), MiniMap.ToMap(new Vector3(99, 0, -99), 46, 10, area), "맵 밖은 가장자리");
+        }
+
         /// <summary>HUD 는 화면에 직접 그려서, 창이 있는 에디터(-batchmode 없이)에서만 찍힌다.</summary>
         [UnityTest]
         public IEnumerator Screenshot_Hud()
