@@ -21,8 +21,24 @@ namespace Fantasy.Combat
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
+        /// <summary>맞은 직후의 경직 중인가. 이동과 공격을 멈춘다.</summary>
+        public bool Stunned => Time.time < _stunUntil;
+        /// <summary>머리 위 HP 바. 맞기 전에는 null.</summary>
+        public EnemyHpBar HpBar => _bar;
+
+        const float DeathSeconds = 0.25f, SquashSeconds = 0.18f;
+        float _stunUntil, _squashUntil, _diedAt, _knockUntil;
+        Vector3 _baseScale, _knockVelocity;
+        EnemyHpBar _bar;
+
+        void OnDestroy()
+        {
+            if (_bar != null) Destroy(_bar.gameObject);
+        }
+
         void Start()
         {
+            _baseScale = transform.localScale;
             _home = transform.position; Hp = maxHp;
             _player = FindFirstObjectByType<PlayerStats>();
             _r = GetComponentInChildren<Renderer>();
@@ -33,9 +49,12 @@ namespace Fantasy.Combat
             UpdateFlash();
             if (Dead)
             {
-                if (Time.time >= _respawnAt) { Hp = maxHp; transform.position = _home; SetVisible(true); }
+                UpdateDeath();
                 return;
             }
+            UpdateSquash();
+            UpdateKnockback();
+            if (Stunned) return;
             if (_player == null || !_player.Ready || _player.Dead) return;
 
             Vector3 to = _player.transform.position - transform.position; to.y = 0;
@@ -48,22 +67,93 @@ namespace Fantasy.Combat
             else if (d <= attackRange && Time.time >= _nextAttack)
             {
                 _nextAttack = Time.time + attackCooldown;
-                _player.TakeDamage(touchDamage);
+                _player.ReceiveAttack(touchDamage);
             }
         }
 
-        public void TakeDamage(int dmg, PlayerStats by)
+        /// <summary>플레이어의 공격 한 번. 빗나감과 치명타를 판정한 뒤 피해를 준다.</summary>
+        public void Hit(int damage, PlayerStats by)
         {
             if (Dead) return;
+            var rules = CombatRules.Values;
+            if (CombatRules.Chance(rules.attackMissChance))
+            {
+                DamageText.ShowMiss(TextPosition, DamageKind.MissAttack);
+                return;
+            }
+            bool crit = CombatRules.Chance(rules.critChance);
+            TakeDamage(crit ? Mathf.RoundToInt(damage * rules.critMultiplier) : damage, by, crit);
+        }
+
+        Vector3 TextPosition => transform.position + Vector3.up * 1.3f;
+
+        /// <summary>판정 없이 피해를 그대로 적용하고 숫자를 띄운다.</summary>
+        public void TakeDamage(int dmg, PlayerStats by, bool crit = false)
+        {
+            if (Dead) return;
+            DamageText.Show(TextPosition, dmg, crit ? DamageKind.Crit : DamageKind.Normal);
             Hp = Mathf.Max(0, Hp - dmg);
             _flashUntil = Time.time + 0.1f;
+            var rules = CombatRules.Values;
+            _squashUntil = Time.time + SquashSeconds;
+            _stunUntil = Time.time + rules.hitStunSeconds;
+            Knockback(by.transform.position, rules.knockbackDistance, rules.knockbackSeconds);
+            if (_bar == null) _bar = EnemyHpBar.Create(transform);
+            _bar.Set((float)Hp / maxHp);
             Fx.Burst(transform.position + Vector3.up * 0.5f, new Color(1f, 0.9f, 0.5f), 1.6f);
             if (Hp == 0)
             {
                 by.AddExp(expReward);
                 _respawnAt = Time.time + respawnDelay;
-                SetVisible(false);
+                _diedAt = Time.time;
+                _bar.Hide();
             }
+        }
+
+        /// <summary>때린 쪽 반대 방향으로 짧게 밀려난다(수평).</summary>
+        void Knockback(Vector3 from, float distance, float seconds)
+        {
+            Vector3 away = transform.position - from; away.y = 0;
+            if (away.sqrMagnitude < 0.0001f || seconds <= 0f) return;
+            _knockVelocity = away.normalized * (distance / seconds);
+            _knockUntil = Time.time + seconds;
+        }
+
+        void UpdateKnockback()
+        {
+            if (Time.time >= _knockUntil) return;
+            Vector3 p = transform.position + _knockVelocity * Time.deltaTime;
+            var loader = Fantasy.World.MapLoader.Instance;
+            if (loader != null && loader.Current != null)      // 맵 밖으로 밀려나지 않게
+            {
+                p.x = Mathf.Clamp(p.x, -loader.Current.halfWidth, loader.Current.halfWidth);
+                p.z = Mathf.Clamp(p.z, -loader.Current.halfDepth, loader.Current.halfDepth);
+            }
+            transform.position = p;
+        }
+
+        /// <summary>맞으면 납작해졌다가 돌아온다.</summary>
+        void UpdateSquash()
+        {
+            float k = Mathf.Clamp01((_squashUntil - Time.time) / SquashSeconds);   // 1 → 0
+            float s = Mathf.Sin(k * Mathf.PI);
+            transform.localScale = Vector3.Scale(_baseScale, new Vector3(1f + 0.25f * s, 1f - 0.3f * s, 1f + 0.25f * s));
+        }
+
+        /// <summary>쓰러지면 줄어들며 사라지고, 시간이 지나면 처음 자리에서 되살아난다.</summary>
+        void UpdateDeath()
+        {
+            if (Time.time >= _respawnAt)
+            {
+                Hp = maxHp; transform.position = _home; transform.localScale = _baseScale;
+                _stunUntil = _squashUntil = _knockUntil = 0f;
+                SetVisible(true);
+                return;
+            }
+            float k = Mathf.Clamp01((Time.time - _diedAt) / DeathSeconds);
+            UpdateKnockback();
+            transform.localScale = _baseScale * (1f - k);
+            if (k >= 1f) SetVisible(false);
         }
 
         void SetVisible(bool v) { if (_r != null) _r.enabled = v; }

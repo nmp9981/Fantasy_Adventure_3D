@@ -15,6 +15,7 @@ namespace Fantasy.Tests
 
         void MakePlayer(string classId)
         {
+            CombatRules.Roll = () => 0.99f;     // 빗나감·치명타 없이 고정
             _player = new GameObject("TestPlayer");
             _player.AddComponent<CharacterController>();
             _stats = _player.AddComponent<PlayerStats>();
@@ -34,6 +35,7 @@ namespace Fantasy.Tests
         [TearDown]
         public void Cleanup()
         {
+            CombatRules.Roll = CombatRules.DefaultRoll;
             foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None))
                 if (go != null) Object.DestroyImmediate(go);
         }

@@ -119,12 +119,28 @@ namespace Fantasy.Player
         float _invincibleUntil;
         public bool Invincible => Time.time < _invincibleUntil;
 
+        /// <summary>몬스터의 공격 한 번. 빗나감을 판정한 뒤 피해를 받는다.</summary>
+        public void ReceiveAttack(int dmg)
+        {
+            if (!Ready || Dead || dmg <= 0 || Invincible) return;
+            if (Fantasy.Combat.CombatRules.Chance(Fantasy.Combat.CombatRules.Values.enemyMissChance))
+            {
+                _invincibleUntil = Time.time + InvincibleSeconds;
+                Fantasy.Combat.DamageText.ShowMiss(TextPosition, Fantasy.Combat.DamageKind.MissHurt);
+                return;
+            }
+            TakeDamage(dmg);
+        }
+
+        Vector3 TextPosition => transform.position + Vector3.up * 1.6f;
+
         /// <summary>피해를 받는다. 무적 중이면 무시하고, 피해를 받으면 InvincibleSeconds 동안 무적이 된다.</summary>
         public void TakeDamage(int dmg)
         {
             if (!Ready || Dead || dmg <= 0 || Invincible) return;
             int real = Mathf.Max(1, Mathf.RoundToInt(dmg * DamageTakenScale));
             Hp = Mathf.Max(0, Hp - real);
+            Fantasy.Combat.DamageText.Show(TextPosition, real, Fantasy.Combat.DamageKind.Hurt);
             if (Hp > 0) _invincibleUntil = Time.time + InvincibleSeconds;
         }
 

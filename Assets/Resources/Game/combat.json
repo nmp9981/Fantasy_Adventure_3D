@@ -1,0 +1,9 @@
+{
+  "critChance": 0.2,
+  "critMultiplier": 1.5,
+  "attackMissChance": 0.05,
+  "enemyMissChance": 0.1,
+  "knockbackDistance": 0.5,
+  "knockbackSeconds": 0.12,
+  "hitStunSeconds": 0.3
+}

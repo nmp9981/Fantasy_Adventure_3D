@@ -56,7 +56,7 @@ namespace Fantasy.Player
                     float dy = to.y; to.y = 0;
                     if (Mathf.Abs(dy) <= a.hitHeight * 0.5f && to.magnitude <= a.range
                         && Vector3.Angle(transform.forward, to) <= 70f)
-                        e.TakeDamage(_s.AttackDamage(), _s);
+                        e.Hit(_s.AttackDamage(), _s);
                 }
             }
             return true;

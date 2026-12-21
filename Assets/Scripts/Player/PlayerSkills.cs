@@ -52,7 +52,7 @@ namespace Fantasy.Player
                     if (e.Dead) continue;
                     Vector3 d = e.transform.position - transform.position;
                     float dy = d.y; d.y = 0;
-                    if (d.magnitude <= sk.radius && Mathf.Abs(dy) <= halfH) e.TakeDamage(dmg, _s);
+                    if (d.magnitude <= sk.radius && Mathf.Abs(dy) <= halfH) e.Hit(dmg, _s);
                 }
             }
             else // "shot"

@@ -38,7 +38,7 @@ namespace Fantasy.Combat
                 // 가로는 Radius, 세로는 1.5배 범위
                 if (new Vector2(d.x, d.z).magnitude <= Radius && Mathf.Abs(d.y) <= Radius * 1.5f)
                 {
-                    e.TakeDamage(_dmg, _owner);
+                    e.Hit(_dmg, _owner);
                     Fx.Burst(transform.position, _color, 2.3f);
                     _hit.Add(e);
                     if (!_pierce) { Destroy(gameObject); return; }
