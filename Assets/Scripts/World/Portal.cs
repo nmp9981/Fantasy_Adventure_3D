@@ -80,7 +80,8 @@ namespace Fantasy.World
         {
             if (_player == null || !_player.Ready) return;
             if (Mathf.Abs(_player.transform.position.x - transform.position.x) > 8f) return;
-            var style = new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            Fantasy.UI.UiFont.Apply();
+            var style = Fantasy.UI.UiFont.AsBold(new GUIStyle(GUI.skin.label) { fontSize = 26, alignment = TextAnchor.MiddleCenter });
             var r = new Rect(Screen.width / 2f - 300, 60, 600, 40);
             style.normal.textColor = Color.black; GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), "→ " + label, style);
             style.normal.textColor = new Color(0.7f, 1f, 1f); GUI.Label(r, "→ " + label, style);

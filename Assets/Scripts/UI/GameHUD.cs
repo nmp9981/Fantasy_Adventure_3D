@@ -30,7 +30,9 @@ namespace Fantasy.UI
         {
             EnsurePlayer();
             var kb = Keyboard.current;
-            if (kb == null || player == null || !player.Ready) return;
+            if (kb == null || player == null) return;
+            UpdateIme(kb);
+            if (!player.Ready) return;
             if (kb.sKey.wasPressedThisFrame) StatOpen = !StatOpen;
             if (kb.mKey.wasPressedThisFrame) MiniMapOpen = !MiniMapOpen;
             if (kb.f5Key.wasPressedThisFrame) { player.Save(); Toast("저장했습니다"); }
@@ -38,12 +40,29 @@ namespace Fantasy.UI
             if (player.Dead && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) player.Respawn();
         }
 
+        /// <summary>
+        /// 이름을 입력하는 직업 선택 화면에서만 IME(한글 조합)를 켠다. 새 Input System 은 켜 주지 않으면 한글이 입력되지 않는다.
+        /// 게임 중에는 꺼서, 한/영 상태와 관계없이 조작 키가 동작하게 한다.
+        /// </summary>
+        void UpdateIme(Keyboard kb)
+        {
+            bool want = !player.Ready;
+            if (_imeOn == want && _imeKeyboard == kb) return;
+            _imeOn = want; _imeKeyboard = kb;
+            kb.SetIMEEnabled(want);
+        }
+        bool _imeOn; Keyboard _imeKeyboard;
+
+        /// <summary>한글 입력이 켜져 있는가.</summary>
+        public bool ImeEnabled => _imeOn;
+
         void Toast(string m) { _msg = m; _msgUntil = Time.time + 2f; }
 
         void OnGUI()
         {
             EnsurePlayer();
             if (player == null) return;
+            UiFont.Apply();
             float s = Screen.height / 1024f * 1.0f; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
             float W = Screen.width / s;
 
@@ -143,7 +162,7 @@ namespace Fantasy.UI
 
         static GUIStyle Style(int size, TextAnchor anchor, Color color)
         {
-            var st = new GUIStyle(GUI.skin.label) { fontSize = size, fontStyle = FontStyle.Bold, alignment = anchor, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) };
+            var st = UiFont.AsBold(new GUIStyle(GUI.skin.label) { fontSize = size, alignment = anchor, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) });
             st.normal.textColor = st.hover.textColor = color;
             return st;
         }

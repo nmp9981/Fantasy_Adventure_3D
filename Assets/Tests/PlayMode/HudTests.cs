@@ -174,6 +174,33 @@ namespace Fantasy.Tests
             Assert.AreEqual(new Vector2(400, 200), MiniMap.ToMap(new Vector3(99, 0, -99), 46, 10, area), "맵 밖은 가장자리");
         }
 
+        [Test]
+        public void Pretendard_Loads_WithKoreanGlyphs()
+        {
+            foreach (var font in new[] { UiFont.Regular, UiFont.Bold })
+            {
+                Assert.IsNotNull(font);
+                StringAssert.StartsWith("Pretendard", font.name);
+                Assert.IsTrue(font.HasCharacter('한') && font.HasCharacter('A'));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Ime_IsOn_OnlyWhileNaming()
+        {
+            yield return FieldHelper.Open("forest");
+            var kb = InputSystem.AddDevice<Keyboard>();
+            kb.MakeCurrent();
+            var hud = Object.FindFirstObjectByType<GameHUD>();
+            yield return null; yield return null;
+            Assert.IsTrue(hud.ImeEnabled, "이름 입력 화면에서는 한글 입력이 켜져야 한다");
+            FieldHelper.Stats.StartNew("warrior", "한글이름");
+            yield return null; yield return null;
+            Assert.IsFalse(hud.ImeEnabled, "게임 중에는 꺼야 한다");
+            Assert.AreEqual("한글이름", FieldHelper.Stats.CharacterName);
+            InputSystem.RemoveDevice(kb);
+        }
+
         /// <summary>HUD 는 화면에 직접 그려서, 창이 있는 에디터(-batchmode 없이)에서만 찍힌다.</summary>
         [UnityTest]
         public IEnumerator Screenshot_Hud()

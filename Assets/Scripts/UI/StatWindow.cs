@@ -142,7 +142,7 @@ namespace Fantasy.UI
 
         static GUIStyle Style(int size, TextAnchor anchor, Color color)
         {
-            var st = new GUIStyle(GUI.skin.label) { fontSize = size, fontStyle = FontStyle.Bold, alignment = anchor, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) };
+            var st = UiFont.AsBold(new GUIStyle(GUI.skin.label) { fontSize = size, alignment = anchor, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) });
             st.normal.textColor = st.hover.textColor = color;
             return st;
         }

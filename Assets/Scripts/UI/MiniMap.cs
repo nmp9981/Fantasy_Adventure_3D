@@ -101,9 +101,9 @@ namespace Fantasy.UI
         static void EnsureStyles()
         {
             if (_title != null) return;
-            _title = new GUIStyle(GUI.skin.label) { fontSize = 19, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
+            _title = UiFont.AsBold(new GUIStyle(GUI.skin.label) { fontSize = 19, alignment = TextAnchor.MiddleLeft });
             _title.normal.textColor = new Color(0.12f, 0.12f, 0.12f);
-            _small = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold };
+            _small = UiFont.AsBold(new GUIStyle(GUI.skin.label) { fontSize = 15 });
             _small.normal.textColor = Color.white;
         }
 
