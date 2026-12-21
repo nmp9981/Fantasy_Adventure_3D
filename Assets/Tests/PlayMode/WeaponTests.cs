@@ -85,6 +85,29 @@ namespace Fantasy.Tests
             Assert.AreEqual(hp - 1, e.Hp, "피해 = Max(1, 공격력 × 0.05)");
         }
 
+        [UnityTest]
+        public IEnumerator Projectile_AimsAtEnemy_OnlyWithin30Degrees()
+        {
+            yield return FieldHelper.Open("forest");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("archer");
+            foreach (var other in Enemy.All.ToArray()) Object.DestroyImmediate(other.gameObject);
+            var go = new GameObject("AimTarget");
+            var e = go.AddComponent<Enemy>(); e.speed = 0f; e.touchDamage = 0;
+            yield return new WaitForSeconds(0.3f);
+
+            var player = stats.transform;
+            Vector3 muzzle = player.position + player.forward * 0.9f;
+            foreach (var (angle, aimed) in new[] { (25f, true), (40f, false) })
+            {
+                go.transform.position = player.position + Quaternion.Euler(0, angle, 0) * player.forward * 8f;
+                var shot = Projectile.Spawn(muzzle, player.forward, 16f, 1, stats, Color.white, false, Projectile.Shape.Arrow);
+                Vector3 want = aimed ? go.transform.position + Vector3.up * 0.3f - muzzle : player.forward;
+                Assert.Less(Vector3.Angle(shot.transform.forward, want), 0.5f, $"{angle}도");
+                Object.DestroyImmediate(shot.gameObject);
+            }
+        }
+
         static int CountWeapons(Transform root)
         {
             int n = 0;

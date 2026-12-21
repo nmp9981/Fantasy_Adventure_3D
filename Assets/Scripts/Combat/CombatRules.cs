@@ -15,6 +15,10 @@ namespace Fantasy.Combat
             public float attackMissChance = 0.05f;
             public float enemyMissChance = 0.1f;
             /// <summary>능력치 창의 명중률 = DEX × accuracyPerDex + LUK × accuracyPerLuk.</summary>
+            /// <summary>투사체 판정의 가로 반지름(m). 세로는 이 값의 1.5배.</summary>
+            public float projectileRadius = 1.5f;
+            /// <summary>시야(정면)와 몬스터의 각도가 이 값(도) 이하면 투사체가 그 몬스터를 향해 날아간다.</summary>
+            public float autoAimAngle = 30f;
             public float accuracyPerDex = 0.8f;
             public float accuracyPerLuk = 0.5f;
             public float knockbackDistance = 0.5f;

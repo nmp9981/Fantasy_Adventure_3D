@@ -9,7 +9,7 @@ namespace Fantasy.Combat
     {
         Vector3 _dir; float _left; int _dmg; PlayerStats _owner; Color _color; bool _pierce; Shape _shape;
         readonly HashSet<Enemy> _hit = new HashSet<Enemy>();
-        const float Speed = 22f, Radius = 1.0f;
+        const float Speed = 22f, AimHeight = 0.3f;
 
         /// <summary>투사체 모양. Orb 는 빛 구슬.</summary>
         public enum Shape { Orb, Arrow, Shuriken }
@@ -19,6 +19,7 @@ namespace Fantasy.Combat
         /// <summary>투사체를 쏜다. shape 에 따라 빛 구슬·화살·표창이 날아간다.</summary>
         public static Projectile Spawn(Vector3 pos, Vector3 dir, float range, int dmg, PlayerStats owner, Color color, bool pierce = false, Shape shape = Shape.Orb)
         {
+            dir = AutoAim(pos, dir, range, owner);
             var go = shape == Shape.Orb ? GameObject.CreatePrimitive(PrimitiveType.Sphere) : new GameObject();
             go.name = "Projectile";
             go.transform.position = pos;
@@ -45,17 +46,39 @@ namespace Fantasy.Combat
             return p;
         }
 
+        /// <summary>
+        /// 쏜 사람의 정면과 autoAimAngle 도 이하인 몬스터 중 가장 가까운 것을 향하는 방향.
+        /// 그런 몬스터가 사거리 안에 없으면 dir 그대로다.
+        /// </summary>
+        static Vector3 AutoAim(Vector3 muzzle, Vector3 dir, float range, PlayerStats owner)
+        {
+            Vector3 from = owner != null ? owner.transform.position : muzzle;
+            float best = float.MaxValue; Vector3 aimed = dir;
+            foreach (var e in Enemy.All)
+            {
+                if (e.Dead) continue;
+                Vector3 target = e.transform.position + Vector3.up * AimHeight;
+                Vector3 to = target - muzzle;
+                float distance = to.magnitude;
+                if (distance > range || distance >= best || Vector3.Dot(to, dir) <= 0f) continue;
+                if (Vector3.Angle(dir, e.transform.position - from) > CombatRules.Values.autoAimAngle) continue;
+                best = distance; aimed = to;
+            }
+            return aimed;
+        }
+
         void Update()
         {
             float step = Speed * Time.deltaTime;
             transform.position += _dir * step; _left -= step;
             if (_shape == Shape.Shuriken) transform.Rotate(SpinDegrees * Time.deltaTime, 0f, 0f, Space.Self);
+            float radius = CombatRules.Values.projectileRadius;
             foreach (var e in Enemy.All.ToArray())
             {
                 if (e.Dead || _hit.Contains(e)) continue;
-                Vector3 d = e.transform.position + Vector3.up * 0.3f - transform.position;
-                // 가로는 Radius, 세로는 1.5배 범위
-                if (new Vector2(d.x, d.z).magnitude <= Radius && Mathf.Abs(d.y) <= Radius * 1.5f)
+                Vector3 d = e.transform.position + Vector3.up * AimHeight - transform.position;
+                // 가로는 radius, 세로는 그 1.5배 범위
+                if (new Vector2(d.x, d.z).magnitude <= radius && Mathf.Abs(d.y) <= radius * 1.5f)
                 {
                     e.Hit(_dmg, _owner);
                     Fx.Burst(transform.position, _color, _shape == Shape.Orb ? 2.3f : 1.2f);
