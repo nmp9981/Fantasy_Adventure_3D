@@ -59,6 +59,29 @@ namespace Fantasy.Tests
             Assert.Less(s.transform.position.x, -30f, "숲의 왼쪽으로 돌아온다");
         }
 
+        /// <summary>오른쪽 포탈만 타면 네 맵을 돌아 제자리로, 왼쪽 포탈만 타면 거꾸로 돌아온다.</summary>
+        [UnityTest]
+        public IEnumerator Maps_FormALoop_InBothDirections()
+        {
+            yield return FieldHelper.Open("henesys");
+            var s = Stats; s.StartNew("warrior");
+            foreach (var (right, order) in new[] {
+                (true, new[] { "forest", "plateau", "kerning", "henesys" }),
+                (false, new[] { "kerning", "plateau", "forest", "henesys" }) })
+                foreach (var next in order)
+                {
+                    yield return new WaitForSeconds(1.1f);
+                    Portal door = null;
+                    foreach (var p in Object.FindObjectsByType<Portal>(FindObjectsSortMode.None))
+                        if (p.isActiveAndEnabled && (p.transform.position.x > 0) == right) door = p;
+                    Assert.IsNotNull(door);
+                    Assert.AreEqual(next, door.targetMap, $"{FieldHelper.Loader.CurrentId} 의 {(right ? "오른쪽" : "왼쪽")} 포탈");
+                    FieldHelper.Teleport(s, door.transform.position + Vector3.up * 1.1f);
+                    yield return WaitForMap(next);
+                    Assert.AreEqual(right ? -1f : 1f, Mathf.Sign(s.transform.position.x), "들어온 쪽의 반대편 끝에 도착한다");
+                }
+        }
+
         [UnityTest]
         public IEnumerator Arrival_Points_AreOutsideTheDestinationPortal_AndTargetsExist()
         {

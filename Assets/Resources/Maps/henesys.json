@@ -982,6 +982,17 @@
    "arrivalY": 1.1,
    "arrivalZ": 0,
    "color": "#99FF99"
+  },
+  {
+   "name": "Portal_ToKerning",
+   "x": -44,
+   "z": 0,
+   "target": "kerning",
+   "label": "커닝시티로",
+   "arrivalX": 38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#C58BFF"
   }
  ]
 }
