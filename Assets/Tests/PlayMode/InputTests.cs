@@ -31,11 +31,13 @@ namespace Fantasy.Tests
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = 60;
             _kb = InputSystem.AddDevice<Keyboard>();
+            CombatRules.Roll = () => 0.99f;                 // 빗나감·치명타가 나지 않게 고정
         }
 
         [TearDown]
         public void Cleanup()
         {
+            CombatRules.Roll = CombatRules.DefaultRoll;
             if (_kb != null) InputSystem.RemoveDevice(_kb);
             foreach (var go in UnityEngine.Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None))
                 if (go != null) UnityEngine.Object.DestroyImmediate(go);
