@@ -10,6 +10,10 @@ namespace Fantasy.Player
         public ExpTable Exp { get; private set; }
         public ClassData Class { get; private set; }
         public StatBlock Stats { get; private set; }
+        public const string DefaultName = "모험가";
+        public const int MaxNameLength = 12;
+        /// <summary>캐릭터 이름. 비어 있으면 DefaultName.</summary>
+        public string CharacterName { get; private set; } = DefaultName;
         public int Level = 1;
         public long CurExp;
         public int Hp, Mp;
@@ -24,8 +28,17 @@ namespace Fantasy.Player
             Exp = ExpTable.Load(Db.maxLevel);
         }
 
-        public void StartNew(string classId)
+        /// <summary>입력한 이름을 다듬는다. 앞뒤 공백을 없애고 길이를 제한하며, 비면 DefaultName.</summary>
+        public static string CleanName(string name)
         {
+            name = (name ?? "").Trim();
+            if (name.Length > MaxNameLength) name = name.Substring(0, MaxNameLength);
+            return name.Length == 0 ? DefaultName : name;
+        }
+
+        public void StartNew(string classId, string characterName = null)
+        {
+            CharacterName = CleanName(characterName);
             Class = Db.Find(classId);
             Level = 1; CurExp = 0;
             Recalc(true);
@@ -47,6 +60,7 @@ namespace Fantasy.Player
         public void ApplySave(PlayerSave s)
         {
             Class = Db.Find(s.classId);
+            CharacterName = CleanName(s.name);
             Level = Mathf.Clamp(s.level, 1, Db.maxLevel); CurExp = s.exp;
             Recalc(true);
             Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
@@ -60,7 +74,7 @@ namespace Fantasy.Player
             var p = transform.position;
             return new PlayerSave
             {
-                classId = Class.id, level = Level, exp = CurExp, hp = Hp, mp = Mp,
+                classId = Class.id, name = CharacterName, level = Level, exp = CurExp, hp = Hp, mp = Mp,
                 mapId = Fantasy.World.MapLoader.Instance != null ? Fantasy.World.MapLoader.Instance.CurrentId : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
                 posX = p.x, posY = p.y, posZ = p.z
             };

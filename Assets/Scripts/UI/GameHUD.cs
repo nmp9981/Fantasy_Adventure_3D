@@ -8,6 +8,11 @@ namespace Fantasy.UI
     public class GameHUD : MonoBehaviour
     {
         public PlayerStats player;
+        /// <summary>직업 선택 화면에서 입력 중인 캐릭터 이름.</summary>
+        string _nameInput = "";
+
+        /// <summary>하단 상태 바의 높이(기준 해상도 1024 기준).</summary>
+        public const float BarHeight = 60f;
         string _msg; float _msgUntil;
 
         /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
@@ -37,14 +42,9 @@ namespace Fantasy.UI
 
             if (!player.Ready) { DrawSelect(W); return; }
 
-            GUI.Box(new Rect(20, 20, 360, 118), "");
-            GUI.Label(new Rect(32, 26, 340, 24), $"{player.Class.name}  Lv.{player.Level}");
-            Bar(32, 54, 336, "HP", player.Hp, player.MaxHp, new Color(0.9f, 0.25f, 0.25f));
-            Bar(32, 80, 336, "MP", player.Mp, player.MaxMp, new Color(0.3f, 0.5f, 0.95f));
-            long need = player.Exp.NeedFor(player.Level);
-            Bar(32, 106, 336, "EXP", player.CurExp, need == 0 ? 1 : need, new Color(0.95f, 0.8f, 0.2f));
+            DrawStatusBar(W);
 
-            GUI.Label(new Rect(20, 144, 600, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X 스킬 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / F5 저장 / F9 불러오기");
+            GUI.Label(new Rect(20, 12, 900, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X 스킬 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / F5 저장 / F9 불러오기");
             DrawSkillBar(W);
 
             if (player.Dead)
@@ -62,7 +62,7 @@ namespace Fantasy.UI
             if (skills == null) return;
             const float w = 150, h = 64, gap = 10;
             int n = skills.Count;
-            float x0 = W / 2 - (n * w + (n - 1) * gap) / 2f, y = 1024 - 90;
+            float x0 = W / 2 - (n * w + (n - 1) * gap) / 2f, y = 1024 - BarHeight - h - 12;
             for (int i = 0; i < n; i++)
             {
                 var sk = skills.Get(i);
@@ -86,13 +86,15 @@ namespace Fantasy.UI
 
         void DrawSelect(float W)
         {
-            GUI.Box(new Rect(W / 2 - 260, 200, 520, 460), "직업을 선택하세요");
-            float y = 250;
+            GUI.Box(new Rect(W / 2 - 260, 200, 520, 505), "직업을 선택하세요");
+            GUI.Label(new Rect(W / 2 - 240, 244, 60, 30), "이름");
+            _nameInput = GUI.TextField(new Rect(W / 2 - 180, 240, 420, 32), _nameInput, PlayerStats.MaxNameLength);
+            float y = 290;
             foreach (var c in player.Db.classes)
             {
                 string jobs = string.Join(", ", c.jobs.ConvertAll(j => j.name));
                 if (GUI.Button(new Rect(W / 2 - 240, y, 480, 70), $"{c.name}\n(전직: {jobs})"))
-                    player.StartNew(c.id);
+                    player.StartNew(c.id, _nameInput);
                 y += 82;
             }
             if (SaveSystemHasFile() && GUI.Button(new Rect(W / 2 - 240, y + 4, 480, 40), "이어하기"))
@@ -101,13 +103,77 @@ namespace Fantasy.UI
 
         static bool SaveSystemHasFile() => Fantasy.Data.SaveSystem.Exists();
 
-        static void Bar(float x, float y, float w, string label, float v, float max, Color c)
+        /// <summary>하단 상태 바의 칸 위치. 왼쪽부터 레벨, 이름, HP, MP, EXP, 빈칸.</summary>
+        public static Rect[] StatusSlots(float width)
         {
-            GUI.Label(new Rect(x, y - 3, 40, 20), label);
-            var bg = new Rect(x + 40, y, w - 40, 16);
-            var old = GUI.color; GUI.color = new Color(0, 0, 0, 0.6f); GUI.DrawTexture(bg, Texture2D.whiteTexture);
-            GUI.color = c; GUI.DrawTexture(new Rect(bg.x, bg.y, bg.width * Mathf.Clamp01(v / max), bg.height), Texture2D.whiteTexture);
-            GUI.color = Color.white; GUI.Label(new Rect(bg.x + 4, bg.y - 3, bg.width, 20), $"{(int)v}/{(int)max}");
+            // 640px 참고 이미지의 칸 경계를 비율로 옮긴 값
+            float[] edge = { 0f, 54f, 172f, 246f, 324f, 442f, 640f };
+            var slots = new Rect[edge.Length - 1];
+            for (int i = 0; i < slots.Length; i++)
+                slots[i] = new Rect(width * edge[i] / 640f, 1024f - BarHeight, width * (edge[i + 1] - edge[i]) / 640f, BarHeight);
+            return slots;
+        }
+
+        GUIStyle _lv, _lvNum, _name, _gauge;
+
+        void EnsureStyles()
+        {
+            if (_lv != null) return;
+            _lv = Style(24, TextAnchor.MiddleLeft, Color.white);
+            _lvNum = Style(24, TextAnchor.MiddleCenter, new Color(1f, 0.62f, 0.15f));
+            _name = Style(19, TextAnchor.MiddleLeft, Color.white);
+            _gauge = Style(18, TextAnchor.MiddleLeft, Color.white);
+        }
+
+        static GUIStyle Style(int size, TextAnchor anchor, Color color)
+        {
+            var st = new GUIStyle(GUI.skin.label) { fontSize = size, fontStyle = FontStyle.Bold, alignment = anchor, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) };
+            st.normal.textColor = st.hover.textColor = color;
+            return st;
+        }
+
+        /// <summary>화면 맨 아래의 상태 바.</summary>
+        void DrawStatusBar(float W)
+        {
+            EnsureStyles();
+            var slot = StatusSlots(W);
+            Fill(new Rect(0, 1024f - BarHeight, W, BarHeight), new Color(0.55f, 0.58f, 0.62f));      // 테두리
+            foreach (var r in slot)                                                                   // 칸 바탕(마지막은 빈칸)
+                Fill(new Rect(r.x + 2, r.y + 3, r.width - 4, r.height - 5), new Color(0.17f, 0.19f, 0.23f));
+
+            var lv = slot[0];
+            GUI.Label(new Rect(lv.x + 14, lv.y, 60, lv.height), "LV.", _lv);
+            var box = new Rect(lv.x + 68, lv.y + 13, lv.width - 80, lv.height - 24);
+            Fill(box, new Color(0.05f, 0.05f, 0.07f));
+            GUI.Label(box, player.Level.ToString(), _lvNum);
+
+            var nm = slot[1];
+            GUI.Label(new Rect(nm.x + 14, nm.y + 6, nm.width - 20, 24), player.Class.name, _name);
+            GUI.Label(new Rect(nm.x + 14, nm.y + 31, nm.width - 20, 24), player.CharacterName, _name);
+
+            Gauge(slot[2], $"HP [{player.Hp}/{player.MaxHp}]", (float)player.Hp / player.MaxHp, new Color(0.9f, 0.18f, 0.2f));
+            Gauge(slot[3], $"MP [{player.Mp}/{player.MaxMp}]", (float)player.Mp / player.MaxMp, new Color(0.2f, 0.5f, 0.95f));
+            long need = player.Exp.NeedFor(player.Level);
+            float exp = need <= 0 ? 1f : Mathf.Clamp01((float)player.CurExp / need);
+            Gauge(slot[4], $"EXP {player.CurExp} [{exp * 100f:0.00}%]", exp, new Color(0.95f, 0.82f, 0.15f));
+        }
+
+        void Gauge(Rect r, string text, float ratio, Color c)
+        {
+            GUI.Label(new Rect(r.x + 10, r.y + 5, r.width - 12, 24), text, _gauge);
+            var bg = new Rect(r.x + 8, r.y + 33, r.width - 16, 19);
+            Fill(bg, new Color(0.75f, 0.77f, 0.8f));
+            var inner = new Rect(bg.x + 2, bg.y + 2, bg.width - 4, bg.height - 4);
+            Fill(inner, new Color(0.08f, 0.08f, 0.1f));
+            float w = inner.width * Mathf.Clamp01(ratio);
+            Fill(new Rect(inner.x, inner.y, w, inner.height), c);
+            Fill(new Rect(inner.x, inner.y, w, inner.height * 0.4f), new Color(1f, 1f, 1f, 0.3f));   // 윗부분 광택
+        }
+
+        static void Fill(Rect r, Color c)
+        {
+            var old = GUI.color; GUI.color = c;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = old;
         }
     }
