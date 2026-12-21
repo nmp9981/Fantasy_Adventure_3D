@@ -43,8 +43,11 @@ namespace Fantasy.Player
             if (a.ranged)
             {
                 Vector3 muzzle = transform.position + transform.forward * 0.9f;
-                Fx.Burst(muzzle, col, 1.2f);
-                Projectile.Spawn(muzzle, transform.forward, a.range, _s.AttackDamage(), _s, col);
+                // 활을 들면 화살 한 발을 활 높이에서 쏜다.
+                bool arrow = _s.Class.weapon?.kind == "bow";
+                if (arrow) muzzle += Vector3.up * 0.2f;
+                else Fx.Burst(muzzle, col, 1.2f);
+                Projectile.Spawn(muzzle, transform.forward, a.range, _s.AttackDamage(), _s, col, false, arrow);
             }
             else
             {

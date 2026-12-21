@@ -4,6 +4,7 @@
     {
       "id": "warrior",
       "name": "전사",
+      "weapon": { "kind": "sword", "name": "카알 대검" },
       "baseStats": {
         "hp": 80,
         "mp": 20,
@@ -77,6 +78,7 @@
     {
       "id": "mage",
       "name": "마법사",
+      "weapon": { "kind": "wand", "name": "우드 완드" },
       "baseStats": {
         "hp": 50,
         "mp": 60,
@@ -150,6 +152,7 @@
     {
       "id": "archer",
       "name": "궁수",
+      "weapon": { "kind": "bow", "name": "워 보우" },
       "baseStats": {
         "hp": 60,
         "mp": 30,
@@ -219,6 +222,7 @@
     {
       "id": "thief",
       "name": "도적",
+      "weapon": { "kind": "dagger", "name": "후루츠 대거" },
       "baseStats": {
         "hp": 62,
         "mp": 28,

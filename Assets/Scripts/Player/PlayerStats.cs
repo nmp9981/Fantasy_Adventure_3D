@@ -90,7 +90,11 @@ namespace Fantasy.Player
         {
             Stats = Class.StatsAt(Level);
             var model = GetComponent<HumanoidModel>();
-            if (model != null) model.Apply(Fantasy.Combat.Fx.Parse(Class.attack.fxColor));
+            if (model != null)
+            {
+                model.Apply(Fantasy.Combat.Fx.Parse(Class.attack.fxColor));
+                model.Equip(Class.weapon?.kind);
+            }
             if (fill) { Hp = MaxHp; Mp = MaxMp; }
         }
 

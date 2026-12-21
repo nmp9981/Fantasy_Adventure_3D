@@ -4,7 +4,7 @@ namespace Fantasy.Player
 {
     /// <summary>
     /// 도형으로 만든 3등신 사람 모양. 앞(+Z)에는 눈·입·허리띠 버클, 뒤에는 뒷머리가 있어 앞뒤를 구분할 수 있다.
-    /// 이동하면 팔다리가 흔들리고, PlayAttack() 으로 오른팔을 휘두른다. 발바닥은 로컬 y=-1(CharacterController 높이 2 기준).
+    /// 이동하면 팔다리가 흔들리고, PlayAttack() 으로 오른팔을 휘두른다(활을 들면 겨눈다). 발바닥은 로컬 y=-1(CharacterController 높이 2 기준).
     /// </summary>
     public class HumanoidModel : MonoBehaviour
     {
@@ -21,6 +21,30 @@ namespace Fantasy.Player
         Vector3 _lastPos; float _phase, _walk, _attackT = 1f;
 
         public Transform Head => _head;
+
+        /// <summary>지금 오른손에 든 무기. 없으면 null.</summary>
+        public Transform Weapon { get; private set; }
+        /// <summary>지금 든 무기 종류(sword, wand, bow, dagger). 없으면 null.</summary>
+        public string WeaponKind { get; private set; }
+
+        static readonly Vector3 HandPos = new Vector3(0, -0.57f, 0);
+
+        /// <summary>오른손 무기를 바꾼다. kind 가 비었거나 모르는 종류면 맨손이 된다.</summary>
+        public void Equip(string kind)
+        {
+            if (Weapon != null && kind == WeaponKind) return;
+            if (Weapon != null) DestroyImmediate(Weapon.gameObject);
+            Weapon = WeaponModel.Build(kind, _armR, _mat);
+            WeaponKind = Weapon != null ? kind : null;
+            if (Weapon != null)
+            {
+                Weapon.localPosition = HandPos;
+                // 검·완드·단검은 날 끝을 살짝 아래로 내려 든다. 활은 시위가 위로 가게 눕혀 든다.
+                if (kind != "bow") Weapon.localRotation = Quaternion.Euler(15f, 0f, 0f);
+            }
+            _all = transform.Find("Model").GetComponentsInChildren<Renderer>();
+            foreach (var r in _all) r.enabled = _shown;
+        }
 
         void Awake()
         {
@@ -53,8 +77,8 @@ namespace Fantasy.Player
             _armR = Limb(root, "Arm_R", new Vector3(0.42f, 0.2f, 0), new Vector3(0.17f, 0.55f, 0.17f), Color.white);
             outfit.Add(_armL.GetComponentInChildren<Renderer>());
             outfit.Add(_armR.GetComponentInChildren<Renderer>());
-            Part(_armL, PrimitiveType.Sphere, "Hand", new Vector3(0, -0.57f, 0), Vector3.one * 0.18f, Skin);
-            Part(_armR, PrimitiveType.Sphere, "Hand", new Vector3(0, -0.57f, 0), Vector3.one * 0.18f, Skin);
+            Part(_armL, PrimitiveType.Sphere, "Hand", HandPos, Vector3.one * 0.18f, Skin);
+            Part(_armR, PrimitiveType.Sphere, "Hand", HandPos, Vector3.one * 0.18f, Skin);
 
             // 머리(크게)
             var head = new GameObject("Head").transform;
@@ -105,7 +129,13 @@ namespace Fantasy.Player
             if (_attackT < 1f)
             {
                 _attackT += Time.deltaTime / 0.25f;
-                armR = Mathf.Lerp(-150f, 20f, Mathf.Clamp01(_attackT));   // 위로 든 팔이 앞으로 내려옴
+                if (WeaponKind == "bow")
+                {
+                    // 두 팔을 앞으로 뻗어 활을 세워 겨눈다.
+                    armR = -90f;
+                    _armL.localRotation = Quaternion.Euler(-80f, 0, 0);
+                }
+                else armR = Mathf.Lerp(-150f, 20f, Mathf.Clamp01(_attackT));   // 위로 든 팔이 앞으로 내려옴
             }
             _armR.localRotation = Quaternion.Euler(armR, 0, 0);
 

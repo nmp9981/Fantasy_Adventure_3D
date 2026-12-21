@@ -18,6 +18,13 @@ namespace Fantasy.Data
     }
 
     [Serializable]
+    public class WeaponData
+    {
+        public string kind;   // sword, wand, bow, dagger
+        public string name;
+    }
+
+    [Serializable]
     public class AttackData
     {
         public string mainStat;   // str, dex, intel, luk
@@ -51,6 +58,7 @@ namespace Fantasy.Data
     {
         public string id;
         public string name;
+        public WeaponData weapon;
         public AttackData attack;
         public List<SkillData> skills = new List<SkillData>();
         public StatBlock baseStats;
