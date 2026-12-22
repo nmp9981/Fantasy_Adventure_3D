@@ -1,5 +1,9 @@
 {
   "maxLevel": 100,
+  "startClass": "beginner",
+  "startMap": "lith",
+  "firstJobLevel": 3,
+  "secondJobLevel": 8,
   "apPerLevel": 5,
   "skillPointsPerLevel": 3,
   "skillMaxLevel": 20,
@@ -7,7 +11,7 @@
   "classes": [
     {
       "id": "warrior",
-      "name": "전사",
+      "name": "검사",
       "autoAp": [ "STR", "STR", "STR", "STR", "DEX" ],
       "weapon": { "kind": "sword", "name": "카알 대검" },
       "baseStats": {
@@ -110,7 +114,7 @@
     },
     {
       "id": "mage",
-      "name": "마법사",
+      "name": "매지션",
       "autoAp": [ "INT", "INT", "INT", "INT", "LUK" ],
       "weapon": { "kind": "wand", "name": "우드 완드" },
       "baseStats": {
@@ -128,11 +132,11 @@
       "jobs": [
         {
           "id": "fire_poison_wizard",
-          "name": "불독 위자드"
+          "name": "위자드(불,독)"
         },
         {
           "id": "ice_lightning_wizard",
-          "name": "썬콜 위자드"
+          "name": "위자드(냉기,번개)"
         },
         {
           "id": "cleric",
@@ -213,7 +217,7 @@
     },
     {
       "id": "archer",
-      "name": "궁수",
+      "name": "아처",
       "autoAp": [ "DEX", "DEX", "DEX", "DEX", "STR" ],
       "weapon": { "kind": "bow", "name": "워 보우" },
       "baseStats": {
@@ -312,7 +316,7 @@
     },
     {
       "id": "thief",
-      "name": "도적",
+      "name": "로그",
       "autoAp": [ "LUK", "LUK", "LUK", "LUK", "DEX" ],
       "weapon": { "kind": "claw", "name": "가니어" },
       "baseStats": {
@@ -410,6 +414,17 @@
           "fxColor": "#e6e9ff"
         }
       ]
+    },
+    {
+      "id": "beginner",
+      "name": "초보자",
+      "autoAp": [ "STR", "STR", "STR", "STR", "DEX" ],
+      "weapon": { "kind": "sword", "name": "수련용 검" },
+      "baseStats": { "hp": 60, "mp": 10, "str": 12, "dex": 5, "intel": 4, "luk": 4 },
+      "perLevel": { "hp": 16, "mp": 3 },
+      "jobs": [],
+      "attack": { "mainStat": "str", "ranged": false, "range": 2.4, "cooldown": 0.5, "power": 1.0, "fxColor": "#d9c7a0", "hitHeight": 3.0 },
+      "skills": []
     }
   ]
 }

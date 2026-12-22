@@ -11,6 +11,15 @@ namespace Fantasy.Player
         public ExpTable Exp { get; private set; }
         public ClassData Class { get; private set; }
         public StatBlock Stats { get; private set; }
+        /// <summary>2차 전직으로 고른 직업. 전직 전이면 null.</summary>
+        public JobData Job { get; private set; }
+        /// <summary>화면에 보이는 직업 이름.</summary>
+        public string JobName => Job != null ? Job.name : Class.name;
+        /// <summary>전직 차수. 초보자는 0.</summary>
+        public int Tier => !Ready || Class.id == Db.startClass ? 0 : Job == null ? 1 : 2;
+        /// <summary>지금 전직할 수 있는가.</summary>
+        public bool CanAdvance => Ready && !Dead &&
+            (Tier == 0 ? Level >= Db.firstJobLevel : Tier == 1 && Level >= Db.secondJobLevel);
         public const string DefaultName = "모험가";
         public const int MaxNameLength = 12;
         /// <summary>캐릭터 이름. 비어 있으면 DefaultName.</summary>
@@ -311,10 +320,49 @@ namespace Fantasy.Player
             return name.Length == 0 ? DefaultName : name;
         }
 
+        /// <summary>새 캐릭터: 초보자로 시작 마을에서 시작한다.</summary>
+        public void CreateCharacter(string characterName)
+        {
+            StartNew(Db.startClass, characterName);
+            var loader = Fantasy.World.MapLoader.Instance;
+            if (loader != null) loader.Load(Db.startMap);
+        }
+
+        /// <summary>1차 전직. 직업 무기를 받고, 초보자 때 나눈 능력치 포인트는 돌려받는다.</summary>
+        public bool AdvanceFirst(string classId)
+        {
+            var next = Db.Find(classId);
+            if (Tier != 0 || !CanAdvance || next == null || next.id == Db.startClass) return false;
+            var old = Class;
+            Class = next;
+            _apStr = _apDex = _apInt = _apLuk = 0;
+            _skillUps = new int[Class.skills.Count];
+            _bag.RemoveAll(i => i.classId == old.id);
+            var held = Equipped("WEAPON");
+            if (held != null && !held.Fits(Class.id)) _equipped.Remove("WEAPON");
+            var weapon = Items.items.Find(i => i.slot == "WEAPON" && i.classId == Class.id);
+            if (weapon != null) _equipped["WEAPON"] = weapon;
+            Recalc(true);
+            Fantasy.Combat.Fx.LevelUp(transform);
+            return true;
+        }
+
+        /// <summary>2차 전직: 지금 직업의 세부 직업을 고른다.</summary>
+        public bool AdvanceSecond(string jobId)
+        {
+            var next = Ready ? Class.jobs?.Find(j => j.id == jobId) : null;
+            if (Tier != 1 || !CanAdvance || next == null) return false;
+            Job = next;
+            Recalc(true);
+            Fantasy.Combat.Fx.LevelUp(transform);
+            return true;
+        }
+
         public void StartNew(string classId, string characterName = null)
         {
             CharacterName = CleanName(characterName);
             Class = Db.Find(classId);
+            Job = null;
             Level = 1; CurExp = 0;
             _apStr = _apDex = _apInt = _apLuk = 0;
             _skillUps = new int[Class.skills.Count];
@@ -344,6 +392,7 @@ namespace Fantasy.Player
         public void ApplySave(PlayerSave s)
         {
             Class = Db.Find(s.classId);
+            Job = Class.jobs?.Find(j => j.id == s.jobId);
             CharacterName = CleanName(s.name);
             Level = Mathf.Clamp(s.level, 1, Db.maxLevel); CurExp = s.exp;
             Meso = System.Math.Max(0L, s.meso);
@@ -374,7 +423,7 @@ namespace Fantasy.Player
             var p = transform.position;
             return new PlayerSave
             {
-                classId = Class.id, name = CharacterName, level = Level, exp = CurExp, hp = Hp, mp = Mp,
+                classId = Class.id, jobId = Job != null ? Job.id : "", name = CharacterName, level = Level, exp = CurExp, hp = Hp, mp = Mp,
                 apStr = _apStr, apDex = _apDex, apInt = _apInt, apLuk = _apLuk,
                 skillUps = (int[])_skillUps.Clone(),
                 meso = Meso,

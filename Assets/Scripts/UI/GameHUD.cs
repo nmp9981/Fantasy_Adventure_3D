@@ -5,11 +5,11 @@ using Fantasy.World;
 
 namespace Fantasy.UI
 {
-    /// <summary>직업 선택 화면과 HP/MP/EXP 표시. S 능력치 창, F5 저장, F9 불러오기. (임시 OnGUI 구현)</summary>
+    /// <summary>캐릭터 생성 화면과 HP/MP/EXP 표시. S 능력치 창, F5 저장, F9 불러오기. (임시 OnGUI 구현)</summary>
     public class GameHUD : MonoBehaviour
     {
         public PlayerStats player;
-        /// <summary>직업 선택 화면에서 입력 중인 캐릭터 이름.</summary>
+        /// <summary>캐릭터 생성 화면에서 입력 중인 캐릭터 이름.</summary>
         string _nameInput = "";
 
         /// <summary>하단 상태 바의 높이(기준 해상도 1024 기준).</summary>
@@ -38,7 +38,7 @@ namespace Fantasy.UI
         public void OpenTalk(QuestNpc npc)
         {
             if (Talk != null || Shop != null || npc == null || player == null || !player.Ready || player.Dead) return;
-            Talk = new QuestDialog(npc, player.Quests);
+            Talk = npc.jobMaster ? new JobDialog(npc, player) : new QuestDialog(npc, player.Quests);
         }
 
         public void CloseTalk()
@@ -114,7 +114,7 @@ namespace Fantasy.UI
         }
 
         /// <summary>
-        /// 이름을 입력하는 직업 선택 화면에서만 IME(한글 조합)를 켠다. 새 Input System 은 켜 주지 않으면 한글이 입력되지 않는다.
+        /// 이름을 입력하는 생성 화면에서만 IME(한글 조합)를 켠다. 새 Input System 은 켜 주지 않으면 한글이 입력되지 않는다.
         /// 게임 중에는 꺼서, 한/영 상태와 관계없이 조작 키가 동작하게 한다.
         /// </summary>
         void UpdateIme(Keyboard kb)
@@ -243,7 +243,7 @@ namespace Fantasy.UI
             {
                 var r = DrawName(cam, s, npc.transform.position, npc.displayName);
                 // 퀘스트 상태에 따라 책(완료 가능)·전구(시작 전)·말풍선(진행 중)을 이름 위에 띄운다.
-                var icon = player.Quests.Mark();
+                var icon = npc.jobMaster ? (player.CanAdvance ? "quest_mark_new" : null) : player.Quests.Mark();
                 var mark = icon != null ? ItemUi.Icon(icon) : null;
                 if (r.width <= 0f || mark == null) continue;
                 float w = mark.width * MarkScale, h = mark.height * MarkScale;
@@ -304,18 +304,11 @@ namespace Fantasy.UI
 
         void DrawSelect(float W)
         {
-            GUI.Box(new Rect(W / 2 - 260, 200, 520, 505), "직업을 선택하세요");
-            GUI.Label(new Rect(W / 2 - 240, 244, 60, 30), "이름");
-            _nameInput = GUI.TextField(new Rect(W / 2 - 180, 240, 420, 32), _nameInput, PlayerStats.MaxNameLength);
-            float y = 290;
-            foreach (var c in player.Db.classes)
-            {
-                string jobs = string.Join(", ", c.jobs.ConvertAll(j => j.name));
-                if (GUI.Button(new Rect(W / 2 - 240, y, 480, 70), $"{c.name}\n(전직: {jobs})"))
-                    player.StartNew(c.id, _nameInput);
-                y += 82;
-            }
-            if (SaveSystemHasFile() && GUI.Button(new Rect(W / 2 - 240, y + 4, 480, 40), "이어하기"))
+            GUI.Box(new Rect(W / 2 - 260, 300, 520, 230), "캐릭터를 만드세요");
+            GUI.Label(new Rect(W / 2 - 240, 344, 60, 30), "이름");
+            _nameInput = GUI.TextField(new Rect(W / 2 - 180, 340, 420, 32), _nameInput, PlayerStats.MaxNameLength);
+            if (GUI.Button(new Rect(W / 2 - 240, 390, 480, 60), "시작하기\n(초보자 · 리스항구)")) player.CreateCharacter(_nameInput);
+            if (SaveSystemHasFile() && GUI.Button(new Rect(W / 2 - 240, 462, 480, 40), "이어하기"))
                 player.LoadSaved();
         }
 
@@ -366,7 +359,7 @@ namespace Fantasy.UI
             GUI.Label(box, player.Level.ToString(), _lvNum);
 
             var nm = slot[1];
-            GUI.Label(new Rect(nm.x + 14, nm.y + 6, nm.width - 20, 24), player.Class.name, _name);
+            GUI.Label(new Rect(nm.x + 14, nm.y + 6, nm.width - 20, 24), player.JobName, _name);
             GUI.Label(new Rect(nm.x + 14, nm.y + 31, nm.width - 20, 24), player.CharacterName, _name);
 
             Gauge(slot[2], $"HP [{player.Hp}/{player.MaxHp}]", (float)player.Hp / player.MaxHp, new Color(0.9f, 0.18f, 0.2f));

@@ -6,6 +6,7 @@
  "spawnX": -38,
  "spawnZ": 0,
  "backWall": true,
+ "npcs": [{"name": "전직관 새벽", "x": -31, "z": 2.5, "kind": "job"}],
  "theme": {
   "ground": "#E6D3A3",
   "patch": "#F2E3BC",

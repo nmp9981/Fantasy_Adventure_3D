@@ -11,6 +11,7 @@ namespace Fantasy.Data
         public int version = 1;
         public string name = "모험가";
         public string classId = "warrior";
+        /// <summary>2차 전직 직업. 전직 전이면 빈 문자열.</summary>
         public string jobId = "";
         public int level = 1;
         public long exp;

@@ -11,31 +11,34 @@ namespace Fantasy.World
         public static readonly List<QuestNpc> All = new List<QuestNpc>();
         /// <summary>머리 위에 보이는 이름.</summary>
         public string displayName = "교관";
+        /// <summary>전직을 맡는 NPC 인가.</summary>
+        public bool jobMaster;
 
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
         /// <summary>root 아래 바닥의 (x, z)에 앞(-Z, 카메라 쪽)을 보고 선 교관을 만든다.</summary>
-        public static QuestNpc Create(Transform root, string displayName, float x, float z)
+        public static QuestNpc Create(Transform root, string displayName, float x, float z, bool jobMaster = false)
         {
             var go = new GameObject("QuestNpc");
             go.transform.SetParent(root, false);
             go.transform.position = new Vector3(x, 1f, z);
             go.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
-            Dress(go);
+            Dress(go, jobMaster);
             var npc = go.AddComponent<QuestNpc>();
             npc.displayName = displayName;
+            npc.jobMaster = jobMaster;
             return npc;
         }
 
         /// <summary>교관의 모습(주황 도복, 남색 머리띠와 허리띠, 흰 수염). 대화창의 초상화도 이것을 쓴다.</summary>
-        public static void Dress(GameObject go)
+        public static void Dress(GameObject go, bool jobMaster = false)
         {
             var model = go.AddComponent<HumanoidModel>();
-            model.Apply(new Color(0.93f, 0.5f, 0.16f));
+            model.Apply(jobMaster ? new Color(0.42f, 0.28f, 0.7f) : new Color(0.93f, 0.5f, 0.16f));
             var material = model.GetComponentInChildren<Renderer>().sharedMaterial;
             var body = go.transform.Find("Model");
-            var navy = new Color(0.16f, 0.2f, 0.42f);
+            var navy = jobMaster ? new Color(0.95f, 0.76f, 0.24f) : new Color(0.16f, 0.2f, 0.42f);   // 띠 색(전직관은 금색)
             var white = new Color(0.96f, 0.95f, 0.9f);
 
             void Add(Transform parent, PrimitiveType type, Vector3 pos, Vector3 scale, Color color)

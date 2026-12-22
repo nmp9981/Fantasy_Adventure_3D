@@ -24,7 +24,7 @@ namespace Fantasy.UI
             float exp = need <= 0 ? 1f : Mathf.Clamp01((float)p.CurExp / need);
             return new[]
             {
-                new Row("이름", p.CharacterName), new Row("직업", p.Class.name), new Row("레벨", p.Level.ToString()),
+                new Row("이름", p.CharacterName), new Row("직업", p.JobName), new Row("레벨", p.Level.ToString()),
                 new Row("길드", "-"), new Row("HP", $"{p.Hp} / {p.MaxHp}"), new Row("MP", $"{p.Mp} / {p.MaxMp}"),
                 new Row("경험치", $"{p.CurExp} ({exp * 100f:0.00}%)"), new Row("인기도", "0"),
             };

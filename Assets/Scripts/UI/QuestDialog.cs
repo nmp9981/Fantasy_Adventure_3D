@@ -27,16 +27,18 @@ namespace Fantasy.UI
         RenderTexture _face;
         GUIStyle _text;
 
-        public QuestDialog(QuestNpc npc, QuestLog log)
+        public QuestDialog(QuestNpc npc, QuestLog log) : this(npc) => Choose(log);
+
+        /// <summary>초상화만 준비한 창. 할 말은 물려받은 쪽이 정한다.</summary>
+        protected QuestDialog(QuestNpc npc)
         {
             Npc = npc;
             _studio = new GameObject("QuestPortrait");
             var who = new GameObject("PortraitTrainer");
             who.transform.SetParent(_studio.transform, false);
             who.transform.position = new Vector3(40f, -500f, 0f);
-            QuestNpc.Dress(who);
+            QuestNpc.Dress(who, npc.jobMaster);
             _face = Portrait.Shoot(_studio.transform, who.transform);
-            Choose(log);
         }
 
         void Choose(QuestLog log)
@@ -67,22 +69,13 @@ namespace Fantasy.UI
         public static Rect PanelRect(float screenWidth) =>
             new Rect(Mathf.Round((screenWidth - FrameW * Scale) / 2f), 330f, FrameW * Scale, FrameH * Scale);
 
-        static Rect At(Rect panel, float x, float y, float w, float h) =>
+        protected static Rect At(Rect panel, float x, float y, float w, float h) =>
             new Rect(panel.x + x * Scale, panel.y + y * Scale, w * Scale, h * Scale);
 
         /// <summary>창을 그린다. 수락하거나 그만하기를 누르면 false.</summary>
-        public bool Draw(QuestLog log, float screenWidth)
+        public virtual bool Draw(QuestLog log, float screenWidth)
         {
-            if (_text == null)
-            {
-                _text = UiFont.AsBold(new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleLeft, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) });
-                _text.normal.textColor = _text.hover.textColor = new Color(0.16f, 0.16f, 0.16f);
-            }
-            var panel = PanelRect(screenWidth);
-            var frame = ItemUi.Icon(Mode == Kind.Reward ? "quest_reward" : Mode == Kind.Offer ? "quest_talk" : "quest_wait");
-            if (frame != null) GUI.DrawTexture(panel, frame);
-            if (_face != null) GUI.DrawTexture(At(panel, 30, 36, 76, 86), _face);
-
+            var panel = DrawFrame(screenWidth, Mode == Kind.Reward ? "quest_reward" : Mode == Kind.Offer ? "quest_talk" : "quest_wait");
             GUI.Label(At(panel, 130, 35, 290, 18), Line, _text);
             if (Mode == Kind.Reward)
             {
@@ -93,7 +86,27 @@ namespace Fantasy.UI
             // 단추 그림은 틀에 있으므로 누르는 자리만 둔다.
             if (Mode != Kind.Wait && GUI.Button(At(panel, 360, 111, 53, 17), GUIContent.none, GUIStyle.none))
                 return !Accept(log);
-            return !GUI.Button(At(panel, 361, 152, 70, 15), GUIContent.none, GUIStyle.none);
+            return !StopClicked(panel);
         }
+
+        /// <summary>틀과 초상화를 그리고 창의 자리를 돌려준다.</summary>
+        protected Rect DrawFrame(float screenWidth, string picture)
+        {
+            if (_text == null)
+            {
+                _text = UiFont.AsBold(new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleLeft, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) });
+                _text.normal.textColor = _text.hover.textColor = new Color(0.16f, 0.16f, 0.16f);
+            }
+            var panel = PanelRect(screenWidth);
+            var frame = ItemUi.Icon(picture);
+            if (frame != null) GUI.DrawTexture(panel, frame);
+            if (_face != null) GUI.DrawTexture(At(panel, 30, 36, 76, 86), _face);
+            return panel;
+        }
+
+        protected GUIStyle TextStyle => _text;
+
+        /// <summary>"대화 그만하기"를 눌렀는가.</summary>
+        protected static bool StopClicked(Rect panel) => GUI.Button(At(panel, 361, 152, 70, 15), GUIContent.none, GUIStyle.none);
     }
 }

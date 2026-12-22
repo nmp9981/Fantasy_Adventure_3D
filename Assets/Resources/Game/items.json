@@ -18,6 +18,7 @@
     {"id": "potion_elixir", "price": 620, "name": "마나 엘릭서", "icon": "potion_elixir", "hp": 0, "mp": 100, "startCount": 0, "color": "#063a9c", "ribbon": "#1fb4e8"}
   ],
   "items": [
+    {"id": "sword_beginner", "category": "검", "reqLevel": 0, "reqStr": 0, "reqDex": 0, "reqInt": 0, "reqLuk": 0, "price": 100, "name": "수련용 검", "slot": "WEAPON", "classId": "beginner", "icon": "weapon_sword", "attack": 3},
     {"id": "sword_kaal", "category": "대검", "reqLevel": 0, "reqStr": 0, "reqDex": 0, "reqInt": 0, "reqLuk": 0, "price": 1000, "name": "카알 대검", "slot": "WEAPON", "classId": "warrior", "icon": "weapon_sword", "attack": 5},
     {"id": "wand_wood", "category": "완드", "reqLevel": 0, "reqStr": 0, "reqDex": 0, "reqInt": 0, "reqLuk": 0, "price": 1000, "name": "우드 완드", "slot": "WEAPON", "classId": "mage", "icon": "weapon_wand", "magicAttack": 7},
     {"id": "bow_war", "category": "활", "reqLevel": 0, "reqStr": 0, "reqDex": 0, "reqInt": 0, "reqLuk": 0, "price": 1000, "name": "워 보우", "slot": "WEAPON", "classId": "archer", "icon": "weapon_bow", "attack": 5},

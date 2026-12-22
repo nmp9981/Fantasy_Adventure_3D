@@ -1,0 +1,122 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Fantasy.Player;
+using Fantasy.UI;
+using Fantasy.World;
+
+namespace Fantasy.Tests
+{
+    public class JobTests
+    {
+        GameObject _go, _loader, _map;
+        PlayerStats _s;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            _go = new GameObject("JobPlayer");
+            _go.AddComponent<CharacterController>();
+            _go.AddComponent<HumanoidModel>();
+            _s = _go.AddComponent<PlayerStats>();
+            yield return null;
+            _s.StartNew(_s.Db.startClass);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(_go);
+            if (_map != null) Object.DestroyImmediate(_map);
+            if (_loader != null) Object.DestroyImmediate(_loader);
+        }
+
+        [Test]
+        public void Beginner_HasNoSkills_AndCannotAdvanceBeforeLv3()
+        {
+            Assert.AreEqual("초보자", _s.JobName);
+            Assert.AreEqual(0, _s.Class.skills.Count);
+            Assert.AreEqual("sword", _s.WeaponKind);
+            _s.Level = 2;
+            Assert.IsFalse(_s.CanAdvance);
+            Assert.IsFalse(_s.AdvanceFirst("warrior"));
+        }
+
+        [Test]
+        public void FirstAndSecondJob_ChangeNameWeaponAndSave()
+        {
+            _s.Level = 3;
+            Assert.IsTrue(_s.AddStat("STR"));
+            Assert.IsFalse(_s.AdvanceSecond("fighter"), "1차 전직이 먼저");
+            Assert.IsTrue(_s.AdvanceFirst("mage"));
+            Assert.AreEqual("매지션", _s.JobName);
+            Assert.AreEqual("wand", _s.WeaponKind);
+            Assert.AreEqual(4, _s.Class.skills.Count);
+            Assert.AreEqual(10, _s.AbilityPoints, "초보자 때 나눈 포인트는 돌려받는다");
+            Assert.IsFalse(_s.Bag.Count > 0 && _s.Bag[0].classId == "beginner");
+            Assert.IsFalse(_s.AdvanceFirst("thief"), "1차 직업은 바꿀 수 없다");
+
+            _s.Level = 7;
+            Assert.IsFalse(_s.AdvanceSecond("cleric"));
+            _s.Level = 8;
+            Assert.IsFalse(_s.AdvanceSecond("fighter"), "다른 직업의 세부 직업은 고를 수 없다");
+            Assert.IsTrue(_s.AdvanceSecond("cleric"));
+            Assert.AreEqual("클레릭", _s.JobName);
+            Assert.IsFalse(_s.CanAdvance);
+
+            var save = _s.ToSave();
+            _s.StartNew("warrior");
+            Assert.AreEqual("검사", _s.JobName);
+            _s.ApplySave(save);
+            Assert.AreEqual("클레릭", _s.JobName);
+            Assert.AreEqual(2, _s.Tier);
+        }
+
+        [Test]
+        public void JobNames_MatchTheDesign()
+        {
+            string Jobs(string id) => string.Join("/", _s.Db.Find(id).jobs.ConvertAll(j => j.name));
+            Assert.AreEqual("파이터/페이지/스피어맨", Jobs("warrior"));
+            Assert.AreEqual("위자드(불,독)/위자드(냉기,번개)/클레릭", Jobs("mage"));
+            CollectionAssert.AreEquivalent(new[] { "헌터", "사수" }, _s.Db.Find("archer").jobs.ConvertAll(j => j.name));
+            CollectionAssert.AreEquivalent(new[] { "시프", "어쌔신" }, _s.Db.Find("thief").jobs.ConvertAll(j => j.name));
+        }
+
+        [UnityTest]
+        public IEnumerator NewCharacter_StartsInLithHarbor_AndJobMasterTeaches()
+        {
+            _loader = new GameObject("JobLoader");
+            var loader = _loader.AddComponent<MapLoader>();
+            loader.startMap = "henesys";
+            yield return null;
+            _s.CreateCharacter("새싹");
+            _map = loader.Root.gameObject;
+            yield return null;
+            Assert.AreEqual("lith", loader.CurrentId);
+            Assert.AreEqual("초보자", _s.JobName);
+            var master = QuestNpc.All.Find(n => n.jobMaster);
+            Assert.IsNotNull(master, "리스항구에 전직관이 있다");
+
+            var early = new JobDialog(master, _s);
+            Assert.AreEqual(0, early.Choices.Count);
+            StringAssert.Contains("Lv.3", early.Words);
+            early.Close();
+
+            _s.Level = 3;
+            var talk = new JobDialog(master, _s);
+            Assert.AreEqual(4, talk.Choices.Count);
+            Assert.IsFalse(talk.Confirm(), "고르기 전에는 전직하지 않는다");
+            talk.Pick(0);
+            StringAssert.Contains("검사", talk.Words);
+            Assert.IsTrue(talk.Confirm());
+            talk.Close();
+            Assert.AreEqual("검사", _s.JobName);
+
+            _s.Level = 8;
+            var second = new JobDialog(master, _s);
+            Assert.AreEqual(3, second.Choices.Count);
+            second.Close();
+        }
+    }
+}

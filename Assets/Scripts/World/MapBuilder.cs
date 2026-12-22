@@ -79,7 +79,7 @@ namespace Fantasy.World
             Portals(c);
             foreach (var n in d.npcs)
             {
-                if (n.kind == "quest") QuestNpc.Create(c.root, n.name, n.x, n.z);
+                if (n.kind == "quest" || n.kind == "job") QuestNpc.Create(c.root, n.name, n.x, n.z, n.kind == "job");
                 else ShopNpc.Create(c.root, n.name, n.x, n.z);
             }
         }

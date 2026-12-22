@@ -30,6 +30,7 @@ namespace Fantasy.Tests
         {
             foreach (var c in _s.Db.classes)
             {
+                if (c.id == _s.Db.startClass) continue;      // 초보자용 무기는 팔지 않는다
                 _s.StartNew(c.id);
                 var stock = _s.ShopStock();
                 Assert.AreEqual(11, stock.Count, c.id);

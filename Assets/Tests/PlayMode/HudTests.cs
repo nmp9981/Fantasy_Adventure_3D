@@ -61,7 +61,7 @@ namespace Fantasy.Tests
             var info = StatWindow.InfoRows(s);
             CollectionAssert.AreEqual(new[] { "이름", "직업", "레벨", "길드", "HP", "MP", "경험치", "인기도" }, System.Array.ConvertAll(info, r => r.Label));
             Assert.AreEqual("시그마", info[0].Value);
-            Assert.AreEqual("전사", info[1].Value);
+            Assert.AreEqual("검사", info[1].Value);
             Assert.AreEqual($"{s.Hp} / {s.MaxHp}", info[4].Value);
             CollectionAssert.AreEqual(new[] { "14", "6", "4", "4" }, System.Array.ConvertAll(StatWindow.AbilityRows(s), r => r.Value));
             var detail = StatWindow.DetailRows(s);
@@ -212,6 +212,7 @@ namespace Fantasy.Tests
             for (int tab = 0; tab < 5; tab++) Assert.IsNotNull(SkillWindow.Book(tab), "book_" + tab);
             foreach (var c in s.Db.classes)
             {
+                if (c.id == s.Db.startClass) { Assert.AreEqual(0, c.skills.Count, "초보자는 스킬이 없다"); continue; }
                 Assert.AreEqual(4, c.skills.Count, c.id);
                 CollectionAssert.AreEqual(new[] { "Z", "X", "C", "V" }, c.skills.ConvertAll(k => k.key));
                 foreach (var k in c.skills) Assert.IsNotNull(SkillWindow.Icon(k.id), k.id);
@@ -483,6 +484,23 @@ namespace Fantasy.Tests
             yield return Capture(dir, "notice.png");
             heavy.reqStr = 0;
             s.DismissRefusal();
+            // 전직: 전직관과의 대화, 직업 고르기, 확인
+            var keep = s.ToSave();
+            var here = s.transform.position;
+            s.StartNew("beginner", "새싹");
+            var maps = Fantasy.World.MapLoader.Instance;
+            string before = maps.CurrentId;
+            maps.Load("lith");
+            s.Level = 3;
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture(dir, "job_npc.png");
+            hud.OpenTalk(Fantasy.World.QuestNpc.All.Find(n => n.jobMaster));
+            yield return Capture(dir, "job_choose.png");
+            ((JobDialog)hud.Talk).Pick(1);
+            yield return Capture(dir, "job_confirm.png");
+            hud.CloseTalk();
+            maps.Load(before, here);
+            s.ApplySave(keep);
 
             foreach (var id in new[] { "forest", "plateau", "kerning" })
             {

@@ -24,7 +24,8 @@ namespace Fantasy.UI
         /// <summary>탭마다 다른 스킬북 아이콘.</summary>
         public static Texture2D Book(int tab) => Icon("book_" + tab);
 
-        public static float Height(int skillCount) => TitleH + TabH + BookH + skillCount * RowH + 10f + FootH;
+        // 스킬이 없는 초보자도 4칸 높이를 지킨다.
+        public static float Height(int skillCount) => TitleH + TabH + BookH + Mathf.Max(4, skillCount) * RowH + 10f + FootH;
 
         /// <summary>화면 오른쪽에 붙는 창 위치(HUD 는 1024 높이 기준).</summary>
         public static Rect PanelRect(float screenWidth, int skillCount) => new Rect(screenWidth - Width - 20f, 44f, Width, Height(skillCount));
@@ -74,19 +75,20 @@ namespace Fantasy.UI
             var plate = new Rect(slot.xMax - 6, y + 17, w - 80, 50);
             Fill(plate, Orange);
             Fill(new Rect(plate.x + 3, plate.y + 8, plate.width - 6, plate.height - 16), Navy);
-            string plateText = Tab == 1 ? p.Class.name + "의 기술" : Tab == 0 ? "초보자의 기술" : Tab + "차 전직 기술";
+            string plateText = Tab == 1 ? p.Class.name + "의 기술" : Tab == 0 ? "초보자의 기술"
+                : Tab == 2 && p.Job != null ? p.Job.name + "의 기술" : Tab + "차 전직 기술";
             GUI.Label(plate, plateText, _name);
             Fill(slot, IconBox);
             var book = Book(Tab);
             if (book != null) GUI.DrawTexture(new Rect(slot.x + 6, slot.y + 2, 52, 60), book);
             y += BookH;
 
-            Fill(new Rect(x, y, w, skills.Count * RowH + 10), Color.white);
-            if (Tab == 1)
+            Fill(new Rect(x, y, w, Mathf.Max(4, skills.Count) * RowH + 10), Color.white);
+            if (Tab == 1 && skills.Count > 0)
                 for (int i = 0; i < skills.Count; i++) Row(p, i, new Rect(x + 6, y + 6 + i * RowH, w - 12, RowH - 6));
             else
                 GUI.Label(new Rect(x + 6, y + 30, w - 12, 30), "아직 배울 수 있는 기술이 없습니다", _empty);
-            y += skills.Count * RowH + 10;
+            y += Mathf.Max(4, skills.Count) * RowH + 10;
 
             var foot = new Rect(x, y, w, panel.yMax - y - 6);
             GUI.Label(new Rect(foot.x + 8, foot.y + 4, 150, foot.height - 4), "SKILL POINT", _title);
