@@ -57,20 +57,35 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator Melee_HitsOnlyTheNearest_AndSlashIsAtNeckHeight()
+        {
+            MakePlayer("warrior");
+            var near = MakeEnemy(new Vector3(0, 0, 1.5f));
+            var next = MakeEnemy(new Vector3(0.4f, 0, 2.2f));
+            yield return null;
+            Assert.IsTrue(_combat.TryAttack());
+            Assert.Less(near.Hp, near.maxHp);
+            Assert.AreEqual(next.maxHp, next.Hp, "한 마리만 맞는다");
+            var slash = GameObject.Find("FxSlash");
+            var mesh = slash.GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreEqual(Fantasy.Combat.Fx.SlashHeight, mesh.bounds.center.y, 0.01f, "얼굴과 몸 사이");
+        }
+
+        [UnityTest]
         public IEnumerator Melee_VerticalReach_IsHalfOfHitHeight()
         {
             MakePlayer("warrior");                       // hitHeight 3 → 위아래 1.5m
-            var within = MakeEnemy(new Vector3(0, 1.4f, 2f));
-            var beyond = MakeEnemy(new Vector3(0, 1.7f, 2f));
-            var below = MakeEnemy(new Vector3(0, -1.4f, 2f));
-            var farBelow = MakeEnemy(new Vector3(0, -1.7f, 2f));
             yield return null;
             Assert.AreEqual(3f, _stats.Class.attack.hitHeight, 0.001f);
-            _combat.TryAttack();
-            Assert.Less(within.Hp, within.maxHp, "위 1.4m 는 맞아야 한다");
-            Assert.Less(below.Hp, below.maxHp, "아래 1.4m 는 맞아야 한다");
-            Assert.AreEqual(beyond.maxHp, beyond.Hp, "위 1.7m 는 맞지 않아야 한다");
-            Assert.AreEqual(farBelow.maxHp, farBelow.Hp, "아래 1.7m 는 맞지 않아야 한다");
+            foreach (var (y, hit) in new[] { (1.4f, true), (-1.4f, true), (1.7f, false), (-1.7f, false) })
+            {
+                var e = MakeEnemy(new Vector3(0, y, 2f));
+                yield return null;
+                Assert.IsTrue(_combat.TryAttack());
+                Assert.AreEqual(hit, e.Hp < e.maxHp, $"높이 {y}m");
+                Object.DestroyImmediate(e.gameObject);
+                yield return new WaitForSeconds(_stats.Class.attack.cooldown + 0.05f);
+            }
         }
 
         [UnityTest]

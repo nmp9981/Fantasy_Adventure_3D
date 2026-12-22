@@ -26,6 +26,8 @@ namespace Fantasy.Combat
         // 근접 베기 이펙트의 가로(x,z) 크기 배율. 판정 범위(range)와는 별개이며, 높이는 이 값의 영향을 받지 않는다.
         // 이전 1.5 에서 70% 로 줄여 1.05.
         public const float VisualScale = 1.05f;
+        /// <summary>베기 이펙트의 가운데 높이(캐릭터 중심 기준, m). 머리와 몸통이 만나는 높이다.</summary>
+        public const float SlashHeight = 0.1f;
 
         /// <summary>레벨업: 금빛 빛기둥과 위로 올라가며 퍼지는 고리 2개. 플레이어를 따라다닌다.</summary>
         public static void LevelUp(Transform target)
@@ -100,7 +102,8 @@ namespace Fantasy.Combat
             // 바깥 위·아래는 판정 높이(height)의 절반만큼 떨어져 있고 투명으로 끝난다.
             var v = new Vector3[(seg + 1) * 4]; var c = new Color[v.Length];
             var tri = new System.Collections.Generic.List<int>();
-            float inner = range * 0.45f, h = height * 0.5f, mid = 0.9f;
+            // mid: 캐릭터 가운데에서 본 높이. 얼굴과 몸 사이에 온다.
+            float inner = range * 0.45f, h = height * 0.5f, mid = SlashHeight;
             for (int i = 0; i <= seg; i++)
             {
                 float a = Mathf.Lerp(-arcDeg / 2f, arcDeg / 2f, i / (float)seg) * Mathf.Deg2Rad;

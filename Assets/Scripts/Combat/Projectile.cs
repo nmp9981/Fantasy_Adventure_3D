@@ -4,12 +4,22 @@ using Fantasy.Player;
 
 namespace Fantasy.Combat
 {
+    /// <summary>한 번에 던진 투사체들이 함께 쓰는 표적. 처음 맞은 몬스터만 계속 맞힌다.</summary>
+    public class Volley { public Enemy Victim; }
+
     /// <summary>직선으로 날아가 적에게 피해를 주는 투사체. 꼬리 이펙트가 따라온다. pierce 면 적을 관통한다.</summary>
     public class Projectile : MonoBehaviour
     {
         Vector3 _dir; float _left; int _dmg; PlayerStats _owner; Color _color; bool _pierce; Shape _shape;
         readonly HashSet<Enemy> _hit = new HashSet<Enemy>();
         const float Speed = 22f, AimHeight = 0.3f;
+
+        /// <summary>피해 숫자를 몇 번째 줄에 띄울지(0 이 맨 아래).</summary>
+        public int Line { get; set; }
+        /// <summary>함께 던진 투사체 묶음. 묶음 전체가 한 마리만 맞힌다.</summary>
+        public Volley Volley { get; set; }
+        /// <summary>맞히면 줄 피해.</summary>
+        public int Damage => _dmg;
 
         /// <summary>투사체 모양. Orb 는 빛 구슬.</summary>
         public enum Shape { Orb, Arrow, Shuriken }
@@ -75,13 +85,14 @@ namespace Fantasy.Combat
             float radius = CombatRules.Values.projectileRadius;
             foreach (var e in Enemy.All.ToArray())
             {
-                if (e.Dead || _hit.Contains(e)) continue;
+                if (e.Dead || _hit.Contains(e) || (Volley != null && Volley.Victim != null && e != Volley.Victim)) continue;
                 Vector3 d = e.transform.position + Vector3.up * AimHeight - transform.position;
                 // 가로는 radius, 세로는 그 1.5배 범위
                 if (new Vector2(d.x, d.z).magnitude <= radius && Mathf.Abs(d.y) <= radius * 1.5f)
                 {
-                    e.Hit(_dmg, _owner);
+                    e.Hit(_dmg, _owner, Line);
                     Fx.Burst(transform.position, _color, _shape == Shape.Orb ? 2.3f : 1.2f);
+                    if (Volley != null && !_pierce) Volley.Victim = e;
                     _hit.Add(e);
                     if (!_pierce) { Destroy(gameObject); return; }
                 }

@@ -56,6 +56,10 @@ namespace Fantasy.Data
         public float radius;        // burst 반경
         public float range;         // shot 사거리
         public bool pierce;         // shot 이 적을 관통하는가
+        /// <summary>shot 이 한 번에 던지는 수. 한 발마다 따로 피해를 준다.</summary>
+        public int shots = 1;
+        /// <summary>"shuriken" 이면 표창 모양, 비우면 빛 구슬.</summary>
+        public string shape = "";
         public string fxColor = "#ffffff";
     }
 

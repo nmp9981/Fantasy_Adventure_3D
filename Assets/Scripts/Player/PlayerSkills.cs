@@ -12,6 +12,9 @@ namespace Fantasy.Player
     /// </summary>
     public class PlayerSkills : MonoBehaviour
     {
+        /// <summary>연달아 던지는 투사체 사이의 거리(m).</summary>
+        const float ShotGap = 0.7f;
+
         PlayerStats _s;
         readonly float[] _readyAt = new float[8];
 
@@ -58,8 +61,21 @@ namespace Fantasy.Player
             else // "shot"
             {
                 Vector3 muzzle = transform.position + transform.forward * 0.9f;
-                Fx.Burst(muzzle, col, 1.4f);
-                Projectile.Spawn(muzzle, transform.forward, sk.range, dmg, _s, col, sk.pierce);
+                bool shuriken = sk.shape == "shuriken";
+                if (shuriken) muzzle += Vector3.up * 0.2f;
+                else Fx.Burst(muzzle, col, 1.4f);
+                var shape = shuriken ? Projectile.Shape.Shuriken : Projectile.Shape.Orb;
+                // 뒤의 것일수록 조금 뒤에서 출발해 차례로 맞고, 숫자는 한 줄씩 위에 쌓인다.
+                var volley = new Volley();
+                for (int n = 0; n < Mathf.Max(1, sk.shots); n++)
+                {
+                    // 발마다 피해를 따로 굴린다.
+                    int each = n == 0 ? dmg : Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * _s.SkillPower(i)));
+                    var shot = Projectile.Spawn(muzzle - transform.forward * (ShotGap * n), transform.forward,
+                        sk.range + ShotGap * n, each, _s, col, sk.pierce, shape);
+                    shot.Line = n;
+                    shot.Volley = volley;
+                }
             }
             return true;
         }

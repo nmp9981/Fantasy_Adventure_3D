@@ -83,27 +83,42 @@ namespace Fantasy.Combat
             }
         }
 
+        /// <summary>조건에 맞는 살아 있는 몬스터 중 from 에서 가장 가까운 하나. 없으면 null. 한 마리만 맞히는 공격에 쓴다.</summary>
+        public static Enemy Nearest(Vector3 from, System.Predicate<Enemy> fits)
+        {
+            Enemy best = null; float bestDistance = float.MaxValue;
+            foreach (var e in All)
+            {
+                if (e.Dead || !fits(e)) continue;
+                float distance = (e.transform.position - from).sqrMagnitude;
+                if (distance < bestDistance) { best = e; bestDistance = distance; }
+            }
+            return best;
+        }
+
         /// <summary>플레이어의 공격 한 번. 빗나감과 치명타를 판정한 뒤 피해를 준다.</summary>
-        public void Hit(int damage, PlayerStats by)
+        public void Hit(int damage, PlayerStats by, int line = 0)
         {
             if (Dead) return;
             var rules = CombatRules.Values;
             if (CombatRules.Chance(rules.attackMissChance))
             {
-                DamageText.ShowMiss(TextPosition, DamageKind.MissAttack);
+                DamageText.ShowMiss(TextPosition + Vector3.up * (LineHeight * line), DamageKind.MissAttack);
                 return;
             }
             bool crit = CombatRules.Chance(rules.critChance);
-            TakeDamage(crit ? Mathf.RoundToInt(damage * rules.critMultiplier) : damage, by, crit);
+            TakeDamage(crit ? Mathf.RoundToInt(damage * rules.critMultiplier) : damage, by, crit, line);
         }
 
         Vector3 TextPosition => transform.position + Vector3.up * 1.3f;
+        /// <summary>피해 숫자 한 줄의 높이(m).</summary>
+        const float LineHeight = 0.85f;
 
         /// <summary>판정 없이 피해를 그대로 적용하고 숫자를 띄운다.</summary>
-        public void TakeDamage(int dmg, PlayerStats by, bool crit = false)
+        public void TakeDamage(int dmg, PlayerStats by, bool crit = false, int line = 0)
         {
             if (Dead) return;
-            DamageText.Show(TextPosition, dmg, crit ? DamageKind.Crit : DamageKind.Normal);
+            DamageText.Show(TextPosition + Vector3.up * (LineHeight * line), dmg, crit ? DamageKind.Crit : DamageKind.Normal);
             Hp = Mathf.Max(0, Hp - dmg);
             _flashUntil = Time.time + 0.1f;
             var rules = CombatRules.Values;

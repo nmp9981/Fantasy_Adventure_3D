@@ -56,19 +56,17 @@ namespace Fantasy.Player
             return true;
         }
 
-        /// <summary>전방 부채꼴의 적을 친다.</summary>
+        /// <summary>전방 부채꼴에서 가장 가까운 적 하나를 친다.</summary>
         void Strike(float range, float hitHeight, Color col)
         {
             Fx.Slash(transform.position, transform.forward, range, hitHeight, col);
-            foreach (var e in Enemy.All.ToArray())
+            var target = Enemy.Nearest(transform.position, e =>
             {
-                if (e.Dead) continue;
                 Vector3 to = e.transform.position - transform.position;
                 float dy = to.y; to.y = 0;
-                if (Mathf.Abs(dy) <= hitHeight * 0.5f && to.magnitude <= range
-                    && Vector3.Angle(transform.forward, to) <= 70f)
-                    e.Hit(_s.AttackDamage(), _s);
-            }
+                return Mathf.Abs(dy) <= hitHeight * 0.5f && to.magnitude <= range && Vector3.Angle(transform.forward, to) <= 70f;
+            });
+            if (target != null) target.Hit(_s.AttackDamage(), _s);
         }
 
         /// <summary>앞쪽에 틈이 closeRange 이하인 적이 있으면 휘둘러 치고 true.</summary>
@@ -76,21 +74,19 @@ namespace Fantasy.Player
         {
             var body = GetComponent<CharacterController>();
             float myRadius = body != null ? body.radius : 0.5f;
-            bool any = false;
-            foreach (var e in Enemy.All.ToArray())
+            var target = Enemy.Nearest(transform.position, e =>
             {
-                if (e.Dead) continue;
                 Vector3 to = e.transform.position - transform.position;
                 float dy = to.y; to.y = 0;
                 float gap = to.magnitude - myRadius - e.Radius;
                 // 겹쳐 있으면 방향을 따지지 않는다.
                 bool front = to.magnitude <= myRadius || Vector3.Dot(transform.forward, to) >= 0f;
-                if (Mathf.Abs(dy) > a.hitHeight * 0.5f || gap > a.closeRange || !front) continue;
-                if (!any) Fx.Slash(transform.position, transform.forward, 1.4f, a.hitHeight, col);
-                any = true;
-                e.Hit(Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * a.closePower)), _s);
-            }
-            return any;
+                return Mathf.Abs(dy) <= a.hitHeight * 0.5f && gap <= a.closeRange && front;
+            });
+            if (target == null) return false;
+            Fx.Slash(transform.position, transform.forward, 1.4f, a.hitHeight, col);
+            target.Hit(Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * a.closePower)), _s);
+            return true;
         }
     }
 }

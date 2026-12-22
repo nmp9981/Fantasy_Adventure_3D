@@ -499,6 +499,27 @@ namespace Fantasy.Tests
             ((JobDialog)hud.Talk).Pick(1);
             yield return Capture(dir, "job_confirm.png");
             hud.CloseTalk();
+            // 럭키세븐: 표창 두 개와 두 줄 피해
+            maps.Load("forest");
+            s.StartNew("thief");
+            s.Level = 3;
+            yield return new WaitForSeconds(0.3f);
+            var dummy = new GameObject("Dummy").AddComponent<Fantasy.Combat.Enemy>();
+            dummy.speed = 0f; dummy.touchDamage = 0; dummy.maxHp = 100000;
+            dummy.transform.position = s.transform.position + s.transform.forward * 4f;
+            yield return null;
+            var keepRoll = Fantasy.Combat.CombatRules.Roll;
+            Fantasy.Combat.CombatRules.Roll = () => 0.99f;
+            s.GetComponent<Fantasy.Player.PlayerSkills>().TryCast(0);
+            yield return new WaitForSeconds(0.3f);
+            yield return Capture(dir, "lucky.png");
+            Fantasy.Combat.CombatRules.Roll = keepRoll;
+            Object.DestroyImmediate(dummy.gameObject);
+            s.StartNew("warrior");
+            yield return new WaitForSeconds(0.6f);
+            s.GetComponent<Fantasy.Player.PlayerCombat>().TryAttack();
+            yield return new WaitForSeconds(0.08f);
+            yield return Capture(dir, "slash.png");
             maps.Load(before, here);
             s.ApplySave(keep);
 

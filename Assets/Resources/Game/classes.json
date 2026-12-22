@@ -354,19 +354,21 @@
       },
       "skills": [
         {
-          "id": "shadow_spin",
-          "name": "그림자 회전",
-          "desc": "그림자처럼 회전하며 주변의 적을 모두 공격한다.",
+          "id": "lucky_seven",
+          "name": "럭키세븐",
+          "desc": "표창 2개를 한 번에 던진다. 한 발마다 따로 피해를 준다.",
           "key": "Z",
           "unlockLevel": 1,
-          "mpCost": 7,
+          "mpCost": 4,
           "cooldown": 0.5,
-          "type": "burst",
-          "power": 1.7,
-          "radius": 3.5,
-          "range": 0,
+          "type": "shot",
+          "shots": 2,
+          "shape": "shuriken",
+          "power": 1.5,
+          "radius": 0,
+          "range": 12,
           "pierce": false,
-          "fxColor": "#b46bff"
+          "fxColor": "#e6e9ff"
         },
         {
           "id": "venom_needle",
