@@ -54,7 +54,7 @@ namespace Fantasy.UI
             seller.transform.SetParent(_studio.transform, false);
             seller.transform.position = new Vector3(0f, -500f, 0f);
             ShopNpc.Dress(seller);
-            _npcFace = Shoot(seller.transform);
+            _npcFace = Portrait.Shoot(_studio.transform, seller.transform);
 
             var buyer = new GameObject("PortraitPlayer");
             buyer.transform.SetParent(_studio.transform, false);
@@ -63,33 +63,7 @@ namespace Fantasy.UI
             model.Apply(Fantasy.Combat.Fx.Parse(player.Class.attack.fxColor));
             model.Equip(player.WeaponKind);
             model.Wear(player.Equipped);
-            _playerFace = Shoot(buyer.transform);
-
-            // 작은 초상화에서는 모자 그림자가 얼굴을 가리므로 끈다.
-            foreach (var r in _studio.GetComponentsInChildren<Renderer>())
-            {
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                r.receiveShadows = false;
-            }
-        }
-
-        RenderTexture Shoot(Transform who)
-        {
-            // 햇빛을 받는 쪽(게임 카메라가 보는 -Z)을 보게 세운다.
-            who.rotation = Quaternion.Euler(0f, 180f, 0f);
-            var texture = new RenderTexture(160, 180, 16, RenderTextureFormat.ARGB32);
-            var go = new GameObject("PortraitCamera");
-            go.transform.SetParent(_studio.transform, false);
-            var forward = Quaternion.Euler(0f, 18f, 0f) * who.forward;
-            go.transform.position = who.position + forward * 4f;
-            go.transform.rotation = Quaternion.LookRotation(-forward);
-            var cam = go.AddComponent<Camera>();
-            cam.orthographic = true; cam.orthographicSize = 1.16f;
-            cam.nearClipPlane = 0.1f; cam.farClipPlane = 10f;
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
-            cam.targetTexture = texture;
-            return texture;
+            _playerFace = Portrait.Shoot(_studio.transform, buyer.transform);
         }
 
         public void Close()

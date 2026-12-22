@@ -30,6 +30,23 @@ namespace Fantasy.UI
         /// <summary>열려 있는 상점 창. 닫혀 있으면 null.</summary>
         public ShopWindow Shop { get; private set; }
 
+        /// <summary>퀘스트창이 열려 있는가.</summary>
+        public bool QuestOpen { get; private set; }
+        /// <summary>교관과의 대화창. 닫혀 있으면 null.</summary>
+        public QuestDialog Talk { get; private set; }
+
+        public void OpenTalk(QuestNpc npc)
+        {
+            if (Talk != null || Shop != null || npc == null || player == null || !player.Ready || player.Dead) return;
+            Talk = new QuestDialog(npc, player.Quests);
+        }
+
+        public void CloseTalk()
+        {
+            Talk?.Close();
+            Talk = null;
+        }
+
         /// <summary>상점을 연다. 다른 창은 상점을 닫을 때까지 가려 둔다.</summary>
         public void OpenShop(ShopNpc npc)
         {
@@ -53,10 +70,12 @@ namespace Fantasy.UI
             var ray = cam.ScreenPointToRay(screenPoint);
             foreach (var npc in ShopNpc.All)
                 if (npc.Hit(ray)) { OpenShop(npc); return Shop != null; }
+            foreach (var npc in QuestNpc.All)
+                if (npc.Hit(ray)) { OpenTalk(npc); return Talk != null; }
             return false;
         }
 
-        void OnDisable() => CloseShop();
+        void OnDisable() { CloseShop(); CloseTalk(); }
 
         /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
         void EnsurePlayer()
@@ -79,6 +98,9 @@ namespace Fantasy.UI
                 if (Shop.Asking != ShopWindow.Dialog.None) Shop.Cancel();
                 else CloseShop();
             }
+            if (Talk != null && (Talk.Npc == null || player.Dead || kb.escapeKey.wasPressedThisFrame)) CloseTalk();
+            else if (QuestOpen && kb.escapeKey.wasPressedThisFrame) QuestOpen = false;
+            if (kb.qKey.wasPressedThisFrame) QuestOpen = !QuestOpen;
             if (kb.sKey.wasPressedThisFrame) StatOpen = !StatOpen;
             if (kb.kKey.wasPressedThisFrame) SkillOpen = !SkillOpen;
             if (kb.iKey.wasPressedThisFrame) ItemOpen = !ItemOpen;
@@ -119,7 +141,7 @@ namespace Fantasy.UI
 
             DrawStatusBar(W);
 
-            GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / F5 저장 / F9 불러오기", RightAligned());
+            GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / Q 퀘스트 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / F5 저장 / F9 불러오기", RightAligned());
             DrawSkillBar(W);
             if (MiniMapOpen) MiniMap.Draw(player);
             if (Shop != null)
@@ -129,11 +151,17 @@ namespace Fantasy.UI
                 if (Time.time < _msgUntil) GUI.Box(new Rect(W / 2 - 100, 60, 200, 30), _msg);
                 return;
             }
+            if (Talk != null)
+            {
+                if (!Talk.Draw(player.Quests, W)) CloseTalk();
+                return;
+            }
             DrawNpcNames(s);
             if (EquipOpen) EquipWindow.Draw(player, MiniMapOpen);
             if (ItemOpen) ItemWindow.Draw(W, SkillOpen, player);
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
+            if (QuestOpen) QuestWindow.Draw(player, W);
             ItemUi.DrawTooltip();
 
             // 창이 쓰지 않은 더블클릭이 상인 위였으면 상점을 연다.
@@ -151,7 +179,7 @@ namespace Fantasy.UI
 
         GUIStyle _npcName;
 
-        /// <summary>상점 주인 머리 위의 이름.</summary>
+        /// <summary>상점 주인과 교관 머리 위의 이름.</summary>
         void DrawNpcNames(float s)
         {
             var cam = Camera.main;
@@ -160,14 +188,33 @@ namespace Fantasy.UI
             {
                 _npcName = Style(17, TextAnchor.MiddleCenter, Color.white);
             }
-            foreach (var npc in ShopNpc.All)
+            foreach (var npc in ShopNpc.All) DrawName(cam, s, npc.transform.position, npc.displayName);
+            foreach (var npc in QuestNpc.All)
             {
-                var p = cam.WorldToScreenPoint(npc.transform.position + Vector3.up * 1.55f);
-                if (p.z <= 0f) continue;
-                var r = new Rect(p.x / s - 80f, (Screen.height - p.y) / s - 12f, 160f, 24f);
-                Fill(new Rect(r.x + 20f, r.y, r.width - 40f, r.height), new Color(0f, 0f, 0f, 0.55f));
-                GUI.Label(r, npc.displayName, _npcName);
+                var r = DrawName(cam, s, npc.transform.position, npc.displayName);
+                // 보고할 것이 있으면 ?, 새로 맡길 것이 있으면 ! 를 머리 위에 띄운다.
+                var log = player.Quests;
+                bool ready = log.Db.quests.Exists(q => log.StateOf(q) == Fantasy.Player.QuestState.Ready);
+                bool offer = log.Db.quests.Exists(q => log.StateOf(q) == Fantasy.Player.QuestState.Available);
+                if (r.width <= 0f || (!ready && !offer)) continue;
+                var mark = new Rect(r.center.x - 13f, r.y - 30f, 26f, 26f);
+                Fill(mark, new Color(1f, 0.82f, 0.2f, 0.95f));
+                _npcMark ??= Style(22, TextAnchor.MiddleCenter, new Color(0.2f, 0.12f, 0f));
+                GUI.Label(mark, ready ? "?" : "!", _npcMark);
             }
+        }
+
+        GUIStyle _npcMark;
+
+        /// <summary>월드 위치 머리 위에 이름을 쓰고 그 자리를 돌려준다. 화면 뒤쪽이면 빈 자리.</summary>
+        Rect DrawName(Camera cam, float s, Vector3 world, string name)
+        {
+            var p = cam.WorldToScreenPoint(world + Vector3.up * 1.55f);
+            if (p.z <= 0f) return default;
+            var r = new Rect(p.x / s - 80f, (Screen.height - p.y) / s - 12f, 160f, 24f);
+            Fill(new Rect(r.x + 20f, r.y, r.width - 40f, r.height), new Color(0f, 0f, 0f, 0.55f));
+            GUI.Label(r, name, _npcName);
+            return r;
         }
 
         /// <summary>능력치 창의 왼쪽 위치. 미니맵이 켜져 있으면 그 오른쪽에 둔다(HUD 는 1024 높이 기준).</summary>

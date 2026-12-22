@@ -113,7 +113,13 @@ namespace Fantasy.World
 
     /// <summary>상점 주인 한 명의 이름과 자리.</summary>
     [Serializable]
-    public class NpcData { public string name = "상인"; public float x, z; }
+    public class NpcData
+    {
+        public string name = "상인";
+        public float x, z;
+        /// <summary>"quest" 면 퀘스트 교관, 비어 있으면 상점 주인.</summary>
+        public string kind = "";
+    }
 
     /// <summary>다른 맵으로 가는 문.</summary>
     [Serializable]

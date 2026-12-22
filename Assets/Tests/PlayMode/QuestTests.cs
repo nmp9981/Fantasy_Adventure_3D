@@ -1,0 +1,89 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Fantasy.Player;
+using Fantasy.World;
+
+namespace Fantasy.Tests
+{
+    public class QuestTests
+    {
+        GameObject _go;
+        PlayerStats _s;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            _go = new GameObject("QuestPlayer");
+            _go.AddComponent<CharacterController>();
+            _go.AddComponent<HumanoidModel>();
+            _s = _go.AddComponent<PlayerStats>();
+            yield return null;
+            _s.StartNew("warrior");
+        }
+
+        [TearDown]
+        public void TearDown() => Object.DestroyImmediate(_go);
+
+        [Test]
+        public void Quest_Accept_Kill_Reward_AndUnlockNext()
+        {
+            var log = _s.Quests;
+            var first = log.Db.Find("training_1");
+            var second = log.Db.Find("training_2");
+            Assert.AreEqual(QuestState.Available, log.StateOf(first));
+            Assert.AreEqual(QuestState.Locked, log.StateOf(second));
+
+            log.CountKill("sprout");
+            Assert.IsTrue(log.Accept(first));
+            Assert.AreEqual(0, log.Count(first, 0), "받기 전에 잡은 것은 세지 않는다");
+            Assert.IsFalse(log.Accept(first));
+            Assert.IsFalse(log.Complete(first), "목표를 채우기 전에는 끝낼 수 없다");
+
+            for (int i = 0; i < 12; i++) log.CountKill("sprout");
+            log.CountKill("horn");
+            Assert.AreEqual(10, log.Count(first, 0));
+            Assert.AreEqual(QuestState.Ready, log.StateOf(first));
+
+            Assert.IsTrue(log.Complete(first));
+            Assert.AreEqual(1000, _s.Meso);
+            Assert.Greater(_s.Level, 1);
+            Assert.AreEqual(QuestState.Done, log.StateOf(first));
+            Assert.IsFalse(log.Complete(first), "보상은 한 번만 받는다");
+
+            _s.Level = 5;
+            Assert.AreEqual(QuestState.Available, log.StateOf(second));
+        }
+
+        [Test]
+        public void Quest_IsSaved_AndClearedOnNewCharacter()
+        {
+            var first = _s.Quests.Db.Find("training_1");
+            _s.Quests.Accept(first);
+            _s.Quests.CountKill("sprout");
+            var json = JsonUtility.ToJson(_s.ToSave());
+
+            _s.StartNew("warrior");
+            Assert.AreEqual(QuestState.Available, _s.Quests.StateOf(first));
+            _s.ApplySave(JsonUtility.FromJson<Fantasy.Data.PlayerSave>(json));
+            Assert.AreEqual(QuestState.Active, _s.Quests.StateOf(first));
+            Assert.AreEqual(1, _s.Quests.Count(first, 0));
+        }
+
+        [Test]
+        public void EveryGoal_HasAMonsterOnSomeMap()
+        {
+            var db = _s.Quests.Db;
+            foreach (var q in db.quests)
+                foreach (var goal in q.goals)
+                {
+                    bool found = false;
+                    foreach (var id in new[] { "forest", "plateau", "kerning" })
+                        found |= JsonUtility.FromJson<MapData>(Resources.Load<TextAsset>("Maps/" + id).text).monsterKind == goal.kind;
+                    Assert.IsTrue(found, q.id + " " + goal.kind);
+                    Assert.AreNotEqual(goal.kind, db.NameOf(goal.kind));
+                }
+        }
+    }
+}

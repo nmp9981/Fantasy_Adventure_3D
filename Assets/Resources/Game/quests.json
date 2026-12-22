@@ -1,0 +1,30 @@
+{
+  "monsters": [
+    { "kind": "sprout", "name": "새싹 몽글이" },
+    { "kind": "horn", "name": "뿔 몽글이" },
+    { "kind": "cap", "name": "모자 몽글이" }
+  ],
+  "quests": [
+    {
+      "id": "training_1", "name": "도담의 수련 I", "level": 1, "requires": "",
+      "goals": [ { "kind": "sprout", "count": 10 } ],
+      "exp": 500, "meso": 1000,
+      "offer": "몸부터 풀자. 엘리니아의 새싹 몽글이 10마리를 잡아 와.",
+      "done": "잘했다. 시작이 좋구나. 이건 네 몫이다."
+    },
+    {
+      "id": "training_2", "name": "도담의 수련 II", "level": 5, "requires": "training_1",
+      "goals": [ { "kind": "sprout", "count": 10 }, { "kind": "horn", "count": 15 } ],
+      "exp": 2000, "meso": 4000,
+      "offer": "이번에는 새싹 몽글이 10마리, 뿔 몽글이 15마리를 잡아 와.",
+      "done": "제법인데. 다치지 말라고 여비를 좀 챙겨 주마."
+    },
+    {
+      "id": "cap_trouble", "name": "수상한 모자?", "level": 14, "requires": "",
+      "goals": [ { "kind": "cap", "count": 20 } ],
+      "exp": 8000, "meso": 9000,
+      "offer": "커닝시티에 모자를 쓴 몽글이가 늘었다더군. 20마리만 정리해 줘.",
+      "done": "이제 거리가 조용해지겠어. 수고했다."
+    }
+  ]
+}

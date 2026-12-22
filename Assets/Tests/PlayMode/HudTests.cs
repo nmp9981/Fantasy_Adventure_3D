@@ -443,6 +443,26 @@ namespace Fantasy.Tests
             yield return Capture(dir, "shop_etc.png");
             hud.CloseShop();
 
+            // 퀘스트: 교관과의 대화, 퀘스트창, 보상
+            var trainer = Fantasy.World.QuestNpc.All[0];
+            yield return Capture(dir, "quest_npc.png");
+            hud.OpenTalk(trainer);
+            yield return Capture(dir, "quest_offer.png");
+            hud.Talk.Accept(s.Quests);
+            hud.CloseTalk();
+            var first = s.Quests.Db.Find("training_1");
+            for (int i = 0; i < 4; i++) s.Quests.CountKill("sprout");
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q)); yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null;
+            QuestWindow.Tab = 1;
+            yield return Capture(dir, "quest_window.png");
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q)); yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null;
+            for (int i = 0; i < first.goals[0].count; i++) s.Quests.CountKill("sprout");
+            hud.OpenTalk(trainer);
+            yield return Capture(dir, "quest_reward.png");
+            hud.CloseTalk();
+
             foreach (var id in new[] { "forest", "plateau", "kerning" })
             {
                 var map = JsonUtility.FromJson<Fantasy.World.MapData>(Resources.Load<TextAsset>("Maps/" + id).text);

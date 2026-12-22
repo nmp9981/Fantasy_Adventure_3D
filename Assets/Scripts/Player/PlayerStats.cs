@@ -22,6 +22,8 @@ namespace Fantasy.Player
         int[] _skillUps = new int[0];
 
         public ItemDatabase Items { get; private set; }
+        /// <summary>받은 퀘스트와 진행.</summary>
+        public QuestLog Quests { get; private set; }
         readonly List<ItemData> _bag = new List<ItemData>();
         readonly Dictionary<string, ItemData> _equipped = new Dictionary<string, ItemData>();
 
@@ -278,6 +280,7 @@ namespace Fantasy.Player
             Db = ClassDatabase.Load();
             Exp = ExpTable.Load(Db.maxLevel);
             Items = ItemDatabase.Load();
+            Quests = new QuestLog(this, QuestDatabase.Load());
         }
 
         /// <summary>입력한 이름을 다듬는다. 앞뒤 공백을 없애고 길이를 제한하며, 비면 DefaultName.</summary>
@@ -299,6 +302,7 @@ namespace Fantasy.Player
             GiveStartItems();
             GiveStartPotions();
             _etcs.Clear();
+            Quests.Clear();
             Recalc(true);
         }
 
@@ -335,6 +339,7 @@ namespace Fantasy.Player
             LoadItems(s);
             LoadPotions(s);
             LoadEtcs(s);
+            Quests.Load(s.quests);
             Recalc(true);
             Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
             var cc = GetComponent<CharacterController>();
@@ -351,6 +356,7 @@ namespace Fantasy.Player
                 apStr = _apStr, apDex = _apDex, apInt = _apInt, apLuk = _apLuk,
                 skillUps = (int[])_skillUps.Clone(),
                 meso = Meso,
+                quests = Quests.Save(),
                 hasItems = true,
                 hasPotions = true,
                 potions = _potions.ConvertAll(k => k.data.id).ToArray(),
