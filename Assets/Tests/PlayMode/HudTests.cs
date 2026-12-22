@@ -63,13 +63,13 @@ namespace Fantasy.Tests
             Assert.AreEqual("시그마", info[0].Value);
             Assert.AreEqual("검사", info[1].Value);
             Assert.AreEqual($"{s.Hp} / {s.MaxHp}", info[4].Value);
-            CollectionAssert.AreEqual(new[] { "14", "6", "4", "4" }, System.Array.ConvertAll(StatWindow.AbilityRows(s), r => r.Value));
+            CollectionAssert.AreEqual(new[] { "9", "8", "4", "4" }, System.Array.ConvertAll(StatWindow.AbilityRows(s), r => r.Value));
             var detail = StatWindow.DetailRows(s);
             CollectionAssert.AreEqual(new[] { "공격력", "물리방어력", "마력", "마법방어력", "명중률", "회피율", "손재주", "이동속도", "점프력" },
                 System.Array.ConvertAll(detail, r => r.Label));
             s.AttackRange(out int min, out int max);
             Assert.AreEqual($"{min} ~ {max}", detail[0].Value);
-            Assert.AreEqual("6.8", detail[4].Value, "명중률 = 0.8×DEX 6 + 0.5×LUK 4, % 없음");
+            Assert.AreEqual("8.4", detail[4].Value, "명중률 = 0.8×DEX 8 + 0.5×LUK 4, % 없음");
             Object.DestroyImmediate(go);
         }
 
@@ -87,23 +87,23 @@ namespace Fantasy.Tests
             s.AddExp(s.Exp.NeedFor(1));
             Assert.AreEqual(2, s.Level);
             Assert.AreEqual(5, s.AbilityPoints);
-            Assert.AreEqual(14, s.Stats.str, "STR 은 자동으로 오르지 않는다");
+            Assert.AreEqual(9, s.Stats.str, "STR 은 자동으로 오르지 않는다");
 
             s.Hp = 10;
             foreach (var stat in new[] { "STR", "STR", "DEX", "INT", "LUK" }) Assert.IsTrue(s.AddStat(stat));
             Assert.IsFalse(s.AddStat("STR"));
-            CollectionAssert.AreEqual(new[] { "16", "7", "5", "5" }, System.Array.ConvertAll(StatWindow.AbilityRows(s), r => r.Value));
+            CollectionAssert.AreEqual(new[] { "11", "9", "5", "5" }, System.Array.ConvertAll(StatWindow.AbilityRows(s), r => r.Value));
             Assert.AreEqual(10, s.Hp, "포인트를 써도 HP 가 채워지지 않는다");
 
             var save = s.ToSave();
             s.StartNew("warrior");
-            Assert.AreEqual(14, s.Stats.str);
+            Assert.AreEqual(9, s.Stats.str);
             s.ApplySave(save);
-            Assert.AreEqual(16, s.Stats.str);
+            Assert.AreEqual(11, s.Stats.str);
             Assert.AreEqual(0, s.AbilityPoints);
             save.apStr = 999;                                   // 손댄 저장 파일
             s.ApplySave(save);
-            Assert.AreEqual(14 + 5, s.Stats.str);
+            Assert.AreEqual(9 + 5, s.Stats.str);
             Assert.AreEqual(0, s.AbilityPoints);
             Object.DestroyImmediate(go);
         }

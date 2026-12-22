@@ -48,17 +48,17 @@ namespace Fantasy.Tests
         {
             _s.StartNew("warrior");
             int dex = _s.Stats.dex;
-            Assert.AreEqual(5, _s.Defense, "(3×STR 14 + DEX 6) / 9");
+            Assert.AreEqual(3, _s.Defense, "(3×STR 9 + DEX 8) / 9");
 
             Assert.IsTrue(_s.Equip(Index("clothes_leather")));
             Assert.IsTrue(_s.Equip(Index("shoes_leather")));
-            Assert.AreEqual(5 + 13, _s.Defense);
+            Assert.AreEqual(4 + 13, _s.Defense);
             Assert.AreEqual(4 + 5, _s.MagicDefense, "INT + 장비");
             Assert.AreEqual(dex + 2, _s.Stats.dex);
             Assert.AreEqual(3, _s.Bag.Count);
 
             Assert.IsTrue(_s.Unequip("SHOES"));
-            Assert.AreEqual(5 + 10, _s.Defense);
+            Assert.AreEqual(3 + 10, _s.Defense);
             Assert.AreEqual(dex, _s.Stats.dex);
             Assert.AreEqual(4, _s.Bag.Count);
             Assert.IsFalse(_s.Unequip("SHOES"), "이미 벗었다");

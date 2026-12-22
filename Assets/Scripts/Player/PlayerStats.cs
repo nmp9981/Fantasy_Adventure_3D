@@ -343,7 +343,10 @@ namespace Fantasy.Player
             if (loader != null) loader.Load(Db.startMap);
         }
 
-        /// <summary>1차 전직. 직업 무기를 받고, 초보자 때 나눈 능력치 포인트는 돌려받는다.</summary>
+        /// <summary>
+        /// 1차 전직. 직업 무기를 받고 능력치를 다시 나눈다:
+        /// 부스탯 8, 주·부스탯이 아닌 것은 4, 지금까지 받은 나머지는 모두 주스탯.
+        /// </summary>
         public bool AdvanceFirst(string classId)
         {
             var next = Db.Find(classId);
@@ -351,6 +354,14 @@ namespace Fantasy.Player
             var old = Class;
             Class = next;
             _apStr = _apDex = _apInt = _apLuk = 0;
+            int points = AbilityPoints;
+            switch (Class.attack.mainStat)
+            {
+                case "dex": _apDex = points; break;
+                case "intel": _apInt = points; break;
+                case "luk": _apLuk = points; break;
+                default: _apStr = points; break;
+            }
             _skillUps = new int[Class.skills.Count];
             _bag.RemoveAll(i => i.classId == old.id);
             var held = Equipped("WEAPON");

@@ -53,7 +53,9 @@ namespace Fantasy.Tests
             Assert.AreEqual("매지션", _s.JobName);
             Assert.AreEqual("wand", _s.WeaponKind);
             Assert.AreEqual(4, _s.Class.skills.Count);
-            Assert.AreEqual(10, _s.AbilityPoints, "초보자 때 나눈 포인트는 돌려받는다");
+            Assert.AreEqual(0, _s.AbilityPoints, "남는 포인트는 모두 주스탯에 들어간다");
+            // Lv.3: 시작 합 25 + 포인트 10 = 35. 주 INT 19, 부 LUK 8, 나머지 4.
+            CollectionAssert.AreEqual(new[] { 4, 4, 19, 8 }, new[] { _s.Stats.str, _s.Stats.dex, _s.Stats.intel, _s.Stats.luk });
             Assert.IsFalse(_s.Bag.Count > 0 && _s.Bag[0].classId == "beginner");
             Assert.IsFalse(_s.AdvanceFirst("thief"), "1차 직업은 바꿀 수 없다");
 
@@ -71,6 +73,24 @@ namespace Fantasy.Tests
             _s.ApplySave(save);
             Assert.AreEqual("클레릭", _s.JobName);
             Assert.AreEqual(2, _s.Tier);
+        }
+
+        [Test]
+        public void StartStats_AndFirstJobStats_ForEveryClass()
+        {
+            int[] Stats() => new[] { _s.Stats.str, _s.Stats.dex, _s.Stats.intel, _s.Stats.luk };
+            CollectionAssert.AreEqual(new[] { 12, 5, 4, 4 }, Stats(), "시작 STR, DEX, INT, LUK");
+            foreach (var (id, expected) in new[]
+            {
+                ("warrior", new[] { 54, 8, 4, 4 }), ("mage", new[] { 4, 4, 54, 8 }),
+                ("archer", new[] { 8, 54, 4, 4 }), ("thief", new[] { 4, 8, 4, 54 }),
+            })
+            {
+                _s.StartNew(_s.Db.startClass);
+                _s.Level = 10;
+                Assert.IsTrue(_s.AdvanceFirst(id));
+                CollectionAssert.AreEqual(expected, Stats(), id);
+            }
         }
 
         [Test]
