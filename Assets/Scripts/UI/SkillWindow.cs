@@ -49,9 +49,12 @@ namespace Fantasy.UI
             // 전직 단계 탭. 지금은 전직이 없어 I 만 쓴다.
             Fill(new Rect(x, y, w, TabH), Gray);
             string[] tabs = { "•", "I", "II", "III", "IV" };
+            // 탭 5개를 합친 너비가 아래 스킬 칸(좌우 6 여백)과 같다.
+            const float gap = 3f;
+            float tabW = (w - 12 - gap * (tabs.Length - 1)) / tabs.Length;
             for (int i = 0; i < tabs.Length; i++)
             {
-                var t = new Rect(x + 8 + i * 52, y + 5, 48, TabH - 5);
+                var t = new Rect(x + 6 + i * (tabW + gap), y + 5, tabW, TabH - 5);
                 Fill(t, i == 1 ? Red : Hex("#8d97a8"));
                 GUI.Label(t, tabs[i], _tab);
             }
