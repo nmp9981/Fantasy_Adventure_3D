@@ -93,6 +93,72 @@ namespace Fantasy.Tests
             foreach (var e in _s.Items.etcs) Assert.IsNotNull(Fantasy.UI.ItemUi.Icon(e.icon), e.id);
         }
 
+        [Test]
+        public void BuyAndSell_InQuantity()
+        {
+            _s.StartNew("warrior");
+            _s.AddMeso(500);
+            int red = _s.Potions[0].count;
+            Assert.IsFalse(_s.Buy("potion_red", 11, out var reason), "값이 모자라면 하나도 사지 않는다");
+            Assert.AreEqual(500, _s.Meso);
+            Assert.IsTrue(_s.Buy("potion_red", 10, out reason));
+            Assert.AreEqual(0, _s.Meso);
+            Assert.AreEqual(red + 10, _s.Potions[0].count);
+            Assert.IsFalse(_s.SellPotion(0, red + 11), "가진 수보다 많이 팔 수 없다");
+            Assert.IsTrue(_s.SellPotion(0, 4));
+            Assert.AreEqual(100, _s.Meso);
+            Assert.AreEqual(red + 6, _s.Potions[0].count);
+        }
+
+        [UnityTest]
+        public IEnumerator Window_AsksBeforeTrading()
+        {
+            _s.StartNew("warrior");
+            _s.AddMeso(1000);
+            var root = new GameObject("NpcRoot").transform;
+            var window = new Fantasy.UI.ShopWindow(ShopNpc.Create(root, "상인", 100f, 0f), _s);
+            int red = _s.Potions[0].count, bag = _s.Bag.Count;
+            var stock = _s.ShopStock();
+
+            window.SelectBuy(stock.FindIndex(g => g.id == "potion_red"));
+            window.RequestBuy(_s);
+            Assert.AreEqual(Fantasy.UI.ShopWindow.Dialog.BuyCount, window.Asking);
+            window.TypeDigit('1'); window.TypeDigit('0');
+            Assert.AreEqual("10", window.CountText, "처음의 1 은 지워진다");
+            Assert.AreEqual(1000, _s.Meso, "확인하기 전에는 거래하지 않는다");
+            Assert.IsTrue(window.Confirm(_s));
+            Assert.AreEqual(500, _s.Meso);
+            Assert.AreEqual(red + 10, _s.Potions[0].count);
+
+            window.SelectBuy(stock.FindIndex(g => g.id == "cap_leather"));
+            window.RequestBuy(_s);
+            Assert.AreEqual(Fantasy.UI.ShopWindow.Dialog.Buy, window.Asking);
+            window.Cancel();
+            Assert.AreEqual(500, _s.Meso);
+            Assert.AreEqual(bag, _s.Bag.Count);
+
+            window.SelectSell(0);
+            window.RequestSell(_s);
+            Assert.AreEqual(Fantasy.UI.ShopWindow.Dialog.Sell, window.Asking);
+            Assert.IsTrue(window.Confirm(_s));
+            Assert.AreEqual(bag - 1, _s.Bag.Count);
+
+            window.SelectTab(1); window.SelectSell(0);
+            window.RequestSell(_s);
+            Assert.AreEqual(Fantasy.UI.ShopWindow.Dialog.SellCount, window.Asking);
+            window.Backspace();
+            Assert.IsFalse(window.Confirm(_s), "수량이 비면 창을 둔다");
+            Assert.AreEqual(Fantasy.UI.ShopWindow.Dialog.SellCount, window.Asking);
+            foreach (var c in "9999") window.TypeDigit(c);
+            Assert.AreEqual((red + 10).ToString(), window.CountText, "가진 수를 넘지 않는다");
+            Assert.IsTrue(window.Confirm(_s));
+            foreach (var stack in _s.Potions) Assert.AreNotEqual("potion_red", stack.data.id);
+
+            window.Close();
+            Object.DestroyImmediate(root.gameObject);
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator EtcDrop_TouchAddsIt()
         {

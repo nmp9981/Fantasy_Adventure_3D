@@ -72,7 +72,13 @@ namespace Fantasy.UI
             UpdateIme(kb);
             if (!player.Ready) return;
             // 맵을 옮겨 상인이 사라졌거나, 쓰러졌거나, Esc 를 누르면 상점을 닫는다.
-            if (Shop != null && (Shop.Npc == null || player.Dead || kb.escapeKey.wasPressedThisFrame)) CloseShop();
+            // 확인창이 떠 있으면 Esc 는 확인창만 닫는다.
+            if (Shop != null && (Shop.Npc == null || player.Dead)) CloseShop();
+            else if (Shop != null && kb.escapeKey.wasPressedThisFrame)
+            {
+                if (Shop.Asking != ShopWindow.Dialog.None) Shop.Cancel();
+                else CloseShop();
+            }
             if (kb.sKey.wasPressedThisFrame) StatOpen = !StatOpen;
             if (kb.kKey.wasPressedThisFrame) SkillOpen = !SkillOpen;
             if (kb.iKey.wasPressedThisFrame) ItemOpen = !ItemOpen;

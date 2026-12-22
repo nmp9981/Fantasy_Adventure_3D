@@ -414,6 +414,23 @@ namespace Fantasy.Tests
             yield return new WaitForSeconds(1f);
             hud.Shop.SelectBuy(1);
             yield return Capture(dir, "shop.png");
+            hud.Shop.SelectBuy(s.ShopStock().FindIndex(g => s.Items.Find(g.id) != null));
+            hud.Shop.RequestBuy(s);
+            yield return Capture(dir, "dlg_buy.png");
+            hud.Shop.Cancel();
+            hud.Shop.SelectBuy(0);
+            hud.Shop.RequestBuy(s);
+            hud.Shop.TypeDigit('1'); hud.Shop.TypeDigit('0');
+            yield return Capture(dir, "dlg_count.png");
+            hud.Shop.Cancel();
+            s.AddEtc(s.Items.etcs[0].id);
+            hud.Shop.SelectTab(2); hud.Shop.SelectSell(0);
+            hud.Shop.RequestSell(s);
+            yield return Capture(dir, "dlg_sellcount.png");
+            hud.Shop.Cancel();
+            s.Buy("cap_leather", out _);
+            hud.Shop.SelectTab(0); hud.Shop.SelectSell(0);
+            if (s.Bag.Count > 0) { hud.Shop.RequestSell(s); yield return Capture(dir, "dlg_sell.png"); hud.Shop.Cancel(); }
             hud.Shop.SelectTab(1);
             yield return Capture(dir, "shop_potion.png");
             foreach (var etc in s.Items.etcs) { s.AddEtc(etc.id); s.AddEtc(etc.id); }

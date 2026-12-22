@@ -174,13 +174,14 @@ namespace Fantasy.Player
             return true;
         }
 
-        /// <summary>index 번째 전리품을 하나 판다.</summary>
-        public bool SellEtc(int index)
+        /// <summary>index 번째 전리품을 count 개 판다. 가진 수보다 많이는 팔 수 없다.</summary>
+        public bool SellEtc(int index, int count = 1)
         {
             if (!Ready || Dead || index < 0 || index >= _etcs.Count) return false;
             var stack = _etcs[index];
-            Meso += SellPrice(stack.data.price);
-            if (--stack.count <= 0) _etcs.RemoveAt(index);
+            if (count < 1 || count > stack.count) return false;
+            Meso += (long)SellPrice(stack.data.price) * count;
+            if ((stack.count -= count) <= 0) _etcs.RemoveAt(index);
             return true;
         }
 
@@ -217,16 +218,22 @@ namespace Fantasy.Player
         }
 
         /// <summary>물건 하나를 산다. 못 사면 reason 에 까닭을 담는다.</summary>
-        public bool Buy(string id, out string reason)
+        public bool Buy(string id, out string reason) => Buy(id, 1, out reason);
+
+        /// <summary>물건을 count 개 산다. 장비는 하나씩만 산다. 값이 모자라면 하나도 사지 않는다.</summary>
+        public bool Buy(string id, int count, out string reason)
         {
             reason = "";
             var goods = Ready && !Dead ? ShopStock().Find(g => g.id == id) : null;
             if (goods == null) { reason = "살 수 없는 물건입니다"; return false; }
-            if (Meso < goods.price) { reason = "메소가 부족합니다"; return false; }
             var item = Items.Find(id);
+            if (count < 1 || (item != null && count > 1)) { reason = "살 수 없는 수량입니다"; return false; }
+            long total = (long)goods.price * count;
+            if (Meso < total) { reason = "메소가 부족합니다"; return false; }
             if (item != null && _bag.Count >= Items.bagSize) { reason = "장비 가방이 가득 찼습니다"; return false; }
-            Meso -= goods.price;
-            if (item != null) _bag.Add(item); else AddPotion(id);
+            Meso -= total;
+            if (item != null) _bag.Add(item);
+            else for (int i = 0; i < count; i++) AddPotion(id);
             return true;
         }
 
@@ -242,13 +249,14 @@ namespace Fantasy.Player
             return true;
         }
 
-        /// <summary>index 번째 물약을 하나 판다.</summary>
-        public bool SellPotion(int index)
+        /// <summary>index 번째 물약을 count 개 판다. 가진 수보다 많이는 팔 수 없다.</summary>
+        public bool SellPotion(int index, int count = 1)
         {
             if (!Ready || Dead || index < 0 || index >= _potions.Count) return false;
             var stack = _potions[index];
-            Meso += SellPrice(stack.data.price);
-            if (--stack.count <= 0) _potions.RemoveAt(index);
+            if (count < 1 || count > stack.count) return false;
+            Meso += (long)SellPrice(stack.data.price) * count;
+            if ((stack.count -= count) <= 0) _potions.RemoveAt(index);
             return true;
         }
 
