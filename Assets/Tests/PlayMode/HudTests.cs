@@ -242,6 +242,43 @@ namespace Fantasy.Tests
             Object.DestroyImmediate(go);
         }
 
+        [Test]
+        public void ItemWindow_SlotsFitInside_AndDoNotCoverSkillWindow()
+        {
+            Assert.IsNotNull(ItemWindow.Coin);
+            var panel = ItemWindow.PanelRect(1820f, true);
+            for (int i = 0; i < ItemWindow.Columns * ItemWindow.Rows; i++)
+            {
+                var slot = ItemWindow.SlotRect(panel, i);
+                Assert.IsTrue(panel.Contains(slot.min) && panel.Contains(slot.max), "칸 " + i);
+            }
+            Assert.IsFalse(panel.Overlaps(SkillWindow.PanelRect(1820f, 4)));
+            CollectionAssert.AreEqual(new[] { "장비", "소비", "기타" }, ItemWindow.Tabs);
+            Assert.AreEqual(ItemWindow.SlotRect(panel, 0).xMin, ItemWindow.TabRect(panel, 0).xMin, 0.01f);
+            Assert.AreEqual(ItemWindow.SlotRect(panel, 3).xMax, ItemWindow.TabRect(panel, 2).xMax, 0.01f);
+        }
+
+        [UnityTest]
+        public IEnumerator IKey_TogglesItemWindow()
+        {
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            yield return FieldHelper.Open("forest");
+            FieldHelper.Stats.StartNew("warrior");
+            var hud = Object.FindFirstObjectByType<GameHUD>();
+            var kb = InputSystem.AddDevice<Keyboard>();
+            yield return new WaitForSeconds(0.3f);
+            foreach (var open in new[] { true, false })
+            {
+                InputSystem.QueueStateEvent(kb, new KeyboardState(Key.I)); yield return null;
+                InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
+                Assert.AreEqual(open, hud.ItemOpen);
+            }
+            InputSystem.RemoveDevice(kb);
+        }
+
         [UnityTest]
         public IEnumerator KKey_TogglesSkillWindow()
         {
@@ -297,6 +334,9 @@ namespace Fantasy.Tests
             SkillWindow.Tab = 4;
             yield return Capture(dir, "skill_tab4.png");
             SkillWindow.Tab = 1;
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.I)); yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
+            yield return Capture(dir, "item.png");
             InputSystem.RemoveDevice(kb);
         }
 
