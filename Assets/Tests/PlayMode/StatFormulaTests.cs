@@ -20,7 +20,7 @@ namespace Fantasy.Tests
             _go.AddComponent<HumanoidModel>();
             _s = _go.AddComponent<PlayerStats>();
             yield return null;
-            _s.StartNew("thief");           // STR 6, DEX 8, INT 4, LUK 13, 가니어 공격력 5
+            _s.StartNew("thief");           // STR 6, DEX 8, INT 4, LUK 13, 가니어 공격력 10
             _s.Level = 10;
         }
 
@@ -30,11 +30,11 @@ namespace Fantasy.Tests
         [Test]
         public void Claw_StatAttack_AndLuckySeven()
         {
-            Assert.AreEqual(20, _s.TotalAttack, "가니어 5 + 표창 15");
-            Assert.AreEqual((13 * 3.6f + 8 + 6) * 20 / 100f, _s.ClawStatAttack, 0.001f);
+            Assert.AreEqual(25, _s.TotalAttack, "가니어 10 + 표창 15");
+            Assert.AreEqual((13 * 3.6f + 8 + 6) * 25 / 100f, _s.ClawStatAttack, 0.001f);
             _s.LuckyRange(1.5f, out float min, out float max);
-            Assert.AreEqual(2.5f * 13 * 20 * 1.5f / 100f, min, 0.001f);
-            Assert.AreEqual(5.0f * 13 * 20 * 1.5f / 100f, max, 0.001f);
+            Assert.AreEqual(2.5f * 13 * 25 * 1.5f / 100f, min, 0.001f);
+            Assert.AreEqual(5.0f * 13 * 25 * 1.5f / 100f, max, 0.001f);
             for (int i = 0; i < 50; i++)
                 Assert.That(_s.LuckyDamage(1.5f), Is.InRange(Mathf.RoundToInt(min), Mathf.RoundToInt(max)));
         }
