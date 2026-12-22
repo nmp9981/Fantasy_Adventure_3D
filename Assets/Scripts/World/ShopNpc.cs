@@ -50,10 +50,10 @@ namespace Fantasy.World
                 var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", color); r.SetPropertyBlock(block);
             }
 
-            Add(body, PrimitiveType.Cube, new Vector3(0f, -0.2f, 0.215f), new Vector3(0.44f, 0.52f, 0.04f), cream);
-            Add(body, PrimitiveType.Cube, new Vector3(0f, -0.28f, 0.245f), new Vector3(0.22f, 0.14f, 0.03f), red);
-            Add(model.Head, PrimitiveType.Sphere, new Vector3(0f, 0.22f, -0.04f), new Vector3(0.84f, 0.48f, 0.82f), red);
-            Add(model.Head, PrimitiveType.Sphere, new Vector3(0.3f, 0.28f, -0.3f), new Vector3(0.24f, 0.2f, 0.2f), red);
+            Add(body, PrimitiveType.Cube, new Vector3(0f, -0.3f, 0.215f), new Vector3(0.34f, 0.32f, 0.04f), cream);
+            Add(body, PrimitiveType.Sphere, new Vector3(0f, -0.32f, 0.245f), new Vector3(0.18f, 0.12f, 0.03f), red);
+            Add(model.Head, PrimitiveType.Sphere, new Vector3(0f, 0.27f, -0.06f), new Vector3(1.1f, 0.58f, 1.06f), red);
+            Add(model.Head, PrimitiveType.Sphere, new Vector3(0.44f, 0.3f, -0.3f), new Vector3(0.28f, 0.22f, 0.22f), red);
         }
 
         /// <summary>마우스 광선이 상점 주인에게 닿는가.</summary>

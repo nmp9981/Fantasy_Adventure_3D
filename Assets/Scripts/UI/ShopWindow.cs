@@ -72,7 +72,7 @@ namespace Fantasy.UI
             go.transform.position = who.position + forward * 4f;
             go.transform.rotation = Quaternion.LookRotation(-forward);
             var cam = go.AddComponent<Camera>();
-            cam.orthographic = true; cam.orthographicSize = 1.12f;
+            cam.orthographic = true; cam.orthographicSize = 1.16f;
             cam.nearClipPlane = 0.1f; cam.farClipPlane = 10f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0f, 0f, 0f, 0f);

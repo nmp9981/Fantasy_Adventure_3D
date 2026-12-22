@@ -420,6 +420,26 @@ namespace Fantasy.Tests
             hud.Shop.SelectTab(2);
             yield return Capture(dir, "shop_etc.png");
             hud.CloseShop();
+
+            foreach (var id in new[] { "forest", "plateau", "kerning" })
+            {
+                var map = JsonUtility.FromJson<Fantasy.World.MapData>(Resources.Load<TextAsset>("Maps/" + id).text);
+                var at = map.monsters[0];
+                loader.Go(id, new Vector3(at.x - 2.2f, 1.6f, at.z));
+                yield return new WaitForSeconds(1.2f);
+                foreach (var enemy in Fantasy.Combat.Enemy.All) { enemy.speed = 0f; enemy.touchDamage = 0; }
+                yield return new WaitForSeconds(2f);
+                yield return Capture(dir, "mon_" + id + ".png");
+            }
+
+            loader.Go("henesys", new Vector3(-8f, 1.1f, 0f));
+            yield return new WaitForSeconds(3f);
+            foreach (var id in new[] { "mage", "archer", "thief" })
+            {
+                s.StartNew(id, "시그마");
+                yield return new WaitForSeconds(0.6f);
+                yield return Capture(dir, "class_" + id + ".png");
+            }
             InputSystem.RemoveDevice(kb);
         }
 

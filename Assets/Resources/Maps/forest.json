@@ -2220,6 +2220,7 @@
  "potions": ["potion_red", "potion_blue"],
  "etcChance": 0.4,
  "etc": "etc_jelly_forest",
+ "monsterKind": "sprout",
  "monsterColor": "#59CCE6",
  "monsters": [
   {

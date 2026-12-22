@@ -3373,6 +3373,7 @@
  "potions": ["potion_orange", "potion_white", "potion_blue", "potion_elixir"],
  "etcChance": 0.4,
  "etc": "etc_jelly_kerning",
+ "monsterKind": "cap",
  "monsterColor": "#7DE07A",
  "monsters": [
   {

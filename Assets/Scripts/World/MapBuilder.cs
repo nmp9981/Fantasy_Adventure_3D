@@ -238,7 +238,6 @@ namespace Fantasy.World
         {
             var parent = new GameObject("Monsters").transform;
             parent.SetParent(c.root, false);
-            var mat = Toon(c, c.data.monsterColor);
             for (int i = 0; i < c.data.monsters.Length; i++)
             {
                 var e = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -250,7 +249,7 @@ namespace Fantasy.World
                 enemy.mesoMin = c.data.mesoMin; enemy.mesoMax = c.data.mesoMax;
                 enemy.potionChance = c.data.potionChance; enemy.potions = c.data.potions;
                 enemy.etcChance = c.data.etcChance; enemy.etc = c.data.etc;
-                e.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                Fantasy.Combat.MonsterModel.Build(e, c.data.monsterKind, Hex(c.data.monsterColor, Color.magenta));
             }
         }
 

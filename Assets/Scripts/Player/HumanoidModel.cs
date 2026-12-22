@@ -5,7 +5,7 @@ using Fantasy.Data;
 namespace Fantasy.Player
 {
     /// <summary>
-    /// 도형으로 만든 3등신 사람 모양. 앞(+Z)에는 눈·입·허리띠 버클, 뒤에는 뒷머리가 있어 앞뒤를 구분할 수 있다.
+    /// 도형으로 만든 2등신 카툰풍 사람 모양(큰 머리, 반짝이는 눈, 외곽선). 앞(+Z)에는 눈·입·허리띠 버클, 뒤에는 뒷머리가 있어 앞뒤를 구분할 수 있다.
     /// 이동하면 팔다리가 흔들리고, PlayAttack() 으로 오른팔을 휘두른다(활을 들면 겨눈다). 발바닥은 로컬 y=-1(CharacterController 높이 2 기준).
     /// </summary>
     public class HumanoidModel : MonoBehaviour
@@ -29,7 +29,11 @@ namespace Fantasy.Player
         /// <summary>지금 든 무기 종류(sword, wand, bow, claw). 없으면 null.</summary>
         public string WeaponKind { get; private set; }
 
-        static readonly Vector3 HandPos = new Vector3(0, -0.57f, 0);
+        static readonly Vector3 HandPos = new Vector3(0, -0.43f, 0);
+        /// <summary>팔을 몸에서 살짝 벌리는 각도.</summary>
+        const float ArmSpread = 14f;
+        /// <summary>옆에서 보는 시점에서 얼굴이 보이도록 카메라 쪽으로 돌리는 비율.</summary>
+        const float FaceCamera = 0.35f;
 
         /// <summary>오른손 무기를 바꾼다. kind 가 비었거나 모르는 종류면 맨손이 된다.</summary>
         public void Equip(string kind)
@@ -84,36 +88,38 @@ namespace Fantasy.Player
             switch (slot)
             {
                 case "CAP":
-                    Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.22f, -0.02f), new Vector3(0.86f, 0.5f, 0.84f), color);
-                    Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.17f, -0.02f), new Vector3(0.87f, 0.035f, 0.85f), trim);
-                    Add(_head, PrimitiveType.Cube, new Vector3(0f, 0.16f, 0.41f), new Vector3(0.46f, 0.05f, 0.2f), trim);
+                    Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.27f, -0.05f), new Vector3(1.1f, 0.62f, 1.06f), color);
+                    Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.22f, -0.05f), new Vector3(1.11f, 0.035f, 1.07f), trim);
+                    Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.22f, 0.46f), new Vector3(0.56f, 0.09f, 0.3f), trim);
+                    Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.59f, -0.05f), Vector3.one * 0.13f, trim);
                     break;
                 case "CLOTHES":
-                    Add(root, PrimitiveType.Cube, new Vector3(0f, 0f, 0f), new Vector3(0.66f, 0.51f, 0.44f), color);
-                    Add(root, PrimitiveType.Cube, new Vector3(0f, 0f, 0.225f), new Vector3(0.05f, 0.5f, 0.02f), trim);
-                    Add(root, PrimitiveType.Cube, new Vector3(0f, 0.25f, 0f), new Vector3(0.4f, 0.07f, 0.46f), trim);
+                    Add(root, PrimitiveType.Capsule, new Vector3(0f, -0.18f, 0f), new Vector3(0.56f, 0.28f, 0.46f), color);
+                    Add(root, PrimitiveType.Cube, new Vector3(0f, -0.18f, 0.228f), new Vector3(0.045f, 0.3f, 0.02f), trim);
+                    Add(root, PrimitiveType.Cylinder, new Vector3(0f, 0.02f, 0f), new Vector3(0.46f, 0.03f, 0.39f), trim);
                     foreach (var arm in new[] { _armL, _armR })
-                        Add(arm, PrimitiveType.Cube, new Vector3(0f, -0.235f, 0f), new Vector3(0.21f, 0.48f, 0.21f), color);
+                        Add(arm, PrimitiveType.Capsule, new Vector3(0f, -0.17f, 0f), new Vector3(0.22f, 0.2f, 0.22f), color);
                     break;
                 case "PANTS":
+                    Add(root, PrimitiveType.Sphere, new Vector3(0f, -0.42f, 0f), new Vector3(0.53f, 0.24f, 0.43f), color);
                     foreach (var leg in new[] { _legL, _legR })
                     {
-                        Add(leg, PrimitiveType.Cube, new Vector3(0f, -0.27f, 0f), new Vector3(0.25f, 0.52f, 0.29f), color);
-                        Add(leg, PrimitiveType.Cube, new Vector3(0f, -0.5f, 0f), new Vector3(0.265f, 0.06f, 0.305f), trim);
+                        Add(leg, PrimitiveType.Capsule, new Vector3(0f, -0.2f, 0f), new Vector3(0.27f, 0.23f, 0.29f), color);
+                        Add(leg, PrimitiveType.Cylinder, new Vector3(0f, -0.36f, 0f), new Vector3(0.28f, 0.025f, 0.3f), trim);
                     }
                     break;
                 case "SHOES":
                     foreach (var leg in new[] { _legL, _legR })
                     {
-                        Add(leg, PrimitiveType.Cube, new Vector3(0f, -0.58f, 0.05f), new Vector3(0.29f, 0.17f, 0.4f), color);
-                        Add(leg, PrimitiveType.Cube, new Vector3(0f, -0.49f, 0f), new Vector3(0.28f, 0.05f, 0.32f), trim);
+                        Add(leg, PrimitiveType.Sphere, new Vector3(0f, -0.49f, 0.06f), new Vector3(0.34f, 0.2f, 0.44f), color);
+                        Add(leg, PrimitiveType.Cylinder, new Vector3(0f, -0.41f, 0f), new Vector3(0.28f, 0.03f, 0.29f), trim);
                     }
                     break;
                 case "GLOVES":
                     foreach (var arm in new[] { _armL, _armR })
                     {
-                        Add(arm, PrimitiveType.Sphere, HandPos, Vector3.one * 0.24f, color);
-                        Add(arm, PrimitiveType.Cylinder, HandPos + new Vector3(0f, 0.11f, 0f), new Vector3(0.23f, 0.045f, 0.23f), trim);
+                        Add(arm, PrimitiveType.Sphere, HandPos, Vector3.one * 0.26f, color);
+                        Add(arm, PrimitiveType.Cylinder, HandPos + new Vector3(0f, 0.11f, 0f), new Vector3(0.22f, 0.035f, 0.22f), trim);
                     }
                     break;
             }
@@ -130,10 +136,20 @@ namespace Fantasy.Player
         void Awake()
         {
             var sh = Shader.Find("Fantasy/ToonLit") ?? Shader.Find("Universal Render Pipeline/Lit");
-            _mat = new Material(sh);
+            _mat = CartoonMaterial(sh);
             _mpb = new MaterialPropertyBlock();
             Build();
             _lastPos = transform.position;
+        }
+
+        /// <summary>캐릭터·몬스터용 재질: 외곽선이 있고, 그늘이 옅고 따뜻하다.</summary>
+        public static Material CartoonMaterial(Shader shader)
+        {
+            var m = new Material(shader);
+            m.SetFloat("_OutlineWidth", 0.018f);
+            m.SetColor("_ShadeColor", new Color(0.8f, 0.66f, 0.72f));
+            m.SetFloat("_Threshold", -0.15f);
+            return m;
         }
 
         void Build()
@@ -142,37 +158,51 @@ namespace Fantasy.Player
             root.SetParent(transform, false);
 
             var outfit = new System.Collections.Generic.List<Renderer>();
-            // 다리(엉덩이 높이 -0.35 에서 회전)
-            _legL = Limb(root, "Leg_L", new Vector3(-0.17f, -0.35f, 0), new Vector3(0.22f, 0.65f, 0.26f), new Color(0.3f, 0.3f, 0.45f));
-            _legR = Limb(root, "Leg_R", new Vector3(0.17f, -0.35f, 0), new Vector3(0.22f, 0.65f, 0.26f), new Color(0.3f, 0.3f, 0.45f));
-            Part(_legL, PrimitiveType.Cube, "Boot", new Vector3(0, -0.6f, 0.03f), new Vector3(0.25f, 0.12f, 0.32f), Boot);
-            Part(_legR, PrimitiveType.Cube, "Boot", new Vector3(0, -0.6f, 0.03f), new Vector3(0.25f, 0.12f, 0.32f), Boot);
+            // 다리(짧고 둥글게, 엉덩이 높이 -0.42 에서 회전)
+            var pants = new Color(0.32f, 0.34f, 0.55f);
+            _legL = Limb(root, "Leg_L", new Vector3(-0.14f, -0.42f, 0), new Vector3(0.22f, 0.46f, 0.24f), pants);
+            _legR = Limb(root, "Leg_R", new Vector3(0.14f, -0.42f, 0), new Vector3(0.22f, 0.46f, 0.24f), pants);
+            Part(_legL, PrimitiveType.Sphere, "Boot", new Vector3(0, -0.49f, 0.05f), new Vector3(0.29f, 0.18f, 0.38f), Boot);
+            Part(_legR, PrimitiveType.Sphere, "Boot", new Vector3(0, -0.49f, 0.05f), new Vector3(0.29f, 0.18f, 0.38f), Boot);
 
-            // 몸통
-            outfit.Add(Part(root, PrimitiveType.Cube, "Torso", new Vector3(0, -0.05f, 0), new Vector3(0.62f, 0.6f, 0.4f), Color.white));
-            Part(root, PrimitiveType.Cube, "Belt", new Vector3(0, -0.3f, 0), new Vector3(0.66f, 0.1f, 0.44f), Dark);
-            Part(root, PrimitiveType.Cube, "BeltBuckle_Front", new Vector3(0, -0.3f, 0.23f), new Vector3(0.14f, 0.12f, 0.04f), new Color(1f, 0.85f, 0.3f));
+            // 몸통(작고 둥글게)
+            outfit.Add(Part(root, PrimitiveType.Capsule, "Torso", new Vector3(0, -0.18f, 0), new Vector3(0.5f, 0.27f, 0.4f), Color.white));
+            Part(root, PrimitiveType.Cylinder, "Belt", new Vector3(0, -0.34f, 0), new Vector3(0.55f, 0.035f, 0.46f), Dark);
+            Part(root, PrimitiveType.Sphere, "BeltBuckle_Front", new Vector3(0, -0.34f, 0.235f), new Vector3(0.14f, 0.11f, 0.05f), new Color(1f, 0.85f, 0.3f));
 
-            // 팔(어깨 높이 0.2)
-            _armL = Limb(root, "Arm_L", new Vector3(-0.42f, 0.2f, 0), new Vector3(0.17f, 0.55f, 0.17f), Color.white);
-            _armR = Limb(root, "Arm_R", new Vector3(0.42f, 0.2f, 0), new Vector3(0.17f, 0.55f, 0.17f), Color.white);
+            // 팔(어깨 높이 -0.02)
+            _armL = Limb(root, "Arm_L", new Vector3(-0.29f, -0.02f, 0), new Vector3(0.17f, 0.42f, 0.17f), Color.white);
+            _armR = Limb(root, "Arm_R", new Vector3(0.29f, -0.02f, 0), new Vector3(0.17f, 0.42f, 0.17f), Color.white);
             outfit.Add(_armL.GetComponentInChildren<Renderer>());
             outfit.Add(_armR.GetComponentInChildren<Renderer>());
-            Part(_armL, PrimitiveType.Sphere, "Hand", HandPos, Vector3.one * 0.18f, Skin);
-            Part(_armR, PrimitiveType.Sphere, "Hand", HandPos, Vector3.one * 0.18f, Skin);
+            Part(_armL, PrimitiveType.Sphere, "Hand", HandPos, Vector3.one * 0.19f, Skin);
+            Part(_armR, PrimitiveType.Sphere, "Hand", HandPos, Vector3.one * 0.19f, Skin);
+            _armL.localRotation = Quaternion.Euler(0, 0, -ArmSpread);
+            _armR.localRotation = Quaternion.Euler(0, 0, ArmSpread);
 
-            // 머리(크게)
+            // 머리(몸보다 크게)
             var head = new GameObject("Head").transform;
-            head.SetParent(root, false); head.localPosition = new Vector3(0, 0.58f, 0);
+            head.SetParent(root, false); head.localPosition = new Vector3(0, 0.46f, 0);
             _head = head;
-            Part(head, PrimitiveType.Sphere, "Face", Vector3.zero, new Vector3(0.74f, 0.7f, 0.7f), Skin);
-            Part(head, PrimitiveType.Sphere, "Hair_Top", new Vector3(0, 0.14f, -0.04f), new Vector3(0.8f, 0.58f, 0.78f), Hair);
-            Part(head, PrimitiveType.Sphere, "Hair_Back", new Vector3(0, -0.02f, -0.16f), new Vector3(0.78f, 0.66f, 0.5f), Hair);
-            Part(head, PrimitiveType.Sphere, "Eye_L", new Vector3(-0.17f, -0.02f, 0.32f), new Vector3(0.1f, 0.14f, 0.06f), Dark);
-            Part(head, PrimitiveType.Sphere, "Eye_R", new Vector3(0.17f, -0.02f, 0.32f), new Vector3(0.1f, 0.14f, 0.06f), Dark);
-            Part(head, PrimitiveType.Sphere, "Mouth", new Vector3(0, -0.16f, 0.33f), new Vector3(0.12f, 0.04f, 0.04f), new Color(0.7f, 0.3f, 0.3f));
-            Part(head, PrimitiveType.Sphere, "Cheek_L", new Vector3(-0.26f, -0.1f, 0.28f), new Vector3(0.1f, 0.06f, 0.04f), new Color(1f, 0.6f, 0.6f));
-            Part(head, PrimitiveType.Sphere, "Cheek_R", new Vector3(0.26f, -0.1f, 0.28f), new Vector3(0.1f, 0.06f, 0.04f), new Color(1f, 0.6f, 0.6f));
+            Part(head, PrimitiveType.Sphere, "Face", Vector3.zero, new Vector3(1f, 0.93f, 0.92f), Skin);
+            Part(head, PrimitiveType.Sphere, "Hair_Top", new Vector3(0, 0.2f, -0.08f), new Vector3(1.07f, 0.72f, 1f), Hair);
+            Part(head, PrimitiveType.Sphere, "Hair_Back", new Vector3(0, -0.02f, -0.17f), new Vector3(1.04f, 0.9f, 0.7f), Hair);
+            for (int i = -1; i <= 1; i++)        // 앞머리 세 가닥
+                Part(head, PrimitiveType.Sphere, "Bang", new Vector3(i * 0.23f, 0.27f - Mathf.Abs(i) * 0.04f, 0.34f), new Vector3(0.3f, 0.2f, 0.16f), Hair);
+            Part(head, PrimitiveType.Sphere, "Tuft", new Vector3(0.08f, 0.57f, -0.02f), new Vector3(0.12f, 0.24f, 0.12f), Hair).transform.localRotation = Quaternion.Euler(0, 0, -35f);
+            var white = Color.white;
+            var iris = new Color(0.2f, 0.55f, 0.45f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                string s = side < 0 ? "_L" : "_R";
+                Part(head, PrimitiveType.Sphere, "SideLock" + s, new Vector3(side * 0.45f, -0.08f, -0.02f), new Vector3(0.2f, 0.48f, 0.32f), Hair);
+                Part(head, PrimitiveType.Sphere, "Eye" + s, new Vector3(side * 0.19f, -0.04f, 0.41f), new Vector3(0.2f, 0.27f, 0.08f), Dark);
+                Part(head, PrimitiveType.Sphere, "Iris" + s, new Vector3(side * 0.19f, -0.08f, 0.435f), new Vector3(0.14f, 0.15f, 0.06f), iris);
+                Part(head, PrimitiveType.Sphere, "Glint" + s, new Vector3(side * 0.19f + 0.04f, 0.03f, 0.455f), new Vector3(0.075f, 0.09f, 0.03f), white);
+                Part(head, PrimitiveType.Sphere, "GlintSmall" + s, new Vector3(side * 0.19f - 0.045f, -0.1f, 0.465f), new Vector3(0.035f, 0.035f, 0.02f), white);
+                Part(head, PrimitiveType.Sphere, "Cheek" + s, new Vector3(side * 0.31f, -0.19f, 0.32f), new Vector3(0.14f, 0.075f, 0.05f), new Color(1f, 0.56f, 0.58f));
+            }
+            Part(head, PrimitiveType.Sphere, "Mouth", new Vector3(0, -0.23f, 0.4f), new Vector3(0.09f, 0.055f, 0.04f), new Color(0.75f, 0.28f, 0.3f));
 
             _outfit = outfit.ToArray();
             _all = root.GetComponentsInChildren<Renderer>();
@@ -204,7 +234,7 @@ namespace Fantasy.Player
 
             _legL.localRotation = Quaternion.Euler(swing, 0, 0);
             _legR.localRotation = Quaternion.Euler(-swing, 0, 0);
-            _armL.localRotation = Quaternion.Euler(-swing, 0, 0);
+            _armL.localRotation = Quaternion.Euler(-swing, 0, -ArmSpread);
 
             float armR = swing;
             if (_attackT < 1f)
@@ -214,11 +244,16 @@ namespace Fantasy.Player
                 {
                     // 두 팔을 앞으로 뻗어 활을 세워 겨눈다.
                     armR = -90f;
-                    _armL.localRotation = Quaternion.Euler(-80f, 0, 0);
+                    _armL.localRotation = Quaternion.Euler(-80f, 0, 0);       // 겨눌 때는 팔을 모은다
                 }
                 else armR = Mathf.Lerp(-150f, 20f, Mathf.Clamp01(_attackT));   // 위로 든 팔이 앞으로 내려옴
             }
-            _armR.localRotation = Quaternion.Euler(armR, 0, 0);
+            bool aiming = _attackT < 1f && WeaponKind == "bow";
+            _armR.localRotation = Quaternion.Euler(armR, 0, aiming ? 0f : ArmSpread);
+
+            // 옆에서 볼 때는 플레이어를 카메라 쪽으로 조금 돌려 얼굴이 보이게 한다.
+            if (_stats != null && PlayerController.SideScroll)
+                _legL.parent.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, 180f, 0f), FaceCamera);
 
             // 무적 중에는 깜빡인다.
             bool show = _stats == null || !_stats.Invincible || ((int)(Time.time * 12f) % 2 == 0);
@@ -234,7 +269,8 @@ namespace Fantasy.Player
         {
             var p = new GameObject(name).transform;
             p.SetParent(parent, false); p.localPosition = pivot;
-            Part(p, PrimitiveType.Cube, "Mesh", new Vector3(0, -size.y / 2f, 0), size, c);
+            // 캡슐의 기본 높이는 2 다.
+            Part(p, PrimitiveType.Capsule, "Mesh", new Vector3(0, -size.y / 2f, 0), new Vector3(size.x, size.y / 2f, size.z), c);
             return p;
         }
 

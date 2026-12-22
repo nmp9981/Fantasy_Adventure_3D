@@ -26,7 +26,7 @@ namespace Fantasy.Combat
         public float Radius => (_baseScale.x > 0f ? _baseScale.x : transform.localScale.x) * 0.5f;
         Vector3 _home; float _nextAttack, _respawnAt;
         PlayerStats _player;
-        Renderer _r;
+        Renderer[] _renderers = new Renderer[0];
 
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
@@ -51,7 +51,7 @@ namespace Fantasy.Combat
             _baseScale = transform.localScale;
             _home = transform.position; Hp = maxHp;
             _player = FindFirstObjectByType<PlayerStats>();
-            _r = GetComponentInChildren<Renderer>();
+            _renderers = GetComponentsInChildren<Renderer>();
         }
 
         void Update()
@@ -179,19 +179,18 @@ namespace Fantasy.Combat
             if (k >= 1f) SetVisible(false);
         }
 
-        void SetVisible(bool v) { if (_r != null) _r.enabled = v; }
+        void SetVisible(bool v) { foreach (var r in _renderers) if (r != null) r.enabled = v; }
 
         float _flashUntil; bool _flashing; MaterialPropertyBlock _mpb;
 
         /// <summary>맞은 직후 0.1초 동안 흰색으로 번쩍인다.</summary>
         void UpdateFlash()
         {
-            if (_r == null) return;
             bool on = Time.time < _flashUntil;
             if (on == _flashing) return;
             _flashing = on;
-            if (on) { _mpb ??= new MaterialPropertyBlock(); _mpb.SetColor("_BaseColor", Color.white); _r.SetPropertyBlock(_mpb); }
-            else _r.SetPropertyBlock(null);
+            if (on) { _mpb ??= new MaterialPropertyBlock(); _mpb.SetColor("_BaseColor", Color.white); }
+            foreach (var r in _renderers) if (r != null) r.SetPropertyBlock(on ? _mpb : null);
         }
     }
 }

@@ -21,6 +21,8 @@ namespace Fantasy.World
         /// <summary>무작위로 흩뿌리는 장식(나무, 바위, 꽃, 버섯 …).</summary>
         public PropRule[] props = new PropRule[0];
         public string monsterColor = "#E65999";
+        /// <summary>몬스터 모습: sprout(새싹), horn(뿔), cap(버섯 모자).</summary>
+        public string monsterKind = "sprout";
         /// <summary>이 맵의 몬스터가 떨어뜨리는 메소의 범위.</summary>
         public int mesoMin = 10, mesoMax = 60;
         /// <summary>몬스터가 물약을 떨어뜨릴 확률과 그 종류.</summary>

@@ -8,6 +8,8 @@ Shader "Fantasy/ToonLit"
         _ShadeColor("그림자 색", Color) = (0.55,0.5,0.8,1)
         _Threshold("명암 경계", Range(-1,1)) = 0.1
         _Softness("경계 부드러움", Range(0.001,0.2)) = 0.02
+        _OutlineWidth("외곽선 두께(m, 0 이면 없음)", Range(0,0.05)) = 0
+        _OutlineColor("외곽선 색", Color) = (0.16,0.09,0.08,1)
     }
     SubShader
     {
@@ -33,6 +35,8 @@ Shader "Fantasy/ToonLit"
                 half4 _ShadeColor;
                 half _Threshold;
                 half _Softness;
+                float _OutlineWidth;
+                half4 _OutlineColor;
             CBUFFER_END
 
             struct Attributes { float4 posOS : POSITION; float3 nrmOS : NORMAL; float2 uv : TEXCOORD0; };
@@ -60,6 +64,40 @@ Shader "Fantasy/ToonLit"
                 half3 col = lerp(shade, albedo * l.color, lit);
                 return half4(col, 1);
             }
+            ENDHLSL
+        }
+
+        // 외곽선: 뒷면만 법선 방향으로 조금 부풀려 그린다. 두께가 0 이면 아무것도 그리지 않는다.
+        Pass
+        {
+            Name "Outline"
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            Cull Front
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                half4 _BaseColor;
+                half4 _ShadeColor;
+                half _Threshold;
+                half _Softness;
+                float _OutlineWidth;
+                half4 _OutlineColor;
+            CBUFFER_END
+            struct A { float4 p : POSITION; float3 n : NORMAL; };
+            struct V { float4 p : SV_POSITION; };
+            V vert(A i)
+            {
+                V o;
+                if (_OutlineWidth <= 0) { o.p = float4(0, 0, 0, 0); return o; }
+                float3 w = TransformObjectToWorld(i.p.xyz) + TransformObjectToWorldNormal(i.n) * _OutlineWidth;
+                o.p = TransformWorldToHClip(w);
+                return o;
+            }
+            half4 frag(V i) : SV_Target { return _OutlineColor; }
             ENDHLSL
         }
 
