@@ -24,6 +24,10 @@ namespace Fantasy.Combat
             public float knockbackDistance = 0.5f;
             public float knockbackSeconds = 0.12f;
             public float hitStunSeconds = 0.3f;
+            /// <summary>떨어진 메소를 줍는 가로 거리(m).</summary>
+            public float mesoPickupRadius = 1.0f;
+            /// <summary>줍지 않은 메소가 사라지기까지의 시간(초).</summary>
+            public float mesoLifetime = 60f;
         }
 
         static Data _data;

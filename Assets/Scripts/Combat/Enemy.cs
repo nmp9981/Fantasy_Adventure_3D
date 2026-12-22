@@ -4,12 +4,14 @@ using Fantasy.Player;
 
 namespace Fantasy.Combat
 {
-    /// <summary>단순 적: 가까이 오면 추적하고 접촉하면 피해. 죽으면 경험치를 주고 잠시 뒤 부활한다.</summary>
+    /// <summary>단순 적: 가까이 오면 추적하고 접촉하면 피해. 죽으면 경험치를 주고 메소를 떨어뜨리며 잠시 뒤 부활한다.</summary>
     public class Enemy : MonoBehaviour
     {
         public static readonly List<Enemy> All = new List<Enemy>();
 
         public int maxHp = 60, touchDamage = 8, expReward = 25;
+        /// <summary>쓰러질 때 떨어뜨리는 메소의 범위.</summary>
+        public int mesoMin = 10, mesoMax = 60;
         public float speed = 2.5f, sightRange = 12f, attackRange = 1.4f, attackCooldown = 1.0f, respawnDelay = 8f;
 
         public int Hp { get; private set; }
@@ -106,6 +108,8 @@ namespace Fantasy.Combat
             if (Hp == 0)
             {
                 by.AddExp(expReward);
+                MesoDrop.Spawn(new Vector3(transform.position.x, _home.y - _baseScale.y * 0.5f, transform.position.z),
+                    MesoDrop.RollAmount(mesoMin, mesoMax));
                 _respawnAt = Time.time + respawnDelay;
                 _diedAt = Time.time;
                 _bar.Hide();

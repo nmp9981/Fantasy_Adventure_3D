@@ -4,7 +4,7 @@ namespace Fantasy.UI
 {
     /// <summary>
     /// I 키로 여닫는 아이템창. 위에서부터 제목, 장비·소비·기타 탭, 가로 4 × 세로 6 칸, 소지 메소.
-    /// 아직 아이템과 메소를 얻는 기능이 없어 칸은 비어 있고 메소는 0 이다.
+    /// 아직 아이템을 얻는 기능이 없어 칸은 비어 있다.
     /// </summary>
     public static class ItemWindow
     {
@@ -48,7 +48,7 @@ namespace Fantasy.UI
             }
         }
 
-        public static void Draw(float screenWidth, bool skillOpen)
+        public static void Draw(float screenWidth, bool skillOpen, long meso)
         {
             EnsureStyles();
             var panel = PanelRect(screenWidth, skillOpen);
@@ -80,7 +80,7 @@ namespace Fantasy.UI
             if (Coin != null) GUI.DrawTexture(new Rect(x + 6, footY + 4, 32, 32), Coin);
             var box = new Rect(x + 46, footY + 4, w - 108, 32);
             Fill(box, Color.white);
-            GUI.Label(new Rect(box.x, box.y, box.width - 10, box.height), "0", _money);
+            GUI.Label(new Rect(box.x, box.y, box.width - 10, box.height), meso.ToString("N0"), _money);
             GUI.Label(new Rect(box.xMax + 6, box.y, 52, box.height), "메소", _unit);
         }
 

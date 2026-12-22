@@ -377,6 +377,17 @@ namespace Fantasy.Tests
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.E)); yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
             yield return Capture(dir, "equip.png");
+            foreach (var key in new[] { Key.S, Key.K, Key.I, Key.E })
+            {
+                InputSystem.QueueStateEvent(kb, new KeyboardState(key)); yield return null;
+                InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null;
+            }
+            var feet = s.transform.position; feet.y = 0f;
+            var amounts = new[] { 20, 70, 500, 2000 };
+            for (int i = 0; i < amounts.Length; i++)
+                Fantasy.Combat.MesoDrop.Spawn(feet + new Vector3(1.3f + i * 1.0f, 0f, 0f), amounts[i]);
+            yield return new WaitForSeconds(2.98f);
+            yield return Capture(dir, "meso.png");
             InputSystem.RemoveDevice(kb);
         }
 

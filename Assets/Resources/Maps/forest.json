@@ -2214,6 +2214,8 @@
    ]
   }
  ],
+ "mesoMin": 10,
+ "mesoMax": 120,
  "monsterColor": "#59CCE6",
  "monsters": [
   {

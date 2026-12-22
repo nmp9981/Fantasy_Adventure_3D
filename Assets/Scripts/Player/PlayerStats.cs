@@ -19,6 +19,14 @@ namespace Fantasy.Player
         public int Hp, Mp;
         int _apStr, _apDex, _apInt, _apLuk;
         int[] _skillUps = new int[0];
+
+        /// <summary>가지고 있는 메소.</summary>
+        public long Meso { get; private set; }
+
+        public void AddMeso(int amount)
+        {
+            if (amount > 0) Meso += amount;
+        }
         /// <summary>아직 나눠 주지 않은 능력치 포인트.</summary>
         public int AbilityPoints => Db.apPerLevel * (Level - 1) - (_apStr + _apDex + _apInt + _apLuk);
         public bool Ready => Class != null;
@@ -47,6 +55,7 @@ namespace Fantasy.Player
             Level = 1; CurExp = 0;
             _apStr = _apDex = _apInt = _apLuk = 0;
             _skillUps = new int[Class.skills.Count];
+            Meso = 0;
             Recalc(true);
         }
 
@@ -68,6 +77,7 @@ namespace Fantasy.Player
             Class = Db.Find(s.classId);
             CharacterName = CleanName(s.name);
             Level = Mathf.Clamp(s.level, 1, Db.maxLevel); CurExp = s.exp;
+            Meso = System.Math.Max(0L, s.meso);
             // 저장 값이 레벨로 받을 수 있는 포인트를 넘지 않게 차례로 자른다.
             int left = Db.apPerLevel * (Level - 1);
             int Take(int v) { int t = Mathf.Clamp(v, 0, left); left -= t; return t; }
@@ -94,6 +104,7 @@ namespace Fantasy.Player
                 classId = Class.id, name = CharacterName, level = Level, exp = CurExp, hp = Hp, mp = Mp,
                 apStr = _apStr, apDex = _apDex, apInt = _apInt, apLuk = _apLuk,
                 skillUps = (int[])_skillUps.Clone(),
+                meso = Meso,
                 mapId = Fantasy.World.MapLoader.Instance != null ? Fantasy.World.MapLoader.Instance.CurrentId : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
                 posX = p.x, posY = p.y, posZ = p.z
             };

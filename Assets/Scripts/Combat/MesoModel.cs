@@ -1,0 +1,109 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Fantasy.Combat
+{
+    /// <summary>메소 모양의 종류.</summary>
+    public enum MesoKind { Bronze, Gold, Bills, Bag }
+
+    /// <summary>메소의 3D 모양을 도형으로 만든다: 동전(동색·금색), 지폐 다발, 돈주머니.</summary>
+    public static class MesoModel
+    {
+        /// <summary>0~49 동색, 50~99 금색, 100~999 지폐 다발, 1000 이상 돈주머니.</summary>
+        public static MesoKind KindFor(int amount) =>
+            amount >= 1000 ? MesoKind.Bag : amount >= 100 ? MesoKind.Bills : amount >= 50 ? MesoKind.Gold : MesoKind.Bronze;
+
+        public static Transform Build(MesoKind kind, Transform parent)
+        {
+            var root = new GameObject("MesoModel_" + kind).transform;
+            root.SetParent(parent, false);
+            switch (kind)
+            {
+                case MesoKind.Bronze: Coin(root, "#c9804a", "#7a3f1c", "#f0b98a", 4); break;
+                case MesoKind.Gold: Coin(root, "#f7cf2e", "#a87400", "#fff3a0", 8); break;
+                case MesoKind.Bills: Bills(root); break;
+                default: Bag(root); break;
+            }
+            return root;
+        }
+
+        // 세워 놓은 동전: 테두리 원판 위에 앞뒤로 살짝 튀어나온 안쪽 면, 그 위에 별 무늬
+        static void Coin(Transform t, string face, string rim, string mark, int points)
+        {
+            Disc(t, "Rim", Vector3.zero, 0.56f, 0.11f, rim);
+            Disc(t, "Face", Vector3.zero, 0.46f, 0.13f, face);
+            for (int i = 0; i < points / 2; i++)
+            {
+                var bar = Part(t, PrimitiveType.Cube, "Mark", Vector3.zero, new Vector3(0.05f, points > 4 ? 0.27f : 0.22f, 0.15f), mark);
+                bar.localRotation = Quaternion.Euler(0f, 0f, i * 360f / points);
+            }
+            Disc(t, "Center", Vector3.zero, 0.1f, 0.16f, rim);
+        }
+
+        // 엇갈려 쌓은 지폐 석 장 묶음과 띠
+        static void Bills(Transform t)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                var note = new GameObject("Note").transform;
+                note.SetParent(t, false);
+                note.localPosition = new Vector3(0f, -0.11f + i * 0.11f, 0f);
+                note.localRotation = Quaternion.Euler(0f, (i - 1) * 9f, 0f);
+                Part(note, PrimitiveType.Cube, "Paper", Vector3.zero, new Vector3(0.68f, 0.085f, 0.36f), "#a9cdb4");
+                Part(note, PrimitiveType.Cube, "Edge", Vector3.zero, new Vector3(0.7f, 0.035f, 0.38f), "#5f8f75");
+            }
+            Part(t, PrimitiveType.Cube, "Band", Vector3.zero, new Vector3(0.16f, 0.34f, 0.42f), "#e9e4cf");
+            Disc(t, "Seal", new Vector3(0.2f, 0.16f, 0f), 0.16f, 0.02f, "#4f7d68").localRotation = Quaternion.identity;
+            t.localRotation = Quaternion.Euler(-18f, 0f, 0f);
+        }
+
+        // 둥근 자루, 목의 끈, 벌어진 입구와 밖으로 보이는 금화
+        static void Bag(Transform t)
+        {
+            Part(t, PrimitiveType.Sphere, "Sack", new Vector3(0f, -0.03f, 0f), new Vector3(0.62f, 0.52f, 0.56f), "#c9b27c");
+            Part(t, PrimitiveType.Cylinder, "Neck", new Vector3(0f, 0.25f, 0f), new Vector3(0.24f, 0.07f, 0.24f), "#b49b66");
+            Part(t, PrimitiveType.Cylinder, "Tie", new Vector3(0f, 0.25f, 0f), new Vector3(0.3f, 0.025f, 0.3f), "#7a4a24");
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i * Mathf.PI * 2f / 5f;
+                var flap = Part(t, PrimitiveType.Sphere, "Ruffle", new Vector3(Mathf.Cos(a) * 0.13f, 0.36f, Mathf.Sin(a) * 0.13f), new Vector3(0.17f, 0.13f, 0.17f), "#d8c692");
+                flap.localRotation = Quaternion.Euler(Mathf.Sin(a) * 30f, 0f, -Mathf.Cos(a) * 30f);
+            }
+            Disc(t, "PeekCoin", new Vector3(0.04f, 0.43f, 0f), 0.2f, 0.05f, "#f7cf2e").localRotation = Quaternion.Euler(0f, 0f, -15f);
+            Disc(t, "Emblem", new Vector3(0f, -0.04f, 0f), 0.22f, 0.58f, "#f7cf2e");
+        }
+
+        /// <summary>앞을 보고 선 원판(지름 d, 두께 thick).</summary>
+        static Transform Disc(Transform parent, string name, Vector3 pos, float d, float thick, string color)
+        {
+            // 원기둥의 높이는 2 이므로 두께의 절반을 넣는다.
+            var t = Part(parent, PrimitiveType.Cylinder, name, pos, new Vector3(d, thick * 0.5f, d), color);
+            t.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            return t;
+        }
+
+        static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
+
+        static Material Mat(string hex)
+        {
+            if (Materials.TryGetValue(hex, out var m) && m != null) return m;
+            m = new Material(Shader.Find("Fantasy/ToonLit") ?? Shader.Find("Universal Render Pipeline/Lit"));
+            ColorUtility.TryParseHtmlString(hex, out var c);
+            m.SetColor("_BaseColor", c);
+            return Materials[hex] = m;
+        }
+
+        static Transform Part(Transform parent, PrimitiveType type, string name, Vector3 pos, Vector3 scale, string color)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            var col = go.GetComponent<Collider>();
+            if (col != null) { col.enabled = false; Object.Destroy(col); }
+            var t = go.transform;
+            t.SetParent(parent, false);
+            t.localPosition = pos; t.localScale = scale;
+            go.GetComponent<MeshRenderer>().sharedMaterial = Mat(color);
+            return t;
+        }
+    }
+}

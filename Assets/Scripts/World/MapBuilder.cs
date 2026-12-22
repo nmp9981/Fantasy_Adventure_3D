@@ -245,7 +245,8 @@ namespace Fantasy.World
                 e.transform.SetParent(parent, false);
                 e.transform.position = new Vector3(c.data.monsters[i].x, 0.5f, c.data.monsters[i].z);
                 Object.DestroyImmediate(e.GetComponent<SphereCollider>());
-                e.AddComponent<Fantasy.Combat.Enemy>();
+                var enemy = e.AddComponent<Fantasy.Combat.Enemy>();
+                enemy.mesoMin = c.data.mesoMin; enemy.mesoMax = c.data.mesoMax;
                 e.GetComponent<MeshRenderer>().sharedMaterial = mat;
             }
         }

@@ -19,6 +19,7 @@ namespace Fantasy.Data
         public int apStr, apDex, apInt, apLuk;
         /// <summary>스킬 슬롯별로 올린 횟수. 남은 스킬 포인트는 레벨로 계산한다.</summary>
         public int[] skillUps = new int[0];
+        public long meso;
         /// <summary>저장한 맵 id(forest, plateau). 비어 있으면 지금 맵에서 이어받는다.</summary>
         public string mapId = "";
         public float posX, posY, posZ;

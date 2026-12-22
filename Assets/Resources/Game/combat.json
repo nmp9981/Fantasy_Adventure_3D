@@ -9,5 +9,7 @@
   "accuracyPerLuk": 0.5,
   "knockbackDistance": 0.5,
   "knockbackSeconds": 0.12,
-  "hitStunSeconds": 0.3
+  "hitStunSeconds": 0.3,
+  "mesoPickupRadius": 1.0,
+  "mesoLifetime": 60
 }

@@ -21,6 +21,8 @@ namespace Fantasy.World
         /// <summary>무작위로 흩뿌리는 장식(나무, 바위, 꽃, 버섯 …).</summary>
         public PropRule[] props = new PropRule[0];
         public string monsterColor = "#E65999";
+        /// <summary>이 맵의 몬스터가 떨어뜨리는 메소의 범위.</summary>
+        public int mesoMin = 10, mesoMax = 60;
         public SpawnData[] monsters = new SpawnData[0];
         public PortalData[] portals = new PortalData[0];
     }
