@@ -467,7 +467,8 @@ namespace Fantasy.Player
 
         public void AddExp(long gain)
         {
-            if (gain > 0 && Level < Db.maxLevel) Feed.Add($"경험치를 얻었습니다 (+{gain})", Time.time);
+            // 최대 레벨에서는 경험치가 늘지 않지만, 알림은 띄운다.
+            if (gain > 0) Feed.Add($"경험치를 얻었습니다 (+{gain})", Time.time);
             int before = Level;
             int lv = Level; long ex = CurExp;
             Exp.AddExp(ref lv, ref ex, gain);

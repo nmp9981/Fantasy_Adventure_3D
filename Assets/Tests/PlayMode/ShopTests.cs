@@ -215,6 +215,17 @@ namespace Fantasy.Tests
             }, _s.Feed.At(Time.time), "산 물건은 알리지 않는다");
         }
 
+        [Test]
+        public void Feed_ShowsExp_AtMaxLevel_WithoutGaining()
+        {
+            _s.StartNew("warrior");
+            _s.Level = _s.Db.maxLevel;
+            _s.AddExp(105);
+            Assert.AreEqual(0, _s.CurExp);
+            Assert.AreEqual(_s.Db.maxLevel, _s.Level);
+            CollectionAssert.AreEqual(new[] { "경험치를 얻었습니다 (+105)" }, _s.Feed.At(Time.time));
+        }
+
         [UnityTest]
         public IEnumerator EtcDrop_TouchAddsIt()
         {
