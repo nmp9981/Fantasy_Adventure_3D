@@ -1,5 +1,4 @@
 using UnityEngine;
-using Fantasy.Combat;
 using Fantasy.Player;
 
 namespace Fantasy.UI
@@ -36,20 +35,19 @@ namespace Fantasy.UI
             new Row("INT", p.Stats.intel.ToString()), new Row("LUK", p.Stats.luk.ToString()),
         };
 
-        /// <summary>세부 능력치. 손재주는 아직 게임에 없어 0 이다.</summary>
+        /// <summary>세부 능력치.</summary>
         public static Row[] DetailRows(PlayerStats p)
         {
             var move = p.GetComponent<PlayerController>();
             float speed = move != null ? move.moveSpeed / BaseMoveSpeed : 1f;
             float jump = move != null ? move.jumpHeight / BaseJumpHeight : 1f;
             p.AttackRange(out int min, out int max);
-            var rules = CombatRules.Values;
+            string Number(float v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
             return new[]
             {
-                new Row("공격력", $"{min} ~ {max}"), new Row("물리방어력", p.Defense.ToString()), new Row("마력", (p.Stats.intel + p.EquipMagicAttack).ToString()),
-                new Row("마법방어력", p.MagicDefense.ToString()), new Row("명중률", (p.Stats.dex * rules.accuracyPerDex + p.Stats.luk * rules.accuracyPerLuk)
-                    .ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)),
-                new Row("회피율", $"{rules.enemyMissChance * 100f:0}%"), new Row("손재주", "0"),
+                new Row("공격력", $"{min} ~ {max}"), new Row("물리방어력", p.Defense.ToString()), new Row("마력", p.MagicPower.ToString()),
+                new Row("마법방어력", p.MagicDefense.ToString()), new Row("명중률", Number(p.Accuracy)),
+                new Row("회피율", Number(p.Evasion)), new Row("손재주", p.Handicraft.ToString()),
                 new Row("이동속도", $"{speed * 100f:0}%"), new Row("점프력", $"{jump * 100f:0}%"),
             };
         }

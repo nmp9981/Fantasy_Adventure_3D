@@ -5,8 +5,6 @@
   "enemyMissChance": 0.1,
   "projectileRadius": 1.5,
   "autoAimAngle": 30,
-  "accuracyPerDex": 0.8,
-  "accuracyPerLuk": 0.5,
   "knockbackDistance": 0.5,
   "knockbackSeconds": 0.12,
   "hitStunSeconds": 0.3,
@@ -14,5 +12,9 @@
   "mesoLifetime": 60,
   "damagePerDefense": 0.08,
   "unarmedRange": 1.6,
-  "unarmedPower": 0.5
+  "unarmedPower": 0.5,
+  "clawConstant": 36,
+  "shurikenAttack": 15,
+  "luckyMin": 2.5,
+  "luckyMax": 5.0
 }

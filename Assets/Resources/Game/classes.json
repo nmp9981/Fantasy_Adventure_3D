@@ -364,6 +364,7 @@
           "type": "shot",
           "shots": 2,
           "shape": "shuriken",
+          "formula": "lucky",
           "power": 1.5,
           "radius": 0,
           "range": 12,

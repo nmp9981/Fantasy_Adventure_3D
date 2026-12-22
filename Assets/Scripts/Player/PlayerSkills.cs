@@ -34,6 +34,11 @@ namespace Fantasy.Player
                     TryCast(i);
         }
 
+        /// <summary>슬롯 i 스킬 한 번(한 발)의 피해.</summary>
+        int Damage(int i, SkillData sk) => sk.formula == "lucky"
+            ? _s.LuckyDamage(_s.SkillPower(i))
+            : Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * _s.SkillPower(i)));
+
         /// <summary>슬롯 i 의 스킬을 시전한다. 해금·MP·쿨다운 조건이 맞으면 true. 입력과 분리해 테스트할 수 있다.</summary>
         public bool TryCast(int i)
         {
@@ -44,7 +49,7 @@ namespace Fantasy.Player
 
             GetComponent<HumanoidModel>()?.PlayAttack();
             Color col = Fx.Parse(sk.fxColor);
-            int dmg = Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * _s.SkillPower(i)));
+            int dmg = Damage(i, sk);
 
             if (sk.type == "burst")
             {
@@ -70,7 +75,7 @@ namespace Fantasy.Player
                 for (int n = 0; n < Mathf.Max(1, sk.shots); n++)
                 {
                     // 발마다 피해를 따로 굴린다.
-                    int each = n == 0 ? dmg : Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * _s.SkillPower(i)));
+                    int each = n == 0 ? dmg : Damage(i, sk);
                     var shot = Projectile.Spawn(muzzle - transform.forward * (ShotGap * n), transform.forward,
                         sk.range + ShotGap * n, each, _s, col, sk.pierce, shape);
                     shot.Line = n;

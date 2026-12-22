@@ -60,6 +60,8 @@ namespace Fantasy.Data
         public int shots = 1;
         /// <summary>"shuriken" 이면 표창 모양, 비우면 빛 구슬.</summary>
         public string shape = "";
+        /// <summary>"lucky" 면 럭키세븐 피해 식을 쓰고 power 를 퍼데미지로 본다. 비우면 기본 공격 피해 × power.</summary>
+        public string formula = "";
         public string fxColor = "#ffffff";
     }
 

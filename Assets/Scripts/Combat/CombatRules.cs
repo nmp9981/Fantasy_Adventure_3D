@@ -14,13 +14,10 @@ namespace Fantasy.Combat
             public float critMultiplier = 1.5f;
             public float attackMissChance = 0.05f;
             public float enemyMissChance = 0.1f;
-            /// <summary>능력치 창의 명중률 = DEX × accuracyPerDex + LUK × accuracyPerLuk.</summary>
             /// <summary>투사체 판정의 가로 반지름(m). 세로는 이 값의 1.5배.</summary>
             public float projectileRadius = 1.5f;
             /// <summary>시야(정면)와 몬스터의 각도가 이 값(도) 이하면 투사체가 그 몬스터를 향해 날아간다.</summary>
             public float autoAimAngle = 30f;
-            public float accuracyPerDex = 0.8f;
-            public float accuracyPerLuk = 0.5f;
             public float knockbackDistance = 0.5f;
             public float knockbackSeconds = 0.12f;
             public float hitStunSeconds = 0.3f;
@@ -33,6 +30,12 @@ namespace Fantasy.Combat
             /// <summary>무기를 벗었을 때 주먹 공격의 사거리(m)와 위력 배율.</summary>
             public float unarmedRange = 1.6f;
             public float unarmedPower = 0.5f;
+            /// <summary>아대의 무기 상수. 스탯 공격력의 LUK 에 상수/10 을 곱한다.</summary>
+            public float clawConstant = 36f;
+            /// <summary>표창의 공격력.</summary>
+            public int shurikenAttack = 15;
+            /// <summary>럭키세븐 최소·최대 피해의 LUK 배율.</summary>
+            public float luckyMin = 2.5f, luckyMax = 5f;
         }
 
         static Data _data;

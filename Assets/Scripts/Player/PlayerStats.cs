@@ -53,8 +53,23 @@ namespace Fantasy.Player
             Ready && Level >= item.reqLevel && Stats.str >= item.reqStr && Stats.dex >= item.reqDex
             && Stats.intel >= item.reqInt && Stats.luk >= item.reqLuk;
 
-        public int Defense => Sum(i => i.defense);
-        public int MagicDefense => Sum(i => i.magicDefense);
+        /// <summary>물리방어력: (3×STR + DEX) / 9 + 장비 물리방어력. 능력치는 장비를 더한 총합이다.</summary>
+        public int Defense => (Ready ? (3 * Stats.str + Stats.dex) / 9 : 0) + Sum(i => i.defense);
+        /// <summary>마법방어력: INT + 장비 마법방어력.</summary>
+        public int MagicDefense => (Ready ? Stats.intel : 0) + Sum(i => i.magicDefense);
+        /// <summary>마력: INT + 장비 마력.</summary>
+        public int MagicPower => Stats.intel + EquipMagicAttack;
+        /// <summary>명중률: (8×DEX + 5×LUK) / 10.</summary>
+        public float Accuracy => (8 * Stats.dex + 5 * Stats.luk) / 10f;
+        /// <summary>회피율: 5×LUK / 10.</summary>
+        public float Evasion => 5 * Stats.luk / 10f;
+        /// <summary>손재주: 네 능력치 합 / 4.</summary>
+        public int Handicraft => (Stats.str + Stats.dex + Stats.intel + Stats.luk) / 4;
+        /// <summary>총 공격력: 장비(무기·장갑) 공격력에, 아대를 끼면 표창 공격력을 더한다.</summary>
+        public int TotalAttack => EquipAttack + (WeaponKind == "claw" ? Fantasy.Combat.CombatRules.Values.shurikenAttack : 0);
+        /// <summary>아대의 스탯 공격력: (LUK × 무기 상수 / 10 + DEX + STR) × 총 공격력 / 100.</summary>
+        public float ClawStatAttack =>
+            (Stats.luk * Fantasy.Combat.CombatRules.Values.clawConstant / 10f + Stats.dex + Stats.str) * TotalAttack / 100f;
         public int EquipAttack => Sum(i => i.attack);
         public int EquipMagicAttack => Sum(i => i.magicAttack);
 
@@ -601,9 +616,28 @@ namespace Fantasy.Player
         /// <summary>기본 공격 한 번의 피해 범위(치명타 제외).</summary>
         public void AttackRange(out int min, out int max) { min = DamageAt(0.9f); max = DamageAt(1.1f); }
 
+        /// <summary>
+        /// 럭키세븐 표창 한 발의 피해 범위: (2.5 ~ 5.0 × LUK × 총 공격력 × 스킬 퍼데미지) / 100.
+        /// percent 는 비율이다(150% = 1.5).
+        /// </summary>
+        public void LuckyRange(float percent, out float min, out float max)
+        {
+            var rules = Fantasy.Combat.CombatRules.Values;
+            float basis = Stats.luk * TotalAttack * percent / 100f;
+            min = rules.luckyMin * basis; max = rules.luckyMax * basis;
+        }
+
+        public int LuckyDamage(float percent)
+        {
+            LuckyRange(percent, out float min, out float max);
+            return Mathf.Max(1, Mathf.RoundToInt(Random.Range(min, max)));
+        }
+
+        // 아대는 스탯 공격력 식을 쓴다. 그 밖의 무기는 아래 방식이다.
         // 마법 직업은 장비의 마력을, 나머지는 공격력을 주 능력치에 더한다. 무기가 없으면 주먹 위력만 쓴다.
         int DamageAt(float roll)
         {
+            if (WeaponKind == "claw") return Mathf.Max(1, Mathf.RoundToInt(ClawStatAttack * roll));
             int bonus = Class.attack.mainStat == "intel" ? EquipMagicAttack : EquipAttack;
             float power = WeaponKind != null ? Class.attack.power : Fantasy.Combat.CombatRules.Values.unarmedPower;
             return Mathf.Max(1, Mathf.RoundToInt((Class.MainStat(Stats) + bonus) * power * roll));
