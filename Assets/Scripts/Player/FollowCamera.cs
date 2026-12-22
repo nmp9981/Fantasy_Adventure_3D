@@ -6,6 +6,8 @@ namespace Fantasy.Player
     /// <summary>우클릭을 누른 채 마우스를 움직이면 회전, 휠로 거리 조절하는 3인칭 추적 카메라.</summary>
     public class FollowCamera : MonoBehaviour
     {
+        /// <summary>목록을 휠로 넘기는 창이 열려 있으면 true. 그동안 휠로 카메라 거리를 바꾸지 않는다.</summary>
+        public static bool ZoomBlocked;
         public Transform target;
         public Vector3 pivotOffset = new Vector3(0, 1.6f, 0);
         public float distance = 7f;
@@ -38,7 +40,7 @@ namespace Fantasy.Player
                     pitch = Mathf.Clamp(pitch - d.y * sensitivity, -10f, 70f);
                 }
                 float scroll = mouse.scroll.ReadValue().y;
-                if (scroll != 0f)
+                if (scroll != 0f && !ZoomBlocked)
                     distance = Mathf.Clamp(distance - Mathf.Sign(scroll) * 0.8f, minDistance, maxDistance);
             }
 

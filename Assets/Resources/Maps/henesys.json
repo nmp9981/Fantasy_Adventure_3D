@@ -971,6 +971,7 @@
  ],
  "monsterColor": "#F29135",
  "monsters": [],
+ "npcs": [{"name": "잡화점 상인", "x": 0, "z": 2.5}],
  "portals": [
   {
    "name": "Portal_ToForest",

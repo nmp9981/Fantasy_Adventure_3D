@@ -15,6 +15,9 @@ namespace Fantasy.Combat
         /// <summary>쓰러질 때 물약을 떨어뜨릴 확률과 그 종류(items.json 의 id). 종류가 없으면 떨어뜨리지 않는다.</summary>
         public float potionChance;
         public string[] potions;
+        /// <summary>전리품(기타 아이템)을 떨어뜨릴 확률과 그 id.</summary>
+        public float etcChance;
+        public string etc;
         public float speed = 2.5f, sightRange = 12f, attackRange = 1.4f, attackCooldown = 1.0f, respawnDelay = 8f;
 
         public int Hp { get; private set; }
@@ -114,6 +117,8 @@ namespace Fantasy.Combat
                 var ground = new Vector3(transform.position.x, _home.y - _baseScale.y * 0.5f, transform.position.z);
                 MesoDrop.Spawn(ground, MesoDrop.RollAmount(mesoMin, mesoMax));
                 DropPotion(ground);
+                if (!string.IsNullOrEmpty(etc) && CombatRules.Chance(etcChance))
+                    EtcDrop.Spawn(ground + new Vector3(-0.7f, 0f, 0f), etc);
                 _respawnAt = Time.time + respawnDelay;
                 _diedAt = Time.time;
                 _bar.Hide();

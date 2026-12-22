@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Fantasy.Player;
+using Fantasy.World;
 
 namespace Fantasy.UI
 {
@@ -26,6 +27,37 @@ namespace Fantasy.UI
         /// <summary>미니맵이 켜져 있는가.</summary>
         public bool MiniMapOpen { get; private set; } = true;
 
+        /// <summary>열려 있는 상점 창. 닫혀 있으면 null.</summary>
+        public ShopWindow Shop { get; private set; }
+
+        /// <summary>상점을 연다. 다른 창은 상점을 닫을 때까지 가려 둔다.</summary>
+        public void OpenShop(ShopNpc npc)
+        {
+            if (Shop != null || npc == null || player == null || !player.Ready || player.Dead) return;
+            Shop = new ShopWindow(npc, player);
+            FollowCamera.ZoomBlocked = true;
+        }
+
+        public void CloseShop()
+        {
+            Shop?.Close();
+            Shop = null;
+            FollowCamera.ZoomBlocked = false;
+        }
+
+        /// <summary>화면의 점(왼쪽 아래가 0)에 상점 주인이 있으면 상점을 연다.</summary>
+        public bool ShopAt(Vector2 screenPoint)
+        {
+            var cam = Camera.main;
+            if (cam == null) return false;
+            var ray = cam.ScreenPointToRay(screenPoint);
+            foreach (var npc in ShopNpc.All)
+                if (npc.Hit(ray)) { OpenShop(npc); return Shop != null; }
+            return false;
+        }
+
+        void OnDisable() => CloseShop();
+
         /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
         void EnsurePlayer()
         {
@@ -39,6 +71,8 @@ namespace Fantasy.UI
             if (kb == null || player == null) return;
             UpdateIme(kb);
             if (!player.Ready) return;
+            // 맵을 옮겨 상인이 사라졌거나, 쓰러졌거나, Esc 를 누르면 상점을 닫는다.
+            if (Shop != null && (Shop.Npc == null || player.Dead || kb.escapeKey.wasPressedThisFrame)) CloseShop();
             if (kb.sKey.wasPressedThisFrame) StatOpen = !StatOpen;
             if (kb.kKey.wasPressedThisFrame) SkillOpen = !SkillOpen;
             if (kb.iKey.wasPressedThisFrame) ItemOpen = !ItemOpen;
@@ -82,11 +116,23 @@ namespace Fantasy.UI
             GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / F5 저장 / F9 불러오기", RightAligned());
             DrawSkillBar(W);
             if (MiniMapOpen) MiniMap.Draw(player);
+            if (Shop != null)
+            {
+                if (!Shop.Draw(player, W)) CloseShop();
+                if (Time.time < _msgUntil) GUI.Box(new Rect(W / 2 - 100, 60, 200, 30), _msg);
+                return;
+            }
+            DrawNpcNames(s);
             if (EquipOpen) EquipWindow.Draw(player, MiniMapOpen);
             if (ItemOpen) ItemWindow.Draw(W, SkillOpen, player);
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
             ItemUi.DrawTooltip();
+
+            // 창이 쓰지 않은 더블클릭이 상인 위였으면 상점을 연다.
+            var e = Event.current;
+            if (e.type == EventType.MouseDown && e.button == 0 && e.clickCount == 2
+                && ShopAt(new Vector2(e.mousePosition.x * s, Screen.height - e.mousePosition.y * s))) e.Use();
 
             if (player.Dead)
             {
@@ -94,6 +140,27 @@ namespace Fantasy.UI
                 if (GUI.Button(new Rect(W / 2 - 50, 440, 100, 36), "확인")) player.Respawn();
             }
             if (Time.time < _msgUntil) GUI.Box(new Rect(W / 2 - 100, 60, 200, 30), _msg);
+        }
+
+        GUIStyle _npcName;
+
+        /// <summary>상점 주인 머리 위의 이름.</summary>
+        void DrawNpcNames(float s)
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (_npcName == null)
+            {
+                _npcName = Style(17, TextAnchor.MiddleCenter, Color.white);
+            }
+            foreach (var npc in ShopNpc.All)
+            {
+                var p = cam.WorldToScreenPoint(npc.transform.position + Vector3.up * 1.55f);
+                if (p.z <= 0f) continue;
+                var r = new Rect(p.x / s - 80f, (Screen.height - p.y) / s - 12f, 160f, 24f);
+                Fill(new Rect(r.x + 20f, r.y, r.width - 40f, r.height), new Color(0f, 0f, 0f, 0.55f));
+                GUI.Label(r, npc.displayName, _npcName);
+            }
         }
 
         /// <summary>능력치 창의 왼쪽 위치. 미니맵이 켜져 있으면 그 오른쪽에 둔다(HUD 는 1024 높이 기준).</summary>

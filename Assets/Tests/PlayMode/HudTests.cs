@@ -403,6 +403,23 @@ namespace Fantasy.Tests
                 Fantasy.Combat.PotionDrop.Spawn(feet + new Vector3(1.3f + i * 0.85f, 0f, 1.6f), ids[i]);
             yield return new WaitForSeconds(2.98f);
             yield return Capture(dir, "meso.png");
+
+            var loader = Fantasy.World.MapLoader.Instance;
+            loader.Go("henesys", new Vector3(-2.5f, 1.1f, 0f));
+            yield return new WaitForSeconds(3f);
+            yield return Capture(dir, "npc.png");
+            var npc = Fantasy.World.ShopNpc.All[0];
+            s.AddMeso(5000);
+            Assert.IsTrue(hud.ShopAt(Camera.main.WorldToScreenPoint(npc.transform.position)), "상인을 눌러 상점을 연다");
+            yield return new WaitForSeconds(1f);
+            hud.Shop.SelectBuy(1);
+            yield return Capture(dir, "shop.png");
+            hud.Shop.SelectTab(1);
+            yield return Capture(dir, "shop_potion.png");
+            foreach (var etc in s.Items.etcs) { s.AddEtc(etc.id); s.AddEtc(etc.id); }
+            hud.Shop.SelectTab(2);
+            yield return Capture(dir, "shop_etc.png");
+            hud.CloseShop();
             InputSystem.RemoveDevice(kb);
         }
 

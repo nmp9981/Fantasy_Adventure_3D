@@ -159,6 +159,42 @@ namespace Fantasy.Player
             }
         }
 
+        readonly List<EtcStack> _etcs = new List<EtcStack>();
+        /// <summary>가방의 전리품(기타 아이템).</summary>
+        public IReadOnlyList<EtcStack> Etcs => _etcs;
+
+        /// <summary>전리품 하나를 가방에 넣는다. 같은 것이 있으면 개수만 늘린다.</summary>
+        public bool AddEtc(string id)
+        {
+            var data = Items.FindEtc(id);
+            if (data == null) return false;
+            var stack = _etcs.Find(k => k.data.id == id);
+            if (stack != null) stack.count++;
+            else _etcs.Add(new EtcStack { data = data, count = 1 });
+            return true;
+        }
+
+        /// <summary>index 번째 전리품을 하나 판다.</summary>
+        public bool SellEtc(int index)
+        {
+            if (!Ready || Dead || index < 0 || index >= _etcs.Count) return false;
+            var stack = _etcs[index];
+            Meso += SellPrice(stack.data.price);
+            if (--stack.count <= 0) _etcs.RemoveAt(index);
+            return true;
+        }
+
+        // 전리품이 없던 저장 파일은 빈 목록이 된다.
+        void LoadEtcs(PlayerSave s)
+        {
+            _etcs.Clear();
+            for (int i = 0; s.etcs != null && s.etcCounts != null && i < s.etcs.Length && i < s.etcCounts.Length; i++)
+            {
+                var data = Items.FindEtc(s.etcs[i]);
+                if (data != null && s.etcCounts[i] > 0) _etcs.Add(new EtcStack { data = data, count = s.etcCounts[i] });
+            }
+        }
+
         /// <summary>가지고 있는 메소.</summary>
         public long Meso { get; private set; }
 
@@ -166,6 +202,56 @@ namespace Fantasy.Player
         {
             if (amount > 0) Meso += amount;
         }
+        /// <summary>상점이 내 직업에게 파는 물건. 다른 직업 전용 장비는 뺀다.</summary>
+        public List<ShopGoods> ShopStock()
+        {
+            var goods = new List<ShopGoods>();
+            foreach (var id in Items.shopStock)
+            {
+                var potion = Items.FindPotion(id);
+                var item = Items.Find(id);
+                if (potion != null) goods.Add(new ShopGoods { id = id, name = potion.name, icon = potion.icon, price = potion.price });
+                else if (item != null && item.Fits(Class.id)) goods.Add(new ShopGoods { id = id, name = item.name, icon = item.icon, price = item.price });
+            }
+            return goods;
+        }
+
+        /// <summary>물건 하나를 산다. 못 사면 reason 에 까닭을 담는다.</summary>
+        public bool Buy(string id, out string reason)
+        {
+            reason = "";
+            var goods = Ready && !Dead ? ShopStock().Find(g => g.id == id) : null;
+            if (goods == null) { reason = "살 수 없는 물건입니다"; return false; }
+            if (Meso < goods.price) { reason = "메소가 부족합니다"; return false; }
+            var item = Items.Find(id);
+            if (item != null && _bag.Count >= Items.bagSize) { reason = "장비 가방이 가득 찼습니다"; return false; }
+            Meso -= goods.price;
+            if (item != null) _bag.Add(item); else AddPotion(id);
+            return true;
+        }
+
+        /// <summary>살 때 값이 price 인 물건을 팔면 받는 메소.</summary>
+        public int SellPrice(int price) => Mathf.FloorToInt(price * Items.sellRate);
+
+        /// <summary>가방의 index 번째 장비를 판다. 착용 중인 장비는 가방에 없으므로 팔 수 없다.</summary>
+        public bool SellItem(int index)
+        {
+            if (!Ready || Dead || index < 0 || index >= _bag.Count) return false;
+            Meso += SellPrice(_bag[index].price);
+            _bag.RemoveAt(index);
+            return true;
+        }
+
+        /// <summary>index 번째 물약을 하나 판다.</summary>
+        public bool SellPotion(int index)
+        {
+            if (!Ready || Dead || index < 0 || index >= _potions.Count) return false;
+            var stack = _potions[index];
+            Meso += SellPrice(stack.data.price);
+            if (--stack.count <= 0) _potions.RemoveAt(index);
+            return true;
+        }
+
         /// <summary>아직 나눠 주지 않은 능력치 포인트.</summary>
         public int AbilityPoints => Db.apPerLevel * (Level - 1) - (_apStr + _apDex + _apInt + _apLuk);
         public bool Ready => Class != null;
@@ -198,6 +284,7 @@ namespace Fantasy.Player
             Meso = 0;
             GiveStartItems();
             GiveStartPotions();
+            _etcs.Clear();
             Recalc(true);
         }
 
@@ -233,6 +320,7 @@ namespace Fantasy.Player
             }
             LoadItems(s);
             LoadPotions(s);
+            LoadEtcs(s);
             Recalc(true);
             Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
             var cc = GetComponent<CharacterController>();
@@ -253,6 +341,8 @@ namespace Fantasy.Player
                 hasPotions = true,
                 potions = _potions.ConvertAll(k => k.data.id).ToArray(),
                 potionCounts = _potions.ConvertAll(k => k.count).ToArray(),
+                etcs = _etcs.ConvertAll(k => k.data.id).ToArray(),
+                etcCounts = _etcs.ConvertAll(k => k.count).ToArray(),
                 bag = _bag.ConvertAll(i => i.id).ToArray(),
                 equipped = new List<ItemData>(_equipped.Values).ConvertAll(i => i.id).ToArray(),
                 mapId = Fantasy.World.MapLoader.Instance != null ? Fantasy.World.MapLoader.Instance.CurrentId : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,

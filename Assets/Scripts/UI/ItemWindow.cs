@@ -5,7 +5,7 @@ namespace Fantasy.UI
 {
     /// <summary>
     /// I 키로 여닫는 아이템창. 위에서부터 제목, 장비·소비·기타 탭, 가로 4 × 세로 6 칸, 소지 메소.
-    /// 장비 탭에는 가방의 장비가 보이고, 더블클릭하면 착용한다. 소비 탭의 물약은 더블클릭하면 마신다. 기타는 아직 비어 있다.
+    /// 장비 탭에는 가방의 장비가 보이고, 더블클릭하면 착용한다. 소비 탭의 물약은 더블클릭하면 마신다. 기타 탭에는 몬스터 전리품이 쌓인다.
     /// </summary>
     public static class ItemWindow
     {
@@ -91,6 +91,14 @@ namespace Fantasy.UI
                 GUI.Label(new Rect(slot.x, slot.yMax - 22, slot.width - 5, 20), stack.count.ToString(), _money);
             }
             if (drink >= 0) player.UsePotion(drink);
+
+            for (int i = 0; Tab == 2 && i < player.Etcs.Count && i < Columns * Rows; i++)
+            {
+                var slot = SlotRect(panel, i);
+                var stack = player.Etcs[i];
+                ItemUi.Slot(slot, stack.data.icon, $"{stack.data.name}\n상점에 팔 수 있다");
+                GUI.Label(new Rect(slot.x, slot.yMax - 22, slot.width - 5, 20), stack.count.ToString(), _money);
+            }
 
             float footY = panel.yMax - 46;
             if (Coin != null) GUI.DrawTexture(new Rect(x + 6, footY + 4, 32, 32), Coin);

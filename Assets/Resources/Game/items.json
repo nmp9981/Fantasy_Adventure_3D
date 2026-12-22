@@ -1,22 +1,31 @@
 {
   "bagSize": 24,
+  "sellRate": 0.5,
+  "shopStock": ["potion_red", "potion_orange", "potion_white", "potion_blue", "potion_elixir",
+    "cap_leather", "clothes_leather", "pants_leather", "shoes_leather", "gloves_work",
+    "sword_kaal", "wand_wood", "bow_war", "claw_garnier"],
   "startArmor": ["cap_leather", "clothes_leather", "pants_leather", "shoes_leather", "gloves_work"],
+  "etcs": [
+    {"id": "etc_jelly_forest", "name": "하늘빛 젤리", "icon": "etc_jelly_forest", "color": "#59CCE6", "price": 20},
+    {"id": "etc_jelly_plateau", "name": "분홍 젤리", "icon": "etc_jelly_plateau", "color": "#E65999", "price": 60},
+    {"id": "etc_jelly_kerning", "name": "연두 젤리", "icon": "etc_jelly_kerning", "color": "#7DE07A", "price": 150}
+  ],
   "potions": [
-    {"id": "potion_red", "name": "빨간 물약", "icon": "potion_red", "hp": 50, "mp": 0, "startCount": 30, "color": "#c40d12"},
-    {"id": "potion_orange", "name": "주황 물약", "icon": "potion_orange", "hp": 150, "mp": 0, "startCount": 0, "color": "#f07c08"},
-    {"id": "potion_white", "name": "하얀 물약", "icon": "potion_white", "hp": 300, "mp": 0, "startCount": 0, "color": "#f4f4f8"},
-    {"id": "potion_blue", "name": "파란 물약", "icon": "potion_blue", "hp": 0, "mp": 30, "startCount": 30, "color": "#0a17e0"},
-    {"id": "potion_elixir", "name": "마나 엘릭서", "icon": "potion_elixir", "hp": 0, "mp": 100, "startCount": 0, "color": "#063a9c", "ribbon": "#1fb4e8"}
+    {"id": "potion_red", "price": 50, "name": "빨간 물약", "icon": "potion_red", "hp": 50, "mp": 0, "startCount": 30, "color": "#c40d12"},
+    {"id": "potion_orange", "price": 160, "name": "주황 물약", "icon": "potion_orange", "hp": 150, "mp": 0, "startCount": 0, "color": "#f07c08"},
+    {"id": "potion_white", "price": 320, "name": "하얀 물약", "icon": "potion_white", "hp": 300, "mp": 0, "startCount": 0, "color": "#f4f4f8"},
+    {"id": "potion_blue", "price": 200, "name": "파란 물약", "icon": "potion_blue", "hp": 0, "mp": 30, "startCount": 30, "color": "#0a17e0"},
+    {"id": "potion_elixir", "price": 620, "name": "마나 엘릭서", "icon": "potion_elixir", "hp": 0, "mp": 100, "startCount": 0, "color": "#063a9c", "ribbon": "#1fb4e8"}
   ],
   "items": [
-    {"id": "sword_kaal", "name": "카알 대검", "slot": "WEAPON", "classId": "warrior", "icon": "weapon_sword", "attack": 5},
-    {"id": "wand_wood", "name": "우드 완드", "slot": "WEAPON", "classId": "mage", "icon": "weapon_wand", "magicAttack": 7},
-    {"id": "bow_war", "name": "워 보우", "slot": "WEAPON", "classId": "archer", "icon": "weapon_bow", "attack": 5},
-    {"id": "claw_garnier", "name": "가니어", "slot": "WEAPON", "classId": "thief", "icon": "weapon_claw", "attack": 5},
-    {"id": "cap_leather", "color": "#aa7341", "trim": "#784b28", "name": "가죽 모자", "slot": "CAP", "classId": "", "icon": "armor_cap", "defense": 5, "magicDefense": 3},
-    {"id": "clothes_leather", "color": "#aa7341", "trim": "#d7a569", "name": "가죽 상의", "slot": "CLOTHES", "classId": "", "icon": "armor_clothes", "defense": 10, "magicDefense": 5},
-    {"id": "pants_leather", "color": "#7d5330", "trim": "#553620", "name": "가죽 바지", "slot": "PANTS", "classId": "", "icon": "armor_pants", "defense": 8, "magicDefense": 4},
-    {"id": "shoes_leather", "color": "#4f3220", "trim": "#d7a569", "name": "가죽 신발", "slot": "SHOES", "classId": "", "icon": "armor_shoes", "defense": 3, "dex": 2},
-    {"id": "gloves_work", "color": "#cdbe96", "trim": "#784b28", "name": "작업 장갑", "slot": "GLOVES", "classId": "", "icon": "armor_gloves", "defense": 2, "attack": 2}
+    {"id": "sword_kaal", "price": 1000, "name": "카알 대검", "slot": "WEAPON", "classId": "warrior", "icon": "weapon_sword", "attack": 5},
+    {"id": "wand_wood", "price": 1000, "name": "우드 완드", "slot": "WEAPON", "classId": "mage", "icon": "weapon_wand", "magicAttack": 7},
+    {"id": "bow_war", "price": 1000, "name": "워 보우", "slot": "WEAPON", "classId": "archer", "icon": "weapon_bow", "attack": 5},
+    {"id": "claw_garnier", "price": 1000, "name": "가니어", "slot": "WEAPON", "classId": "thief", "icon": "weapon_claw", "attack": 5},
+    {"id": "cap_leather", "price": 500, "color": "#aa7341", "trim": "#784b28", "name": "가죽 모자", "slot": "CAP", "classId": "", "icon": "armor_cap", "defense": 5, "magicDefense": 3},
+    {"id": "clothes_leather", "price": 800, "color": "#aa7341", "trim": "#d7a569", "name": "가죽 상의", "slot": "CLOTHES", "classId": "", "icon": "armor_clothes", "defense": 10, "magicDefense": 5},
+    {"id": "pants_leather", "price": 600, "color": "#7d5330", "trim": "#553620", "name": "가죽 바지", "slot": "PANTS", "classId": "", "icon": "armor_pants", "defense": 8, "magicDefense": 4},
+    {"id": "shoes_leather", "price": 400, "color": "#4f3220", "trim": "#d7a569", "name": "가죽 신발", "slot": "SHOES", "classId": "", "icon": "armor_shoes", "defense": 3, "dex": 2},
+    {"id": "gloves_work", "price": 400, "color": "#cdbe96", "trim": "#784b28", "name": "작업 장갑", "slot": "GLOVES", "classId": "", "icon": "armor_gloves", "defense": 2, "attack": 2}
   ]
 }

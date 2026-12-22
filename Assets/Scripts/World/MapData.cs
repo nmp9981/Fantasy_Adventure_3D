@@ -26,8 +26,13 @@ namespace Fantasy.World
         /// <summary>몬스터가 물약을 떨어뜨릴 확률과 그 종류.</summary>
         public float potionChance = 0.2f;
         public string[] potions = new string[0];
+        /// <summary>몬스터가 전리품을 떨어뜨릴 확률과 그 id(비우면 없음).</summary>
+        public float etcChance = 0.4f;
+        public string etc = "";
         public SpawnData[] monsters = new SpawnData[0];
         public PortalData[] portals = new PortalData[0];
+        /// <summary>상점 주인들.</summary>
+        public NpcData[] npcs = new NpcData[0];
     }
 
     /// <summary>하늘·안개·햇빛·바닥 색 같은 맵 분위기.</summary>
@@ -101,6 +106,10 @@ namespace Fantasy.World
 
     [Serializable]
     public class SpawnData { public float x, z; }
+
+    /// <summary>상점 주인 한 명의 이름과 자리.</summary>
+    [Serializable]
+    public class NpcData { public string name = "상인"; public float x, z; }
 
     /// <summary>다른 맵으로 가는 문.</summary>
     [Serializable]

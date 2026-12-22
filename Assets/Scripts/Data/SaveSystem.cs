@@ -29,6 +29,8 @@ namespace Fantasy.Data
         public bool hasPotions;
         public string[] potions = new string[0];
         public int[] potionCounts = new int[0];
+        public string[] etcs = new string[0];
+        public int[] etcCounts = new int[0];
         /// <summary>저장한 맵 id(forest, plateau). 비어 있으면 지금 맵에서 이어받는다.</summary>
         public string mapId = "";
         public float posX, posY, posZ;

@@ -77,6 +77,7 @@ namespace Fantasy.World
             FrontWall(c);
             Monsters(c);
             Portals(c);
+            foreach (var n in d.npcs) ShopNpc.Create(c.root, n.name, n.x, n.z);
         }
 
         // ── 지형 ──
@@ -248,6 +249,7 @@ namespace Fantasy.World
                 var enemy = e.AddComponent<Fantasy.Combat.Enemy>();
                 enemy.mesoMin = c.data.mesoMin; enemy.mesoMax = c.data.mesoMax;
                 enemy.potionChance = c.data.potionChance; enemy.potions = c.data.potions;
+                enemy.etcChance = c.data.etcChance; enemy.etc = c.data.etc;
                 e.GetComponent<MeshRenderer>().sharedMaterial = mat;
             }
         }
