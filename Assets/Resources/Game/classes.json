@@ -49,6 +49,7 @@
         {
           "id": "earth_split",
           "name": "대지 가르기",
+          "desc": "대검으로 땅을 내리쳐 주변의 적을 모두 공격한다.",
           "key": "Z",
           "unlockLevel": 1,
           "mpCost": 8,
@@ -63,6 +64,7 @@
         {
           "id": "shock_wave",
           "name": "충격파",
+          "desc": "앞으로 충격파를 날려 일직선의 적을 꿰뚫는다.",
           "key": "X",
           "unlockLevel": 2,
           "mpCost": 12,
@@ -77,6 +79,7 @@
         {
           "id": "whirl_slash",
           "name": "회오리 베기",
+          "desc": "몸을 크게 돌리며 주변의 적을 베어 넘긴다.",
           "key": "C",
           "unlockLevel": 3,
           "mpCost": 16,
@@ -91,6 +94,7 @@
         {
           "id": "sword_aura",
           "name": "검기 발산",
+          "desc": "검에 모은 기운을 멀리 날려 적을 꿰뚫는다.",
           "key": "V",
           "unlockLevel": 4,
           "mpCost": 20,
@@ -148,6 +152,7 @@
         {
           "id": "star_burst",
           "name": "별빛 폭발",
+          "desc": "별빛을 터뜨려 주변의 적을 모두 공격한다.",
           "key": "Z",
           "unlockLevel": 1,
           "mpCost": 10,
@@ -162,6 +167,7 @@
         {
           "id": "piercing_ray",
           "name": "관통 광선",
+          "desc": "곧게 뻗는 광선으로 일직선의 적을 꿰뚫는다.",
           "key": "X",
           "unlockLevel": 2,
           "mpCost": 14,
@@ -176,6 +182,7 @@
         {
           "id": "thunder_fall",
           "name": "번개 낙하",
+          "desc": "번개를 떨어뜨려 넓은 범위의 적을 공격한다.",
           "key": "C",
           "unlockLevel": 3,
           "mpCost": 18,
@@ -190,6 +197,7 @@
         {
           "id": "fire_orb",
           "name": "화염구",
+          "desc": "뜨거운 화염구를 날려 적을 꿰뚫는다.",
           "key": "V",
           "unlockLevel": 4,
           "mpCost": 22,
@@ -243,6 +251,7 @@
         {
           "id": "arrow_rain",
           "name": "화살 비",
+          "desc": "하늘에서 화살을 쏟아 주변의 적을 모두 공격한다.",
           "key": "Z",
           "unlockLevel": 1,
           "mpCost": 9,
@@ -257,6 +266,7 @@
         {
           "id": "piercing_arrow",
           "name": "관통 화살",
+          "desc": "강한 화살을 쏘아 일직선의 적을 꿰뚫는다.",
           "key": "X",
           "unlockLevel": 2,
           "mpCost": 12,
@@ -271,6 +281,7 @@
         {
           "id": "burst_arrow",
           "name": "폭발 화살",
+          "desc": "터지는 화살로 넓은 범위의 적을 공격한다.",
           "key": "C",
           "unlockLevel": 3,
           "mpCost": 15,
@@ -285,6 +296,7 @@
         {
           "id": "storm_arrow",
           "name": "폭풍 화살",
+          "desc": "바람을 두른 화살을 멀리 쏘아 적을 꿰뚫는다.",
           "key": "V",
           "unlockLevel": 4,
           "mpCost": 19,
@@ -340,6 +352,7 @@
         {
           "id": "shadow_spin",
           "name": "그림자 회전",
+          "desc": "그림자처럼 회전하며 주변의 적을 모두 공격한다.",
           "key": "Z",
           "unlockLevel": 1,
           "mpCost": 7,
@@ -354,6 +367,7 @@
         {
           "id": "venom_needle",
           "name": "독침",
+          "desc": "독침을 날려 일직선의 적을 꿰뚫는다.",
           "key": "X",
           "unlockLevel": 2,
           "mpCost": 10,
@@ -368,6 +382,7 @@
         {
           "id": "smoke_slash",
           "name": "연막 베기",
+          "desc": "연막 속에서 주변의 적을 베어 넘긴다.",
           "key": "C",
           "unlockLevel": 3,
           "mpCost": 13,
@@ -382,6 +397,7 @@
         {
           "id": "giant_shuriken",
           "name": "거대 표창",
+          "desc": "커다란 표창을 던져 적을 꿰뚫는다.",
           "key": "V",
           "unlockLevel": 4,
           "mpCost": 17,

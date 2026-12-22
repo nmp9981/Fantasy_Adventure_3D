@@ -100,6 +100,8 @@ namespace Fantasy.UI
             var sk = p.Class.skills[i];
             bool locked = p.Level < sk.unlockLevel;
 
+            ItemUi.Hover(r, () => Tooltip.OfSkill(p, i));
+
             var iconBox = new Rect(r.x, r.y, r.height, r.height);
             Fill(iconBox, IconBox);
             var icon = Icon(sk.id);

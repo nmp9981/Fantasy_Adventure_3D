@@ -79,7 +79,7 @@ namespace Fantasy.UI
             // 착용하면 목록이 바뀌므로, 다 그린 뒤 한 번만 처리한다.
             int wear = -1;
             for (int i = 0; Tab == 0 && i < player.Bag.Count && i < Columns * Rows; i++)
-                if (ItemUi.Slot(SlotRect(panel, i), player.Bag[i].icon, player.Bag[i].Describe())) wear = i;
+                if (ItemUi.Slot(SlotRect(panel, i), player.Bag[i].icon, () => Tooltip.Of(player.Bag[i], player))) wear = i;
             if (wear >= 0) player.Equip(wear);
 
             int drink = -1;
@@ -87,7 +87,7 @@ namespace Fantasy.UI
             {
                 var slot = SlotRect(panel, i);
                 var stack = player.Potions[i];
-                if (ItemUi.Slot(slot, stack.data.icon, stack.data.Describe())) drink = i;
+                if (ItemUi.Slot(slot, stack.data.icon, () => Tooltip.Of(stack.data))) drink = i;
                 GUI.Label(new Rect(slot.x, slot.yMax - 22, slot.width - 5, 20), stack.count.ToString(), _money);
             }
             if (drink >= 0) player.UsePotion(drink);
@@ -96,7 +96,7 @@ namespace Fantasy.UI
             {
                 var slot = SlotRect(panel, i);
                 var stack = player.Etcs[i];
-                ItemUi.Slot(slot, stack.data.icon, $"{stack.data.name}\n상점에 팔 수 있다");
+                ItemUi.Slot(slot, stack.data.icon, () => Tooltip.Of(stack.data));
                 GUI.Label(new Rect(slot.x, slot.yMax - 22, slot.width - 5, 20), stack.count.ToString(), _money);
             }
 

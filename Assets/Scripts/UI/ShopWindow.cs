@@ -286,19 +286,19 @@ namespace Fantasy.UI
 
             var stock = player.ShopStock();
             List(panel, 0f, stock.Count, ref _buyTop, BuySelected,
-                i => (stock[i].icon, stock[i].name, stock[i].price), SelectBuy, () => RequestBuy(player));
+                i => (stock[i].icon, stock[i].name, stock[i].price), i => Tooltip.Of(player, stock[i].id), SelectBuy, () => RequestBuy(player));
 
             if (Tab == 0)
                 List(panel, 230f, player.Bag.Count, ref _sellTop, SellSelected,
-                    i => (player.Bag[i].icon, player.Bag[i].name, player.SellPrice(player.Bag[i].price)), SelectSell, () => RequestSell(player));
+                    i => (player.Bag[i].icon, player.Bag[i].name, player.SellPrice(player.Bag[i].price)), i => Tooltip.Of(player.Bag[i], player), SelectSell, () => RequestSell(player));
             else if (Tab == 1)
                 List(panel, 230f, player.Potions.Count, ref _sellTop, SellSelected,
                     i => (player.Potions[i].data.icon, $"{player.Potions[i].data.name} × {player.Potions[i].count}",
-                          player.SellPrice(player.Potions[i].data.price)), SelectSell, () => RequestSell(player));
+                          player.SellPrice(player.Potions[i].data.price)), i => Tooltip.Of(player.Potions[i].data), SelectSell, () => RequestSell(player));
             else
                 List(panel, 230f, player.Etcs.Count, ref _sellTop, SellSelected,
                     i => (player.Etcs[i].data.icon, $"{player.Etcs[i].data.name} × {player.Etcs[i].count}",
-                          player.SellPrice(player.Etcs[i].data.price)), SelectSell, () => RequestSell(player));
+                          player.SellPrice(player.Etcs[i].data.price)), i => Tooltip.Of(player.Etcs[i].data), SelectSell, () => RequestSell(player));
 
             if (Message.Length > 0) GUI.Label(new Rect(panel.x, panel.yMax + 6f, panel.width, 30f), Message, _msg);
             if (Asking != Dialog.None) DrawDialog(panel);
@@ -307,7 +307,7 @@ namespace Fantasy.UI
 
         /// <summary>물건 줄 5개와 넘치면 보이는 스크롤 막대. offset 은 왼쪽 목록이면 0, 오른쪽이면 230.</summary>
         void List(Rect panel, float offset, int count, ref int top, int selected,
-                  Func<int, (string icon, string name, int price)> row, Action<int> select, Action trade)
+                  Func<int, (string icon, string name, int price)> row, Func<int, Tooltip> tip, Action<int> select, Action trade)
         {
             var area = At(panel, 6 + offset, 126, 218, Rows * 40);
             var e = Event.current;
@@ -331,6 +331,8 @@ namespace Fantasy.UI
                 var (icon, name, price) = row(index);
                 var texture = ItemUi.Icon(icon);
                 if (texture != null) GUI.DrawTexture(At(panel, 8 + offset, y + 2, 31, 31), texture);
+                // 툴팁은 그림에 올렸을 때만 띄운다. 줄 전체면 목록을 가린다.
+                if (Asking == Dialog.None) ItemUi.Hover(At(panel, 8 + offset, y + 2, 31, 31), () => tip(index));
                 GUI.Label(At(panel, 50 + offset, y, 154, 17), name, _name);
                 GUI.Label(At(panel, 50 + offset, y + 19, 154, 17), $"{price:N0} 메소", _price);
 

@@ -125,6 +125,7 @@ namespace Fantasy.UI
             if (Shop != null)
             {
                 if (!Shop.Draw(player, W)) CloseShop();
+                ItemUi.DrawTooltip();
                 if (Time.time < _msgUntil) GUI.Box(new Rect(W / 2 - 100, 60, 200, 30), _msg);
                 return;
             }
@@ -188,6 +189,8 @@ namespace Fantasy.UI
             {
                 var sk = skills.Get(i);
                 var r = new Rect(x0 + i * (w + gap), y, w, h);
+                int slot = i;
+                if (Shop == null) ItemUi.Hover(r, () => Tooltip.OfSkill(player, slot));
                 bool locked = !skills.IsUnlocked(i);
                 bool noMp = player.Mp < sk.mpCost;
                 var old = GUI.color;

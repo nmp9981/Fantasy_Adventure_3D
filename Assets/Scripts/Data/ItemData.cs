@@ -18,18 +18,12 @@ namespace Fantasy.Data
         /// <summary>상점에서 살 때의 값(메소).</summary>
         public int price;
         public int attack, magicAttack, defense, magicDefense, str, dex, intel, luk;
+        /// <summary>툴팁에 보일 장비 분류(예: 대검, 모자).</summary>
+        public string category = "";
+        /// <summary>착용 조건. 0 이면 조건이 없다.</summary>
+        public int reqLevel, reqStr, reqDex, reqInt, reqLuk;
 
         public bool Fits(string playerClass) => string.IsNullOrEmpty(classId) || classId == playerClass;
-
-        /// <summary>이름표에 보일 설명. 0 이 아닌 능력치만 적는다.</summary>
-        public string Describe()
-        {
-            var text = name;
-            void Add(string label, int v) { if (v != 0) text += $"\n{label} +{v}"; }
-            Add("공격력", attack); Add("마력", magicAttack); Add("물리방어력", defense); Add("마법방어력", magicDefense);
-            Add("STR", str); Add("DEX", dex); Add("INT", intel); Add("LUK", luk);
-            return text;
-        }
     }
 
     /// <summary>마시면 HP·MP 를 채우는 물약.</summary>
@@ -44,14 +38,6 @@ namespace Fantasy.Data
         public string color = "#c40d12", ribbon = "";
         /// <summary>새 캐릭터가 받는 개수.</summary>
         public int startCount;
-
-        public string Describe()
-        {
-            var text = name;
-            if (hp > 0) text += $"\nHP {hp} 회복";
-            if (mp > 0) text += $"\nMP {mp} 회복";
-            return text + "\n더블클릭해서 사용";
-        }
     }
 
     /// <summary>몬스터가 떨어뜨리는 전리품(기타 아이템). 상점에 파는 것 말고는 쓸 데가 없다.</summary>

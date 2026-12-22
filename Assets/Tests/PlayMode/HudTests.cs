@@ -414,6 +414,11 @@ namespace Fantasy.Tests
             yield return new WaitForSeconds(1f);
             hud.Shop.SelectBuy(1);
             yield return Capture(dir, "shop.png");
+            // 툴팁은 마우스를 올려야 뜨므로, 캡처용으로 따로 그린다.
+            var probe = new GameObject("TipProbe").AddComponent<TooltipProbe>();
+            probe.player = s;
+            yield return Capture(dir, "tooltips.png");
+            UnityEngine.Object.Destroy(probe.gameObject);
             hud.Shop.SelectBuy(s.ShopStock().FindIndex(g => s.Items.Find(g.id) != null));
             hud.Shop.RequestBuy(s);
             yield return Capture(dir, "dlg_buy.png");
@@ -473,6 +478,28 @@ namespace Fantasy.Tests
             Directory.CreateDirectory(dir);
             File.WriteAllBytes(Path.Combine(dir, file), tex.EncodeToPNG());
             Object.Destroy(tex);
+        }
+    }
+
+    /// <summary>화면 캡처용: 툴팁 네 개를 나란히 그린다.</summary>
+    public class TooltipProbe : MonoBehaviour
+    {
+        public Fantasy.Player.PlayerStats player;
+
+        void OnGUI()
+        {
+            Fantasy.UI.UiFont.Apply();
+            GUI.depth = -10;
+            float s = Screen.height / 1024f; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
+            float w = Screen.width / s;
+            Fantasy.UI.Tooltip.Of(player.Items.FindPotion("potion_orange")).Draw(new Vector2(20, 20), w, 1024);
+            // 착용 조건이 모자란 모습을 보이려고 잠깐 조건을 올린다.
+            var cape = player.Items.Find("shoes_leather");
+            cape.reqDex = 85;
+            Fantasy.UI.Tooltip.Of(cape, player).Draw(new Vector2(440, 20), w, 1024);
+            cape.reqDex = 0;
+            Fantasy.UI.Tooltip.OfSkill(player, 0).Draw(new Vector2(20, 260), w, 1024);
+            Fantasy.UI.Tooltip.OfSkill(player, 3).Draw(new Vector2(440, 260), w, 1024);
         }
     }
 }

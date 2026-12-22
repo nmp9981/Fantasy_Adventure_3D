@@ -45,6 +45,8 @@ namespace Fantasy.Data
     {
         public string id;
         public string name;
+        /// <summary>툴팁에 보일 설명.</summary>
+        public string desc = "";
         public string key;          // 입력 키 이름(UnityEngine.InputSystem.Key), 예: "Z"
         public int unlockLevel;
         public int mpCost;

@@ -52,7 +52,7 @@ namespace Fantasy.UI
                 Fill(r, Hex("#bccfe2"));
                 var item = p.Equipped(slot.label);
                 if (item == null) GUI.Label(new Rect(r.x + 3, r.y + 3, r.width - 3, 34), slot.label, _label);
-                else if (ItemUi.Slot(r, item.icon, item.Describe())) takeOff = slot.label;
+                else if (ItemUi.Slot(r, item.icon, () => Tooltip.Of(item, p))) takeOff = slot.label;
             }
             if (takeOff != null) p.Unequip(takeOff);
         }

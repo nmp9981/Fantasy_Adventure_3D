@@ -32,6 +32,11 @@ namespace Fantasy.Player
         /// <summary>착용 중인 무기의 모양. 무기를 벗었으면 null.</summary>
         public string WeaponKind => Equipped("WEAPON") != null ? Class.weapon?.kind : null;
 
+        /// <summary>레벨과 능력치가 장비의 착용 조건을 채우는가.</summary>
+        public bool MeetsRequirements(ItemData item) =>
+            Ready && Level >= item.reqLevel && Stats.str >= item.reqStr && Stats.dex >= item.reqDex
+            && Stats.intel >= item.reqInt && Stats.luk >= item.reqLuk;
+
         public int Defense => Sum(i => i.defense);
         public int MagicDefense => Sum(i => i.magicDefense);
         public int EquipAttack => Sum(i => i.attack);
@@ -49,6 +54,7 @@ namespace Fantasy.Player
         {
             if (!Ready || Dead || index < 0 || index >= _bag.Count) return false;
             var item = _bag[index];
+            if (!MeetsRequirements(item)) return false;
             if (!item.Fits(Class.id)) return false;
             var old = Equipped(item.slot);
             _equipped[item.slot] = item;

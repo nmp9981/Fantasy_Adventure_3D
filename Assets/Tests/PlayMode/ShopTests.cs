@@ -159,6 +159,41 @@ namespace Fantasy.Tests
             yield return null;
         }
 
+        [Test]
+        public void Tooltips_DescribeItemsAndSkillLevels()
+        {
+            _s.StartNew("warrior");
+            Assert.AreEqual("HP를 150 회복시킨다.", Fantasy.UI.Tooltip.Of(_s.Items.FindPotion("potion_orange")).Body);
+            foreach (var goods in _s.ShopStock())
+            {
+                var tip = Fantasy.UI.Tooltip.Of(_s, goods.id);
+                if (tip.Reqs == null) Assert.IsNotEmpty(tip.Body, goods.id);
+                else Assert.IsNotEmpty(_s.Items.Find(goods.id).category, goods.id);
+            }
+            foreach (var c in _s.Db.classes)
+                foreach (var sk in c.skills) Assert.IsNotEmpty(sk.desc, sk.id);
+
+            CollectionAssert.AreEqual(new[] { "[레벨 1 -> 2]", "MP -8, 데미지 180%", "MP -8, 데미지 189%" },
+                Fantasy.UI.Tooltip.OfSkill(_s, 0).Levels);
+            Assert.AreEqual("[레벨 4에 해금]", Fantasy.UI.Tooltip.OfSkill(_s, 3).Levels[0]);
+        }
+
+        [Test]
+        public void UnmetRequirement_IsRed_AndBlocksEquip()
+        {
+            _s.StartNew("warrior");
+            int index = 0;
+            var item = _s.Bag[index];
+            item.reqDex = _s.Stats.dex + 1;
+            var tip = Fantasy.UI.Tooltip.Of(item, _s);
+            Assert.IsFalse(tip.Reqs[2].met);
+            Assert.IsTrue(tip.Reqs[0].met);
+            Assert.IsFalse(_s.Equip(index));
+            Assert.AreSame(item, _s.Bag[index]);
+            item.reqDex = _s.Stats.dex;
+            Assert.IsTrue(_s.Equip(index));
+        }
+
         [UnityTest]
         public IEnumerator EtcDrop_TouchAddsIt()
         {
