@@ -106,6 +106,8 @@ namespace Fantasy.UI
             if (kb.iKey.wasPressedThisFrame) ItemOpen = !ItemOpen;
             if (kb.eKey.wasPressedThisFrame) EquipOpen = !EquipOpen;
             if (kb.mKey.wasPressedThisFrame) MiniMapOpen = !MiniMapOpen;
+            if (player.Refused != null && (kb.escapeKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame
+                || kb.numpadEnterKey.wasPressedThisFrame)) player.DismissRefusal();
             if (kb.f5Key.wasPressedThisFrame) { player.Save(); Toast("저장했습니다"); }
             if (kb.f9Key.wasPressedThisFrame) Toast(player.LoadSaved() ? "불러왔습니다" : "저장 파일이 없습니다");
             if (player.Dead && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) player.Respawn();
@@ -158,6 +160,8 @@ namespace Fantasy.UI
                 DrawFeed(W);
                 return;
             }
+            // 안내창이 떠 있으면 마우스를 뒤의 창에 넘기지 않는다.
+            if (player.Refused != null && Event.current.type != EventType.Repaint) NoticeInput(W);
             DrawNpcNames(s);
             if (EquipOpen) EquipWindow.Draw(player, MiniMapOpen);
             if (ItemOpen) ItemWindow.Draw(W, SkillOpen, player);
@@ -165,7 +169,8 @@ namespace Fantasy.UI
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
             if (QuestOpen) QuestWindow.Draw(player, W);
             DrawFeed(W);
-            ItemUi.DrawTooltip();
+            if (player.Refused != null) DrawNotice(W);
+            else ItemUi.DrawTooltip();
 
             // 창이 쓰지 않은 더블클릭이 상인 위였으면 상점을 연다.
             var e = Event.current;
@@ -178,6 +183,27 @@ namespace Fantasy.UI
                 if (GUI.Button(new Rect(W / 2 - 50, 440, 100, 36), "확인")) player.Respawn();
             }
             if (Time.time < _msgUntil) GUI.Box(new Rect(W / 2 - 100, 60, 200, 30), _msg);
+        }
+
+        /// <summary>장착 불가 안내창의 자리. 그림은 489 × 230 이다.</summary>
+        static Rect NoticeRect(float W) => new Rect(Mathf.Round(W / 2f - 220f), 360f, 440f, 207f);
+
+        void DrawNotice(float W)
+        {
+            var picture = ItemUi.Icon("notice_equip");
+            if (picture != null) GUI.DrawTexture(NoticeRect(W), picture);
+        }
+
+        // 확인 단추는 그림에 있으므로 누르는 자리만 판정한다.
+        void NoticeInput(float W)
+        {
+            var e = Event.current;
+            if (!e.isMouse && e.type != EventType.ScrollWheel) return;
+            var box = NoticeRect(W);
+            const float k = 440f / 489f;
+            var ok = new Rect(box.x + 207f * k, box.y + 181f * k, 73f * k, 33f * k);
+            if (e.type == EventType.MouseDown && e.button == 0 && ok.Contains(e.mousePosition)) player.DismissRefusal();
+            e.Use();
         }
 
         GUIStyle _feed, _feedShadow;

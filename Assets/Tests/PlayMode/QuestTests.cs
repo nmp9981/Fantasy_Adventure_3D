@@ -90,6 +90,32 @@ namespace Fantasy.Tests
             Assert.AreEqual(1, _s.Quests.Count(first, 0));
         }
 
+        [UnityTest]
+        public IEnumerator Death_PlacesTombstone_AndMakesGhost_UntilRespawn()
+        {
+            var ghost = _go.GetComponent<PlayerGhost>();
+            var model = _go.transform.Find("Model");
+            var normal = model.GetComponentInChildren<Renderer>().sharedMaterial;
+            yield return null;
+            Assert.IsNull(ghost.Tombstone);
+
+            _s.Hp = 0;
+            yield return null;
+            yield return null;
+            Assert.IsNotNull(ghost.Tombstone);
+            Assert.Greater(ghost.Tombstone.GetComponentsInChildren<MeshRenderer>().Length, 5, "3D 묘비");
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+                Assert.AreEqual("Fantasy/Ghost", r.sharedMaterial.shader.name);
+            Assert.Less(model.position.x, _go.transform.position.x - 0.5f, "묘비 옆에 뜬다");
+
+            _s.Respawn();
+            yield return null;
+            yield return null;
+            Assert.IsNull(ghost.Tombstone);
+            Assert.AreEqual(Vector3.zero, model.localPosition);
+            Assert.AreSame(normal, model.GetComponentInChildren<Renderer>().sharedMaterial);
+        }
+
         [Test]
         public void EveryGoal_HasAMonsterOnSomeMap()
         {

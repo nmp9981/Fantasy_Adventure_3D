@@ -188,8 +188,12 @@ namespace Fantasy.Tests
             var tip = Fantasy.UI.Tooltip.Of(item, _s);
             Assert.IsFalse(tip.Reqs[2].met);
             Assert.IsTrue(tip.Reqs[0].met);
+            Assert.IsNull(_s.Refused);
             Assert.IsFalse(_s.Equip(index));
             Assert.AreSame(item, _s.Bag[index]);
+            Assert.AreSame(item, _s.Refused, "안내창을 띄운다");
+            _s.DismissRefusal();
+            Assert.IsNull(_s.Refused);
             item.reqDex = _s.Stats.dex;
             Assert.IsTrue(_s.Equip(index));
         }

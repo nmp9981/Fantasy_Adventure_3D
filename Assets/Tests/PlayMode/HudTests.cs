@@ -469,6 +469,20 @@ namespace Fantasy.Tests
             // 획득 알림은 1초 뒤에 사라지므로 얻자마자 찍는다.
             s.AddPotion("potion_elixir"); s.AddExp(105); s.AddMeso(52);
             yield return Capture(dir, "feed.png");
+            int hp = s.Hp;
+            s.Hp = 0;
+            yield return new WaitForSeconds(0.5f);
+            yield return Capture(dir, "ghost.png");
+            s.Hp = hp;
+            yield return new WaitForSeconds(0.2f);
+            // 착용 조건을 잠깐 올려 장착 불가 안내창을 띄운다.
+            if (s.Bag.Count == 0) s.Buy("cap_leather", out _);
+            var heavy = s.Bag[0];
+            heavy.reqStr = 999;
+            Assert.IsFalse(s.Equip(0));
+            yield return Capture(dir, "notice.png");
+            heavy.reqStr = 0;
+            s.DismissRefusal();
 
             foreach (var id in new[] { "forest", "plateau", "kerning" })
             {

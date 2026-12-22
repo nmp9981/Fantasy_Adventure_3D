@@ -48,6 +48,10 @@ namespace Fantasy.Player
             if (kb.wKey.isPressed || kb.upArrowKey.isPressed) input.y += 1;
             if (kb.downArrowKey.isPressed) input.y -= 1;   // S 는 능력치 창
             input = Vector2.ClampMagnitude(input, 1f);
+            // 쓰러지면 묘비 곁의 유령이 되므로 걷거나 뛸 수 없다.
+            var stats = GetComponent<PlayerStats>();
+            bool dead = stats != null && stats.Dead;
+            if (dead) input = Vector2.zero;
 
             Vector3 move;
             if (SideScroll)
@@ -68,7 +72,7 @@ namespace Fantasy.Player
 
             if (_cc.isGrounded && _vy < 0f) _vy = -2f;
             bool jumpPressed = kb.spaceKey.wasPressedThisFrame || kb.leftAltKey.wasPressedThisFrame || kb.rightAltKey.wasPressedThisFrame;
-            if (_cc.isGrounded && jumpPressed)
+            if (_cc.isGrounded && jumpPressed && !dead)
                 _vy = Mathf.Sqrt(jumpHeight * -2f * gravity);
             _vy += gravity * Time.deltaTime;
 
