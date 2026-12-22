@@ -463,6 +463,10 @@ namespace Fantasy.Tests
             yield return Capture(dir, "quest_reward.png");
             hud.CloseTalk();
 
+            // 획득 알림은 1초 뒤에 사라지므로 얻자마자 찍는다.
+            s.AddPotion("potion_elixir"); s.AddExp(105); s.AddMeso(52);
+            yield return Capture(dir, "feed.png");
+
             foreach (var id in new[] { "forest", "plateau", "kerning" })
             {
                 var map = JsonUtility.FromJson<Fantasy.World.MapData>(Resources.Load<TextAsset>("Maps/" + id).text);

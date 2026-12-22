@@ -138,8 +138,19 @@ namespace Fantasy.Player
             return true;
         }
 
-        /// <summary>물약 하나를 가방에 넣는다. 같은 물약이 있으면 개수만 늘린다.</summary>
+        /// <summary>화면에 띄울 획득 알림.</summary>
+        public LootFeed Feed { get; } = new LootFeed();
+
+        /// <summary>물약 하나를 얻는다. 가방에 넣고 알림을 띄운다.</summary>
         public bool AddPotion(string id)
+        {
+            if (!PutPotion(id)) return false;
+            Feed.Add($"아이템을 얻었습니다 ({Items.FindPotion(id).name})", Time.time);
+            return true;
+        }
+
+        // 산 물약은 얻은 것이 아니므로 알림 없이 넣는다. 같은 물약이 있으면 개수만 늘린다.
+        bool PutPotion(string id)
         {
             var data = Items.FindPotion(id);
             if (data == null) return false;
@@ -179,6 +190,7 @@ namespace Fantasy.Player
             var stack = _etcs.Find(k => k.data.id == id);
             if (stack != null) stack.count++;
             else _etcs.Add(new EtcStack { data = data, count = 1 });
+            Feed.Add($"아이템을 얻었습니다 ({data.name})", Time.time);
             return true;
         }
 
@@ -209,7 +221,9 @@ namespace Fantasy.Player
 
         public void AddMeso(int amount)
         {
-            if (amount > 0) Meso += amount;
+            if (amount <= 0) return;
+            Meso += amount;
+            Feed.Add($"메소를 얻었습니다 (+{amount})", Time.time);
         }
         /// <summary>상점이 내 직업에게 파는 물건. 다른 직업 전용 장비는 뺀다.</summary>
         public List<ShopGoods> ShopStock()
@@ -241,7 +255,7 @@ namespace Fantasy.Player
             if (item != null && _bag.Count >= Items.bagSize) { reason = "장비 가방이 가득 찼습니다"; return false; }
             Meso -= total;
             if (item != null) _bag.Add(item);
-            else for (int i = 0; i < count; i++) AddPotion(id);
+            else for (int i = 0; i < count; i++) PutPotion(id);
             return true;
         }
 
@@ -303,6 +317,7 @@ namespace Fantasy.Player
             GiveStartPotions();
             _etcs.Clear();
             Quests.Clear();
+            Feed.Clear();
             Recalc(true);
         }
 
@@ -452,6 +467,7 @@ namespace Fantasy.Player
 
         public void AddExp(long gain)
         {
+            if (gain > 0 && Level < Db.maxLevel) Feed.Add($"경험치를 얻었습니다 (+{gain})", Time.time);
             int before = Level;
             int lv = Level; long ex = CurExp;
             Exp.AddExp(ref lv, ref ex, gain);

@@ -194,6 +194,27 @@ namespace Fantasy.Tests
             Assert.IsTrue(_s.Equip(index));
         }
 
+        [Test]
+        public void Feed_ShowsGains_OldestFirst_ForOneSecond()
+        {
+            var feed = new LootFeed();
+            feed.Add("가", 10f);
+            feed.Add("나", 10.5f);
+            CollectionAssert.AreEqual(new[] { "가", "나" }, feed.At(10.9f));
+            CollectionAssert.AreEqual(new[] { "나" }, feed.At(11f));
+            CollectionAssert.IsEmpty(feed.At(11.5f));
+
+            _s.StartNew("warrior");
+            _s.AddExp(105);
+            _s.AddMeso(1000);
+            _s.AddPotion("potion_elixir");
+            Assert.IsTrue(_s.Buy("potion_red", out _));
+            CollectionAssert.AreEqual(new[]
+            {
+                "경험치를 얻었습니다 (+105)", "메소를 얻었습니다 (+1000)", "아이템을 얻었습니다 (마나 엘릭서)"
+            }, _s.Feed.At(Time.time), "산 물건은 알리지 않는다");
+        }
+
         [UnityTest]
         public IEnumerator EtcDrop_TouchAddsIt()
         {

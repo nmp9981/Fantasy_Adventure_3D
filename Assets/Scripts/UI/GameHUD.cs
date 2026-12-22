@@ -147,6 +147,7 @@ namespace Fantasy.UI
             if (Shop != null)
             {
                 if (!Shop.Draw(player, W)) CloseShop();
+                DrawFeed(W);
                 ItemUi.DrawTooltip();
                 if (Time.time < _msgUntil) GUI.Box(new Rect(W / 2 - 100, 60, 200, 30), _msg);
                 return;
@@ -154,6 +155,7 @@ namespace Fantasy.UI
             if (Talk != null)
             {
                 if (!Talk.Draw(player.Quests, W)) CloseTalk();
+                DrawFeed(W);
                 return;
             }
             DrawNpcNames(s);
@@ -162,6 +164,7 @@ namespace Fantasy.UI
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
             if (QuestOpen) QuestWindow.Draw(player, W);
+            DrawFeed(W);
             ItemUi.DrawTooltip();
 
             // 창이 쓰지 않은 더블클릭이 상인 위였으면 상점을 연다.
@@ -175,6 +178,27 @@ namespace Fantasy.UI
                 if (GUI.Button(new Rect(W / 2 - 50, 440, 100, 36), "확인")) player.Respawn();
             }
             if (Time.time < _msgUntil) GUI.Box(new Rect(W / 2 - 100, 60, 200, 30), _msg);
+        }
+
+        GUIStyle _feed, _feedShadow;
+
+        /// <summary>획득 알림. 오른쪽 끝, 상태 바 바로 위에 아래부터 쌓는다. 먼저 얻은 것이 위다.</summary>
+        void DrawFeed(float W)
+        {
+            var lines = player.Feed.At(Time.time);
+            if (lines.Count == 0) return;
+            _feed ??= Style(18, TextAnchor.MiddleRight, Color.white);
+            _feedShadow ??= Style(18, TextAnchor.MiddleRight, new Color(0f, 0f, 0f, 0.75f));
+            const float h = 26f;
+            float y = 1024 - BarHeight - 4f - lines.Count * h;
+            foreach (var line in lines)
+            {
+                // 배경 없이, 밝은 바닥에서도 읽히게 글자에 그림자만 둔다.
+                var r = new Rect(W - 508f, y, 500f, h);
+                GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), line, _feedShadow);
+                GUI.Label(r, line, _feed);
+                y += h;
+            }
         }
 
         GUIStyle _npcName;
