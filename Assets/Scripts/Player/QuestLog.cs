@@ -42,6 +42,18 @@ namespace Fantasy.Player
             return before && _player.Level >= q.level ? QuestState.Available : QuestState.Locked;
         }
 
+        /// <summary>
+        /// 교관 머리 위에 띄울 아이콘(Resources/UI). 보상을 받을 수 있는 것, 새로 시작할 수 있는 것(제한 레벨 이상),
+        /// 진행 중인 것 순서로 고른다. 없으면 null.
+        /// </summary>
+        public string Mark()
+        {
+            bool Any(QuestState state) => Db.quests.Exists(q => StateOf(q) == state);
+            return Any(QuestState.Ready) ? "quest_mark_ready"
+                 : Any(QuestState.Available) ? "quest_mark_new"
+                 : Any(QuestState.Active) ? "quest_mark_doing" : null;
+        }
+
         /// <summary>goal 번째 목표에서 지금까지 잡은 수.</summary>
         public int Count(QuestData q, int goal) =>
             !_taken.TryGetValue(q.id, out var taken) ? 0 : taken.done ? q.goals[goal].count : taken.counts[goal];

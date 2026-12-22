@@ -216,19 +216,16 @@ namespace Fantasy.UI
             foreach (var npc in QuestNpc.All)
             {
                 var r = DrawName(cam, s, npc.transform.position, npc.displayName);
-                // 보고할 것이 있으면 ?, 새로 맡길 것이 있으면 ! 를 머리 위에 띄운다.
-                var log = player.Quests;
-                bool ready = log.Db.quests.Exists(q => log.StateOf(q) == Fantasy.Player.QuestState.Ready);
-                bool offer = log.Db.quests.Exists(q => log.StateOf(q) == Fantasy.Player.QuestState.Available);
-                if (r.width <= 0f || (!ready && !offer)) continue;
-                var mark = new Rect(r.center.x - 13f, r.y - 30f, 26f, 26f);
-                Fill(mark, new Color(1f, 0.82f, 0.2f, 0.95f));
-                _npcMark ??= Style(22, TextAnchor.MiddleCenter, new Color(0.2f, 0.12f, 0f));
-                GUI.Label(mark, ready ? "?" : "!", _npcMark);
+                // 퀘스트 상태에 따라 책(완료 가능)·전구(시작 전)·말풍선(진행 중)을 이름 위에 띄운다.
+                var icon = player.Quests.Mark();
+                var mark = icon != null ? ItemUi.Icon(icon) : null;
+                if (r.width <= 0f || mark == null) continue;
+                float w = mark.width * MarkScale, h = mark.height * MarkScale;
+                GUI.DrawTexture(new Rect(r.center.x - w / 2f, r.y - h - 2f, w, h), mark);
             }
         }
 
-        GUIStyle _npcMark;
+        const float MarkScale = 1.5f;
 
         /// <summary>월드 위치 머리 위에 이름을 쓰고 그 자리를 돌려준다. 화면 뒤쪽이면 빈 자리.</summary>
         Rect DrawName(Camera cam, float s, Vector3 world, string name)

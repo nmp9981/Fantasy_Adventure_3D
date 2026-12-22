@@ -57,6 +57,25 @@ namespace Fantasy.Tests
         }
 
         [Test]
+        public void Mark_FollowsQuestState_AndLevel()
+        {
+            var log = _s.Quests;
+            var first = log.Db.Find("training_1");
+            Assert.AreEqual("quest_mark_new", log.Mark());
+            log.Accept(first);
+            Assert.AreEqual("quest_mark_doing", log.Mark());
+            for (int i = 0; i < 10; i++) log.CountKill("sprout");
+            Assert.AreEqual("quest_mark_ready", log.Mark());
+            log.Complete(first);
+            _s.Level = 4;
+            Assert.IsNull(log.Mark(), "제한 레벨보다 낮으면 전구를 띄우지 않는다");
+            _s.Level = 5;
+            Assert.AreEqual("quest_mark_new", log.Mark());
+            foreach (var name in new[] { "quest_mark_ready", "quest_mark_new", "quest_mark_doing" })
+                Assert.IsNotNull(Fantasy.UI.ItemUi.Icon(name), name);
+        }
+
+        [Test]
         public void Quest_IsSaved_AndClearedOnNewCharacter()
         {
             var first = _s.Quests.Db.Find("training_1");

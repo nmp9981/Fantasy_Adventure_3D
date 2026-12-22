@@ -450,6 +450,8 @@ namespace Fantasy.Tests
             yield return Capture(dir, "quest_offer.png");
             hud.Talk.Accept(s.Quests);
             hud.CloseTalk();
+            // 레벨 3 이라 수련 I 을 받고 나면 시작할 것이 없어 진행 중 아이콘이 뜬다.
+            yield return Capture(dir, "mark_doing.png");
             var first = s.Quests.Db.Find("training_1");
             for (int i = 0; i < 4; i++) s.Quests.CountKill("sprout");
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q)); yield return null;
@@ -462,6 +464,7 @@ namespace Fantasy.Tests
             hud.OpenTalk(trainer);
             yield return Capture(dir, "quest_reward.png");
             hud.CloseTalk();
+            yield return Capture(dir, "mark_ready.png");
 
             // 획득 알림은 1초 뒤에 사라지므로 얻자마자 찍는다.
             s.AddPotion("potion_elixir"); s.AddExp(105); s.AddMeso(52);
