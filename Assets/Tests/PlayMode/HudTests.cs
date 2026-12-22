@@ -379,6 +379,13 @@ namespace Fantasy.Tests
             yield return Capture(dir, "equip.png");
             s.Equip(0); s.Equip(0); s.Equip(0);
             yield return Capture(dir, "worn.png");
+            s.Equip(0); s.Equip(0);
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.S)); yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null;
+            yield return new WaitForSeconds(2.5f);
+            yield return Capture(dir, "dressed.png");
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.S)); yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null;
             ItemWindow.Tab = 1;
             yield return Capture(dir, "potion.png");
             ItemWindow.Tab = 0;

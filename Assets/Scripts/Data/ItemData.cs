@@ -13,6 +13,8 @@ namespace Fantasy.Data
         public string classId = "";
         /// <summary>Resources/UI 의 아이콘 파일 이름.</summary>
         public string icon;
+        /// <summary>캐릭터에 입혔을 때의 바탕색과 장식색(#RRGGBB). 무기는 쓰지 않는다.</summary>
+        public string color = "", trim = "";
         public int attack, magicAttack, defense, magicDefense, str, dex, intel, luk;
 
         public bool Fits(string playerClass) => string.IsNullOrEmpty(classId) || classId == playerClass;

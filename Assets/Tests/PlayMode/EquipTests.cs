@@ -104,6 +104,30 @@ namespace Fantasy.Tests
         }
 
         [Test]
+        public void Armor_ShowsOnBody_AndComesOff()
+        {
+            _s.StartNew("warrior");
+            var model = _go.GetComponent<HumanoidModel>();
+            Assert.AreEqual(0, model.Worn.Count);
+            int bare = model.GetComponentsInChildren<Renderer>().Length;
+
+            foreach (var id in new[] { "cap_leather", "clothes_leather", "pants_leather", "shoes_leather", "gloves_work" })
+                Assert.IsTrue(_s.Equip(Index(id)), id);
+            Assert.AreEqual(5, model.Worn.Count);
+            Assert.Greater(model.GetComponentsInChildren<Renderer>().Length, bare);
+
+            var save = _s.ToSave();
+            foreach (var slot in new[] { "CAP", "CLOTHES", "PANTS", "SHOES", "GLOVES" }) Assert.IsTrue(_s.Unequip(slot), slot);
+            Assert.AreEqual(0, model.Worn.Count);
+            Assert.AreEqual(bare, model.GetComponentsInChildren<Renderer>().Length);
+
+            _s.ApplySave(save);
+            Assert.AreEqual(5, model.Worn.Count, "불러오면 입은 모습도 돌아온다");
+            _s.StartNew("warrior");
+            Assert.AreEqual(0, model.Worn.Count);
+        }
+
+        [Test]
         public void Potion_Restores_AndRunsOut()
         {
             _s.StartNew("warrior");

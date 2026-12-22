@@ -71,7 +71,15 @@ namespace Fantasy.Player
         void OnEquipmentChanged()
         {
             RefreshStats();
-            GetComponent<HumanoidModel>()?.Equip(WeaponKind);
+            var model = GetComponent<HumanoidModel>();
+            if (model != null) RefreshLook(model);
+        }
+
+        /// <summary>착용 중인 무기와 방어구를 캐릭터 모습에 반영한다.</summary>
+        void RefreshLook(HumanoidModel model)
+        {
+            model.Equip(WeaponKind);
+            model.Wear(Equipped);
         }
 
         /// <summary>처음 장비: 직업 무기는 착용하고, 방어구는 가방에 넣는다.</summary>
@@ -265,7 +273,7 @@ namespace Fantasy.Player
             if (model != null)
             {
                 model.Apply(Fantasy.Combat.Fx.Parse(Class.attack.fxColor));
-                model.Equip(WeaponKind);
+                RefreshLook(model);
             }
             if (fill) { Hp = MaxHp; Mp = MaxMp; }
         }

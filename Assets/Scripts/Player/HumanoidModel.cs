@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using Fantasy.Data;
 
 namespace Fantasy.Player
 {
@@ -42,6 +44,85 @@ namespace Fantasy.Player
                 // 검·완드는 끝을 살짝 아래로 내려 든다. 활은 눕혀 들고, 아대는 팔을 감싸므로 돌리지 않는다.
                 if (kind != "bow" && kind != "claw") Weapon.localRotation = Quaternion.Euler(15f, 0f, 0f);
             }
+            RefreshRenderers();
+        }
+
+        /// <summary>지금 몸에 보이는 방어구. 키는 부위 이름(CAP, CLOTHES, PANTS, SHOES, GLOVES).</summary>
+        public IReadOnlyDictionary<string, List<GameObject>> Worn => _worn;
+        readonly Dictionary<string, List<GameObject>> _worn = new Dictionary<string, List<GameObject>>();
+        readonly Dictionary<string, string> _wornId = new Dictionary<string, string>();
+        static readonly string[] ArmorSlots = { "CAP", "CLOTHES", "PANTS", "SHOES", "GLOVES" };
+
+        /// <summary>착용 중인 방어구를 몸에 보인다. equipped 는 부위 이름을 받아 그 부위의 장비(없으면 null)를 돌려준다.</summary>
+        public void Wear(System.Func<string, ItemData> equipped)
+        {
+            foreach (var slot in ArmorSlots)
+            {
+                var item = equipped(slot);
+                _wornId.TryGetValue(slot, out var current);
+                if (current == item?.id) continue;
+                if (_worn.TryGetValue(slot, out var old))
+                {
+                    foreach (var go in old) DestroyImmediate(go);
+                    _worn.Remove(slot);
+                }
+                _wornId[slot] = item?.id;
+                if (item != null) _worn[slot] = BuildArmor(slot, ParseColor(item.color), ParseColor(item.trim));
+            }
+            RefreshRenderers();
+        }
+
+        static Color ParseColor(string html) => ColorUtility.TryParseHtmlString(html, out var c) ? c : Color.gray;
+
+        // 몸의 도형보다 조금 크게 덧씌운다. 팔다리에 붙인 것은 함께 움직인다.
+        List<GameObject> BuildArmor(string slot, Color color, Color trim)
+        {
+            var parts = new List<GameObject>();
+            var root = transform.Find("Model");
+            void Add(Transform parent, PrimitiveType type, Vector3 pos, Vector3 scale, Color c)
+                => parts.Add(Part(parent, type, "Armor_" + slot, pos, scale, c).gameObject);
+            switch (slot)
+            {
+                case "CAP":
+                    Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.22f, -0.02f), new Vector3(0.86f, 0.5f, 0.84f), color);
+                    Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.17f, -0.02f), new Vector3(0.87f, 0.035f, 0.85f), trim);
+                    Add(_head, PrimitiveType.Cube, new Vector3(0f, 0.16f, 0.41f), new Vector3(0.46f, 0.05f, 0.2f), trim);
+                    break;
+                case "CLOTHES":
+                    Add(root, PrimitiveType.Cube, new Vector3(0f, 0f, 0f), new Vector3(0.66f, 0.51f, 0.44f), color);
+                    Add(root, PrimitiveType.Cube, new Vector3(0f, 0f, 0.225f), new Vector3(0.05f, 0.5f, 0.02f), trim);
+                    Add(root, PrimitiveType.Cube, new Vector3(0f, 0.25f, 0f), new Vector3(0.4f, 0.07f, 0.46f), trim);
+                    foreach (var arm in new[] { _armL, _armR })
+                        Add(arm, PrimitiveType.Cube, new Vector3(0f, -0.235f, 0f), new Vector3(0.21f, 0.48f, 0.21f), color);
+                    break;
+                case "PANTS":
+                    foreach (var leg in new[] { _legL, _legR })
+                    {
+                        Add(leg, PrimitiveType.Cube, new Vector3(0f, -0.27f, 0f), new Vector3(0.25f, 0.52f, 0.29f), color);
+                        Add(leg, PrimitiveType.Cube, new Vector3(0f, -0.5f, 0f), new Vector3(0.265f, 0.06f, 0.305f), trim);
+                    }
+                    break;
+                case "SHOES":
+                    foreach (var leg in new[] { _legL, _legR })
+                    {
+                        Add(leg, PrimitiveType.Cube, new Vector3(0f, -0.58f, 0.05f), new Vector3(0.29f, 0.17f, 0.4f), color);
+                        Add(leg, PrimitiveType.Cube, new Vector3(0f, -0.49f, 0f), new Vector3(0.28f, 0.05f, 0.32f), trim);
+                    }
+                    break;
+                case "GLOVES":
+                    foreach (var arm in new[] { _armL, _armR })
+                    {
+                        Add(arm, PrimitiveType.Sphere, HandPos, Vector3.one * 0.24f, color);
+                        Add(arm, PrimitiveType.Cylinder, HandPos + new Vector3(0f, 0.11f, 0f), new Vector3(0.23f, 0.045f, 0.23f), trim);
+                    }
+                    break;
+            }
+            return parts;
+        }
+
+        /// <summary>모양이 바뀌면 깜빡임에 쓰는 목록을 다시 모은다.</summary>
+        void RefreshRenderers()
+        {
             _all = transform.Find("Model").GetComponentsInChildren<Renderer>();
             foreach (var r in _all) r.enabled = _shown;
         }
