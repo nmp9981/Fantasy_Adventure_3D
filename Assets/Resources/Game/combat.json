@@ -11,5 +11,8 @@
   "knockbackSeconds": 0.12,
   "hitStunSeconds": 0.3,
   "mesoPickupRadius": 1.0,
-  "mesoLifetime": 60
+  "mesoLifetime": 60,
+  "damagePerDefense": 0.08,
+  "unarmedRange": 1.6,
+  "unarmedPower": 0.5
 }

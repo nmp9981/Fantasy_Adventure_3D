@@ -4,7 +4,7 @@ using Fantasy.Combat;
 
 namespace Fantasy.Player
 {
-    /// <summary>왼쪽 Ctrl 로 기본 공격(누르고 있으면 쿨다운마다 반복). 근접은 전방 부채꼴, 원거리는 투사체(closeRange 안의 적은 휘둘러 친다).</summary>
+    /// <summary>왼쪽 Ctrl 로 기본 공격(누르고 있으면 쿨다운마다 반복). 근접은 전방 부채꼴, 원거리는 투사체(closeRange 안의 적은 휘둘러 친다). 무기를 벗으면 주먹으로 친다.</summary>
     // 주의: [RequireComponent(typeof(PlayerStats))] 를 붙이지 않는다. 장면 로드 순서에 따라 PlayerStats 가
     // 자동으로 하나 더 생겨, 이 스크립트가 직업이 정해지지 않은 쪽을 참조하게 되는 문제가 있었다.
     public class PlayerCombat : MonoBehaviour
@@ -40,31 +40,35 @@ namespace Fantasy.Player
 
             GetComponent<HumanoidModel>()?.PlayAttack();
             Color col = Fx.Parse(a.fxColor);
+            string weapon = _s.WeaponKind;
+            if (weapon == null) { Strike(CombatRules.Values.unarmedRange, a.hitHeight, col); return true; }
             if (a.closeRange > 0f && SwingAtClose(a, col)) return true;   // 붙은 적은 던지지 않고 휘둘러 친다
             if (a.ranged)
             {
                 Vector3 muzzle = transform.position + transform.forward * 0.9f;
                 // 활은 화살, 아대는 표창을 한 발 던진다. 나머지는 빛 구슬.
-                string kind = _s.Class.weapon?.kind;
-                var shape = kind == "bow" ? Projectile.Shape.Arrow : kind == "claw" ? Projectile.Shape.Shuriken : Projectile.Shape.Orb;
+                var shape = weapon == "bow" ? Projectile.Shape.Arrow : weapon == "claw" ? Projectile.Shape.Shuriken : Projectile.Shape.Orb;
                 if (shape == Projectile.Shape.Orb) Fx.Burst(muzzle, col, 1.2f);
                 else muzzle += Vector3.up * 0.2f;
                 Projectile.Spawn(muzzle, transform.forward, a.range, _s.AttackDamage(), _s, col, false, shape);
             }
-            else
-            {
-                Fx.Slash(transform.position, transform.forward, a.range, a.hitHeight, col);
-                foreach (var e in Enemy.All.ToArray())
-                {
-                    if (e.Dead) continue;
-                    Vector3 to = e.transform.position - transform.position;
-                    float dy = to.y; to.y = 0;
-                    if (Mathf.Abs(dy) <= a.hitHeight * 0.5f && to.magnitude <= a.range
-                        && Vector3.Angle(transform.forward, to) <= 70f)
-                        e.Hit(_s.AttackDamage(), _s);
-                }
-            }
+            else Strike(a.range, a.hitHeight, col);
             return true;
+        }
+
+        /// <summary>전방 부채꼴의 적을 친다.</summary>
+        void Strike(float range, float hitHeight, Color col)
+        {
+            Fx.Slash(transform.position, transform.forward, range, hitHeight, col);
+            foreach (var e in Enemy.All.ToArray())
+            {
+                if (e.Dead) continue;
+                Vector3 to = e.transform.position - transform.position;
+                float dy = to.y; to.y = 0;
+                if (Mathf.Abs(dy) <= hitHeight * 0.5f && to.magnitude <= range
+                    && Vector3.Angle(transform.forward, to) <= 70f)
+                    e.Hit(_s.AttackDamage(), _s);
+            }
         }
 
         /// <summary>앞쪽에 틈이 closeRange 이하인 적이 있으면 휘둘러 치고 true.</summary>

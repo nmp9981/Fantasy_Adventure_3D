@@ -28,6 +28,11 @@ namespace Fantasy.Combat
             public float mesoPickupRadius = 1.0f;
             /// <summary>줍지 않은 메소가 사라지기까지의 시간(초).</summary>
             public float mesoLifetime = 60f;
+            /// <summary>물리방어력 1 이 줄여 주는 받는 피해. 줄인 뒤에도 피해는 1 이상이다.</summary>
+            public float damagePerDefense = 0.08f;
+            /// <summary>무기를 벗었을 때 주먹 공격의 사거리(m)와 위력 배율.</summary>
+            public float unarmedRange = 1.6f;
+            public float unarmedPower = 0.5f;
         }
 
         static Data _data;

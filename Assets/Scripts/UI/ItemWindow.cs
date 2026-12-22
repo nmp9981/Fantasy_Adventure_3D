@@ -1,10 +1,11 @@
 using UnityEngine;
+using Fantasy.Player;
 
 namespace Fantasy.UI
 {
     /// <summary>
     /// I 키로 여닫는 아이템창. 위에서부터 제목, 장비·소비·기타 탭, 가로 4 × 세로 6 칸, 소지 메소.
-    /// 아직 아이템을 얻는 기능이 없어 칸은 비어 있다.
+    /// 장비 탭에는 가방의 장비가 보이고, 더블클릭하면 착용한다. 소비 탭의 물약은 더블클릭하면 마신다. 기타는 아직 비어 있다.
     /// </summary>
     public static class ItemWindow
     {
@@ -48,7 +49,7 @@ namespace Fantasy.UI
             }
         }
 
-        public static void Draw(float screenWidth, bool skillOpen, long meso)
+        public static void Draw(float screenWidth, bool skillOpen, PlayerStats player)
         {
             EnsureStyles();
             var panel = PanelRect(screenWidth, skillOpen);
@@ -75,12 +76,27 @@ namespace Fantasy.UI
                 Fill(slot, Hex("#d6d8c8"));
                 Fill(new Rect(slot.x + 3, slot.y + 3, slot.width - 6, slot.height - 6), Hex("#edeedd"));
             }
+            // 착용하면 목록이 바뀌므로, 다 그린 뒤 한 번만 처리한다.
+            int wear = -1;
+            for (int i = 0; Tab == 0 && i < player.Bag.Count && i < Columns * Rows; i++)
+                if (ItemUi.Slot(SlotRect(panel, i), player.Bag[i].icon, player.Bag[i].Describe())) wear = i;
+            if (wear >= 0) player.Equip(wear);
+
+            int drink = -1;
+            for (int i = 0; Tab == 1 && i < player.Potions.Count && i < Columns * Rows; i++)
+            {
+                var slot = SlotRect(panel, i);
+                var stack = player.Potions[i];
+                if (ItemUi.Slot(slot, stack.data.icon, stack.data.Describe())) drink = i;
+                GUI.Label(new Rect(slot.x, slot.yMax - 22, slot.width - 5, 20), stack.count.ToString(), _money);
+            }
+            if (drink >= 0) player.UsePotion(drink);
 
             float footY = panel.yMax - 46;
             if (Coin != null) GUI.DrawTexture(new Rect(x + 6, footY + 4, 32, 32), Coin);
             var box = new Rect(x + 46, footY + 4, w - 108, 32);
             Fill(box, Color.white);
-            GUI.Label(new Rect(box.x, box.y, box.width - 10, box.height), meso.ToString("N0"), _money);
+            GUI.Label(new Rect(box.x, box.y, box.width - 10, box.height), player.Meso.ToString("N0"), _money);
             GUI.Label(new Rect(box.xMax + 6, box.y, 52, box.height), "메소", _unit);
         }
 

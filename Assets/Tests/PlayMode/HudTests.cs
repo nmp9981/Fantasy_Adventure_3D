@@ -291,7 +291,7 @@ namespace Fantasy.Tests
                 foreach (var other in rects) Assert.IsFalse(r.Overlaps(other), slot.label);
                 rects.Add(r);
             }
-            foreach (var kind in new[] { "sword", "wand", "bow", "claw" }) Assert.IsNotNull(EquipWindow.WeaponIcon(kind), kind);
+            foreach (var kind in new[] { "sword", "wand", "bow", "claw" }) Assert.IsNotNull(ItemUi.Icon("weapon_" + kind), kind);
             Assert.IsFalse(panel.Overlaps(new Rect(10, 10, 450 * 1024f / 1080f, 330 * 1024f / 1080f)), "미니맵을 가리면 안 된다");
         }
 
@@ -377,6 +377,11 @@ namespace Fantasy.Tests
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.E)); yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
             yield return Capture(dir, "equip.png");
+            s.Equip(0); s.Equip(0); s.Equip(0);
+            yield return Capture(dir, "worn.png");
+            ItemWindow.Tab = 1;
+            yield return Capture(dir, "potion.png");
+            ItemWindow.Tab = 0;
             foreach (var key in new[] { Key.S, Key.K, Key.I, Key.E })
             {
                 InputSystem.QueueStateEvent(kb, new KeyboardState(key)); yield return null;

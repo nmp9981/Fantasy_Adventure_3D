@@ -20,6 +20,15 @@ namespace Fantasy.Data
         /// <summary>스킬 슬롯별로 올린 횟수. 남은 스킬 포인트는 레벨로 계산한다.</summary>
         public int[] skillUps = new int[0];
         public long meso;
+        /// <summary>장비를 저장했는가. 장비가 없던 예전 저장이면 false 라서 처음 장비를 준다.</summary>
+        public bool hasItems;
+        /// <summary>가방의 장비 id 와 착용 중인 장비 id.</summary>
+        public string[] bag = new string[0];
+        public string[] equipped = new string[0];
+        /// <summary>물약을 저장했는가. 물약이 없던 예전 저장이면 false 라서 처음 물약을 준다.</summary>
+        public bool hasPotions;
+        public string[] potions = new string[0];
+        public int[] potionCounts = new int[0];
         /// <summary>저장한 맵 id(forest, plateau). 비어 있으면 지금 맵에서 이어받는다.</summary>
         public string mapId = "";
         public float posX, posY, posZ;

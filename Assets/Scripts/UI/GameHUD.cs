@@ -83,9 +83,10 @@ namespace Fantasy.UI
             DrawSkillBar(W);
             if (MiniMapOpen) MiniMap.Draw(player);
             if (EquipOpen) EquipWindow.Draw(player, MiniMapOpen);
-            if (ItemOpen) ItemWindow.Draw(W, SkillOpen, player.Meso);
+            if (ItemOpen) ItemWindow.Draw(W, SkillOpen, player);
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
+            ItemUi.DrawTooltip();
 
             if (player.Dead)
             {

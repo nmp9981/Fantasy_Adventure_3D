@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Fantasy.Data;
 
@@ -20,6 +21,125 @@ namespace Fantasy.Player
         int _apStr, _apDex, _apInt, _apLuk;
         int[] _skillUps = new int[0];
 
+        public ItemDatabase Items { get; private set; }
+        readonly List<ItemData> _bag = new List<ItemData>();
+        readonly Dictionary<string, ItemData> _equipped = new Dictionary<string, ItemData>();
+
+        /// <summary>가방에 든(착용하지 않은) 장비.</summary>
+        public IReadOnlyList<ItemData> Bag => _bag;
+        /// <summary>slot("WEAPON", "CAP" …)에 착용 중인 장비. 없으면 null.</summary>
+        public ItemData Equipped(string slot) => _equipped.TryGetValue(slot, out var item) ? item : null;
+        /// <summary>착용 중인 무기의 모양. 무기를 벗었으면 null.</summary>
+        public string WeaponKind => Equipped("WEAPON") != null ? Class.weapon?.kind : null;
+
+        public int Defense => Sum(i => i.defense);
+        public int MagicDefense => Sum(i => i.magicDefense);
+        public int EquipAttack => Sum(i => i.attack);
+        public int EquipMagicAttack => Sum(i => i.magicAttack);
+
+        int Sum(System.Func<ItemData, int> value)
+        {
+            int total = 0;
+            foreach (var item in _equipped.Values) total += value(item);
+            return total;
+        }
+
+        /// <summary>가방의 index 번째 장비를 착용한다. 같은 부위에 입고 있던 것은 그 자리로 돌아온다.</summary>
+        public bool Equip(int index)
+        {
+            if (!Ready || Dead || index < 0 || index >= _bag.Count) return false;
+            var item = _bag[index];
+            if (!item.Fits(Class.id)) return false;
+            var old = Equipped(item.slot);
+            _equipped[item.slot] = item;
+            if (old != null) _bag[index] = old; else _bag.RemoveAt(index);
+            OnEquipmentChanged();
+            return true;
+        }
+
+        /// <summary>slot 의 장비를 벗어 가방에 넣는다. 가방이 가득 차면 벗지 않는다.</summary>
+        public bool Unequip(string slot)
+        {
+            var item = Equipped(slot);
+            if (!Ready || Dead || item == null || _bag.Count >= Items.bagSize) return false;
+            _equipped.Remove(slot);
+            _bag.Add(item);
+            OnEquipmentChanged();
+            return true;
+        }
+
+        void OnEquipmentChanged()
+        {
+            RefreshStats();
+            GetComponent<HumanoidModel>()?.Equip(WeaponKind);
+        }
+
+        /// <summary>처음 장비: 직업 무기는 착용하고, 방어구는 가방에 넣는다.</summary>
+        void GiveStartItems()
+        {
+            _bag.Clear(); _equipped.Clear();
+            var weapon = Items.items.Find(i => i.slot == "WEAPON" && i.classId == Class.id);
+            if (weapon != null) _equipped["WEAPON"] = weapon;
+            foreach (var id in Items.startArmor)
+            {
+                var item = Items.Find(id);
+                if (item != null) _bag.Add(item);
+            }
+        }
+
+        void LoadItems(PlayerSave s)
+        {
+            if (!s.hasItems) { GiveStartItems(); return; }
+            _bag.Clear(); _equipped.Clear();
+            foreach (var id in s.equipped ?? new string[0])
+            {
+                var item = Items.Find(id);
+                if (item != null && item.Fits(Class.id) && Equipped(item.slot) == null) _equipped[item.slot] = item;
+            }
+            foreach (var id in s.bag ?? new string[0])
+            {
+                var item = Items.Find(id);
+                if (item != null && _bag.Count < Items.bagSize) _bag.Add(item);
+            }
+        }
+
+        readonly List<PotionStack> _potions = new List<PotionStack>();
+        /// <summary>가방의 물약. 다 마신 칸은 없어진다.</summary>
+        public IReadOnlyList<PotionStack> Potions => _potions;
+
+        /// <summary>index 번째 물약을 하나 마신다. 채울 것이 없으면(가득 참) 마시지 않는다.</summary>
+        public bool UsePotion(int index)
+        {
+            if (!Ready || Dead || index < 0 || index >= _potions.Count) return false;
+            var stack = _potions[index];
+            bool needHp = stack.data.hp > 0 && Hp < MaxHp, needMp = stack.data.mp > 0 && Mp < MaxMp;
+            if (!needHp && !needMp) return false;
+            Hp = Mathf.Min(MaxHp, Hp + stack.data.hp);
+            Mp = Mathf.Min(MaxMp, Mp + stack.data.mp);
+            if (--stack.count <= 0) _potions.RemoveAt(index);
+            Fantasy.Combat.Fx.Burst(transform.position + Vector3.up * 0.4f,
+                needHp ? new Color(1f, 0.45f, 0.45f) : new Color(0.45f, 0.65f, 1f), 1.4f);
+            return true;
+        }
+
+        void GiveStartPotions()
+        {
+            _potions.Clear();
+            foreach (var data in Items.potions)
+                if (data.startCount > 0) _potions.Add(new PotionStack { data = data, count = data.startCount });
+        }
+
+        void LoadPotions(PlayerSave s)
+        {
+            if (!s.hasPotions) { GiveStartPotions(); return; }
+            _potions.Clear();
+            for (int i = 0; s.potions != null && s.potionCounts != null && i < s.potions.Length && i < s.potionCounts.Length; i++)
+            {
+                var data = Items.FindPotion(s.potions[i]);
+                if (data != null && s.potionCounts[i] > 0) _potions.Add(new PotionStack { data = data, count = s.potionCounts[i] });
+            }
+        }
+
         /// <summary>가지고 있는 메소.</summary>
         public long Meso { get; private set; }
 
@@ -38,6 +158,7 @@ namespace Fantasy.Player
         {
             Db = ClassDatabase.Load();
             Exp = ExpTable.Load(Db.maxLevel);
+            Items = ItemDatabase.Load();
         }
 
         /// <summary>입력한 이름을 다듬는다. 앞뒤 공백을 없애고 길이를 제한하며, 비면 DefaultName.</summary>
@@ -56,6 +177,8 @@ namespace Fantasy.Player
             _apStr = _apDex = _apInt = _apLuk = 0;
             _skillUps = new int[Class.skills.Count];
             Meso = 0;
+            GiveStartItems();
+            GiveStartPotions();
             Recalc(true);
         }
 
@@ -89,6 +212,8 @@ namespace Fantasy.Player
                 _skillUps[i] = Mathf.Clamp(s.skillUps[i], 0, Mathf.Min(sp, Db.skillMaxLevel - 1));
                 sp -= _skillUps[i];
             }
+            LoadItems(s);
+            LoadPotions(s);
             Recalc(true);
             Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
             var cc = GetComponent<CharacterController>();
@@ -105,6 +230,12 @@ namespace Fantasy.Player
                 apStr = _apStr, apDex = _apDex, apInt = _apInt, apLuk = _apLuk,
                 skillUps = (int[])_skillUps.Clone(),
                 meso = Meso,
+                hasItems = true,
+                hasPotions = true,
+                potions = _potions.ConvertAll(k => k.data.id).ToArray(),
+                potionCounts = _potions.ConvertAll(k => k.count).ToArray(),
+                bag = _bag.ConvertAll(i => i.id).ToArray(),
+                equipped = new List<ItemData>(_equipped.Values).ConvertAll(i => i.id).ToArray(),
                 mapId = Fantasy.World.MapLoader.Instance != null ? Fantasy.World.MapLoader.Instance.CurrentId : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
                 posX = p.x, posY = p.y, posZ = p.z
             };
@@ -123,7 +254,7 @@ namespace Fantasy.Player
             if (model != null)
             {
                 model.Apply(Fantasy.Combat.Fx.Parse(Class.attack.fxColor));
-                model.Equip(Class.weapon?.kind);
+                model.Equip(WeaponKind);
             }
             if (fill) { Hp = MaxHp; Mp = MaxMp; }
         }
@@ -131,7 +262,8 @@ namespace Fantasy.Player
         void RefreshStats()
         {
             Stats = Class.StatsAt(Level);
-            Stats.str += _apStr; Stats.dex += _apDex; Stats.intel += _apInt; Stats.luk += _apLuk;
+            Stats.str += _apStr + Sum(i => i.str); Stats.dex += _apDex + Sum(i => i.dex);
+            Stats.intel += _apInt + Sum(i => i.intel); Stats.luk += _apLuk + Sum(i => i.luk);
         }
 
         /// <summary>능력치 포인트 1 을 stat("STR", "DEX", "INT", "LUK")에 쓴다. 남은 포인트가 없으면 false.</summary>
@@ -247,7 +379,8 @@ namespace Fantasy.Player
         public void TakeDamage(int dmg)
         {
             if (!Ready || Dead || dmg <= 0 || Invincible) return;
-            int real = Mathf.Max(1, Mathf.RoundToInt(dmg * DamageTakenScale));
+            float reduced = dmg * DamageTakenScale - Defense * Fantasy.Combat.CombatRules.Values.damagePerDefense;
+            int real = Mathf.Max(1, Mathf.RoundToInt(reduced));
             Hp = Mathf.Max(0, Hp - real);
             Fantasy.Combat.DamageText.Show(TextPosition, real, Fantasy.Combat.DamageKind.Hurt);
             if (Hp > 0) _invincibleUntil = Time.time + InvincibleSeconds;
@@ -266,6 +399,12 @@ namespace Fantasy.Player
         /// <summary>기본 공격 한 번의 피해 범위(치명타 제외).</summary>
         public void AttackRange(out int min, out int max) { min = DamageAt(0.9f); max = DamageAt(1.1f); }
 
-        int DamageAt(float roll) => Mathf.Max(1, Mathf.RoundToInt(Class.MainStat(Stats) * Class.attack.power * roll));
+        // 마법 직업은 장비의 마력을, 나머지는 공격력을 주 능력치에 더한다. 무기가 없으면 주먹 위력만 쓴다.
+        int DamageAt(float roll)
+        {
+            int bonus = Class.attack.mainStat == "intel" ? EquipMagicAttack : EquipAttack;
+            float power = WeaponKind != null ? Class.attack.power : Fantasy.Combat.CombatRules.Values.unarmedPower;
+            return Mathf.Max(1, Mathf.RoundToInt((Class.MainStat(Stats) + bonus) * power * roll));
+        }
     }
 }

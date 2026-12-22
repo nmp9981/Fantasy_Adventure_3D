@@ -1,0 +1,19 @@
+{
+  "bagSize": 24,
+  "startArmor": ["cap_leather", "clothes_leather", "pants_leather", "shoes_leather", "gloves_work"],
+  "potions": [
+    {"id": "potion_red", "name": "빨간 물약", "icon": "potion_red", "hp": 50, "mp": 0, "startCount": 30},
+    {"id": "potion_blue", "name": "파란 물약", "icon": "potion_blue", "hp": 0, "mp": 30, "startCount": 30}
+  ],
+  "items": [
+    {"id": "sword_kaal", "name": "카알 대검", "slot": "WEAPON", "classId": "warrior", "icon": "weapon_sword", "attack": 5},
+    {"id": "wand_wood", "name": "우드 완드", "slot": "WEAPON", "classId": "mage", "icon": "weapon_wand", "magicAttack": 7},
+    {"id": "bow_war", "name": "워 보우", "slot": "WEAPON", "classId": "archer", "icon": "weapon_bow", "attack": 5},
+    {"id": "claw_garnier", "name": "가니어", "slot": "WEAPON", "classId": "thief", "icon": "weapon_claw", "attack": 5},
+    {"id": "cap_leather", "name": "가죽 모자", "slot": "CAP", "classId": "", "icon": "armor_cap", "defense": 5, "magicDefense": 3},
+    {"id": "clothes_leather", "name": "가죽 상의", "slot": "CLOTHES", "classId": "", "icon": "armor_clothes", "defense": 10, "magicDefense": 5},
+    {"id": "pants_leather", "name": "가죽 바지", "slot": "PANTS", "classId": "", "icon": "armor_pants", "defense": 8, "magicDefense": 4},
+    {"id": "shoes_leather", "name": "가죽 신발", "slot": "SHOES", "classId": "", "icon": "armor_shoes", "defense": 3, "dex": 2},
+    {"id": "gloves_work", "name": "작업 장갑", "slot": "GLOVES", "classId": "", "icon": "armor_gloves", "defense": 2, "attack": 2}
+  ]
+}
