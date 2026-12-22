@@ -59,7 +59,7 @@ namespace Fantasy.Tests
             Assert.Less(s.transform.position.x, -30f, "숲의 왼쪽으로 돌아온다");
         }
 
-        /// <summary>오른쪽 포탈만 타면 네 맵을 돌아 제자리로, 왼쪽 포탈만 타면 거꾸로 돌아온다.</summary>
+        /// <summary>맵 끝의 포탈 가운데 오른쪽 포탈만 타면 네 맵을 돌아 제자리로, 왼쪽 포탈만 타면 거꾸로 돌아온다.</summary>
         [UnityTest]
         public IEnumerator Maps_FormALoop_InBothDirections()
         {
@@ -73,13 +73,37 @@ namespace Fantasy.Tests
                     yield return new WaitForSeconds(1.1f);
                     Portal door = null;
                     foreach (var p in Object.FindObjectsByType<Portal>(FindObjectsSortMode.None))
-                        if (p.isActiveAndEnabled && (p.transform.position.x > 0) == right) door = p;
+                        if (p.isActiveAndEnabled && Mathf.Abs(p.transform.position.x) > 40f && (p.transform.position.x > 0) == right) door = p;
                     Assert.IsNotNull(door);
                     Assert.AreEqual(next, door.targetMap, $"{FieldHelper.Loader.CurrentId} 의 {(right ? "오른쪽" : "왼쪽")} 포탈");
                     FieldHelper.Teleport(s, door.transform.position + Vector3.up * 1.1f);
                     yield return WaitForMap(next);
                     Assert.AreEqual(right ? -1f : 1f, Mathf.Sign(s.transform.position.x), "들어온 쪽의 반대편 끝에 도착한다");
                 }
+        }
+
+        [UnityTest]
+        public IEnumerator Henesys_SouthWestPortal_GoesToLith_AndBack()
+        {
+            yield return FieldHelper.Open("henesys");
+            var s = Stats; s.StartNew("warrior");
+            var toLith = FieldHelper.PortalIn("Portal_ToLith");
+            Assert.IsNotNull(toLith); Assert.AreEqual("lith", toLith.targetMap);
+            Assert.Less(toLith.transform.position.x, 0f, "서쪽");
+            Assert.Less(toLith.transform.position.z, -2f, "남쪽");
+            Assert.IsFalse(toLith.Contains(s.transform.position));
+
+            yield return new WaitForSeconds(1.1f);
+            FieldHelper.Teleport(s, toLith.transform.position + Vector3.up * 1.1f);
+            yield return WaitForMap("lith");
+            yield return new WaitForSeconds(1.5f);
+            Assert.AreEqual("lith", FieldHelper.Loader.CurrentId, "도착 후 다시 튕기면 안 된다");
+
+            FieldHelper.Teleport(s, FieldHelper.PortalIn("Portal_ToHenesys").transform.position + Vector3.up * 1.1f);
+            yield return WaitForMap("henesys");
+            yield return new WaitForSeconds(1.5f);
+            Assert.AreEqual("henesys", FieldHelper.Loader.CurrentId);
+            Assert.Less(s.transform.position.x, -15f, "헤네시스 서쪽으로 돌아온다");
         }
 
         [UnityTest]

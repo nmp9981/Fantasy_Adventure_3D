@@ -432,6 +432,12 @@ namespace Fantasy.Tests
                 yield return Capture(dir, "mon_" + id + ".png");
             }
 
+            foreach (var (id, x, file) in new[] { ("henesys", -28f, "lith_portal.png"), ("lith", 26f, "lith_east.png"), ("lith", -10f, "lith_ship.png") })
+            {
+                loader.Go(id, new Vector3(x, 1.1f, 0f));
+                yield return new WaitForSeconds(3f);
+                yield return Capture(dir, file);
+            }
             loader.Go("henesys", new Vector3(-8f, 1.1f, 0f));
             yield return new WaitForSeconds(3f);
             foreach (var id in new[] { "mage", "archer", "thief" })

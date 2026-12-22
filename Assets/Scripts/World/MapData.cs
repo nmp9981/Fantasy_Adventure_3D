@@ -15,6 +15,8 @@ namespace Fantasy.World
         public float halfWidth = 46f, halfDepth = 10f;
         /// <summary>처음 시작하는 위치.</summary>
         public float spawnX = -38f, spawnZ = 0f;
+        /// <summary>뒤쪽이 트인 맵(바다 등)에 보이지 않는 벽을 세운다.</summary>
+        public bool backWall;
         public ThemeData theme = new ThemeData();
         /// <summary>상자·구·원기둥으로 만든 지형과 구조물(충돌 여부 지정).</summary>
         public PieceData[] pieces = new PieceData[0];
@@ -124,5 +126,7 @@ namespace Fantasy.World
         /// <summary>도착 맵에서의 시작 위치.</summary>
         public float arrivalX, arrivalY = 1.1f, arrivalZ;
         public string color = "#80E6FF";
+        /// <summary>기둥 없이 바닥에 놓는 낮은 문.</summary>
+        public bool flat;
     }
 }

@@ -974,6 +974,18 @@
  "npcs": [{"name": "잡화점 상인", "x": 0, "z": 2.5}],
  "portals": [
   {
+   "name": "Portal_ToLith",
+   "flat": true,
+   "x": -28,
+   "z": -3,
+   "target": "lith",
+   "label": "리스항구로",
+   "arrivalX": 26,
+   "arrivalY": 1.1,
+   "arrivalZ": 1,
+   "color": "#4FD0FF"
+  },
+  {
    "name": "Portal_ToForest",
    "x": 44,
    "z": 0,

@@ -5,7 +5,7 @@ namespace Fantasy.World
     /// <summary>포탈 모양을 코드로 만든다: 서로 반대로 도는 빛 타원 두 겹, 바닥 고리, 돌 문틀, 떠다니는 빛 알갱이.</summary>
     public static class PortalVisual
     {
-        public static Portal Create(Transform parent, MapMaterials mats, Material toonBase, Material fxBase, string name, Vector3 pos, Color color)
+        public static Portal Create(Transform parent, MapMaterials mats, Material toonBase, Material fxBase, string name, Vector3 pos, Color color, bool flat = false)
         {
             Material Glow(Color c)
             {
@@ -35,6 +35,26 @@ namespace Fantasy.World
                 Object.DestroyImmediate(g.GetComponent<Collider>());
                 g.GetComponent<MeshRenderer>().sharedMaterial = m;
                 return g.transform;
+            }
+
+            // 카메라 쪽에 둔 문은 화면을 가리지 않게 바닥 고리, 비치는 빛기둥, 빛 알갱이만 만든다.
+            if (flat)
+            {
+                portal.halfExtents = new Vector3(1.4f, 2.4f, 1.2f);
+                Part(PrimitiveType.Cylinder, "Ring", new Vector3(0, 0.06f, 0), new Vector3(3f, 0.02f, 3f), outer);
+                Part(PrimitiveType.Cylinder, "RingInner", new Vector3(0, 0.09f, 0), new Vector3(1.9f, 0.02f, 1.9f), soft);
+                Part(PrimitiveType.Cylinder, "Core", new Vector3(0, 0.12f, 0), new Vector3(0.9f, 0.02f, 0.9f), inner);
+                // 화면 아래에 가려지지 않게, 뒤가 비치는 빛기둥을 세운다.
+                Part(PrimitiveType.Cylinder, "Beam", new Vector3(0, 1.3f, 0), new Vector3(1.3f, 1.2f, 1.3f), Glow(new Color(color.r, color.g, color.b, 0.09f)));
+                Part(PrimitiveType.Cylinder, "BeamCore", new Vector3(0, 1.0f, 0), new Vector3(0.4f, 0.9f, 0.4f), Glow(new Color(color.r, color.g, color.b, 0.12f)));
+                var low = new Transform[8];
+                for (int i = 0; i < low.Length; i++)
+                {
+                    float a = i * Mathf.PI / 4f;
+                    low[i] = Part(PrimitiveType.Sphere, "Spark", new Vector3(Mathf.Cos(a) * 1.1f, 0.7f + (i % 4) * 0.55f, Mathf.Sin(a) * 1.1f), Vector3.one * 0.18f, inner);
+                }
+                portal.sparks = low;
+                return portal;
             }
 
             portal.swirl = Part(PrimitiveType.Sphere, "Swirl", new Vector3(0, 1.8f, 0), new Vector3(2.4f, 3.6f, 0.12f), outer);

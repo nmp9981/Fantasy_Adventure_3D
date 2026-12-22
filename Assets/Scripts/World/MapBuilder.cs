@@ -107,6 +107,11 @@ namespace Fantasy.World
             wall.transform.SetParent(c.root, false);
             var bc = wall.AddComponent<BoxCollider>();
             bc.center = new Vector3(0, 5, -(c.data.halfDepth + 1f)); bc.size = new Vector3(100, 10, 1);
+            if (!c.data.backWall) return;
+            var back = new GameObject("InvisibleWall_Back");
+            back.transform.SetParent(c.root, false);
+            var bb = back.AddComponent<BoxCollider>();
+            bb.center = new Vector3(0, 5, c.data.halfDepth + 1f); bb.size = new Vector3(100, 10, 1);
         }
 
         // ── 모양(반복 포함) ──
@@ -258,7 +263,7 @@ namespace Fantasy.World
             foreach (var p in c.data.portals)
             {
                 var color = Hex(p.color, new Color(0.5f, 0.9f, 1f));
-                var portal = PortalVisual.Create(c.root, c.mats, c.toon, c.fx, p.name, new Vector3(p.x, 0f, p.z), color);
+                var portal = PortalVisual.Create(c.root, c.mats, c.toon, c.fx, p.name, new Vector3(p.x, 0f, p.z), color, p.flat);
                 portal.targetMap = p.target; portal.label = p.label;
                 portal.arrival = new Vector3(p.arrivalX, p.arrivalY, p.arrivalZ);
             }
