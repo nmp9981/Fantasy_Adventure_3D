@@ -209,7 +209,7 @@ namespace Fantasy.Tests
             var s = go.AddComponent<Fantasy.Player.PlayerStats>();
             yield return null;
 
-            Assert.IsNotNull(SkillWindow.Icon("skill_book"));
+            for (int tab = 0; tab < 5; tab++) Assert.IsNotNull(SkillWindow.Book(tab), "book_" + tab);
             foreach (var c in s.Db.classes)
             {
                 Assert.AreEqual(4, c.skills.Count, c.id);
@@ -294,6 +294,9 @@ namespace Fantasy.Tests
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.K)); yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
             yield return Capture(dir, "skill.png");
+            SkillWindow.Tab = 4;
+            yield return Capture(dir, "skill_tab4.png");
+            SkillWindow.Tab = 1;
             InputSystem.RemoveDevice(kb);
         }
 

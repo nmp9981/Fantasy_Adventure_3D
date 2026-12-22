@@ -16,7 +16,13 @@ namespace Fantasy.UI
         static readonly Color Frame = Hex("#8a9db8"), Gray = Hex("#e4e4e4"), Red = Hex("#c3141c"), Navy = Hex("#353347");
         static readonly Color Orange = Hex("#e07a18"), RowBlue = Hex("#cfe0ef"), IconBox = Hex("#dadada"), Ink = Hex("#202020");
         static readonly Dictionary<string, Texture2D> Icons = new Dictionary<string, Texture2D>();
-        static GUIStyle _title, _tab, _name, _row, _small, _point;
+        static GUIStyle _title, _tab, _name, _row, _small, _point, _empty;
+
+        /// <summary>고른 탭. 0 은 초보자, 1~4 는 1~4차. 지금 스킬이 있는 탭은 1 뿐이다.</summary>
+        public static int Tab = 1;
+
+        /// <summary>탭마다 다른 스킬북 아이콘.</summary>
+        public static Texture2D Book(int tab) => Icon("book_" + tab);
 
         public static float Height(int skillCount) => TitleH + TabH + BookH + skillCount * RowH + 10f + FootH;
 
@@ -46,17 +52,18 @@ namespace Fantasy.UI
             GUI.Label(new Rect(x + 10, y, w - 10, TitleH - 10), "SKILL INVENTORY", _title);
             y += TitleH - 6;
 
-            // 전직 단계 탭. 지금은 전직이 없어 I 만 쓴다.
+            // 전직 단계 탭. 누르면 그 단계의 스킬북과 목록을 보여준다.
             Fill(new Rect(x, y, w, TabH), Gray);
-            string[] tabs = { "•", "I", "II", "III", "IV" };
+            string[] tabs = { "0", "I", "II", "III", "IV" };
             // 탭 5개를 합친 너비가 아래 스킬 칸(좌우 6 여백)과 같다.
             const float gap = 3f;
             float tabW = (w - 12 - gap * (tabs.Length - 1)) / tabs.Length;
             for (int i = 0; i < tabs.Length; i++)
             {
                 var t = new Rect(x + 6 + i * (tabW + gap), y + 5, tabW, TabH - 5);
-                Fill(t, i == 1 ? Red : Hex("#8d97a8"));
+                Fill(t, i == Tab ? Red : Hex("#8d97a8"));
                 GUI.Label(t, tabs[i], _tab);
+                if (GUI.Button(t, GUIContent.none, GUIStyle.none)) Tab = i;
             }
             y += TabH;
             Fill(new Rect(x, y, w, 4), Red);
@@ -67,14 +74,18 @@ namespace Fantasy.UI
             var plate = new Rect(slot.xMax - 6, y + 17, w - 80, 50);
             Fill(plate, Orange);
             Fill(new Rect(plate.x + 3, plate.y + 8, plate.width - 6, plate.height - 16), Navy);
-            GUI.Label(plate, p.Class.name + "의 기술", _name);
+            string plateText = Tab == 1 ? p.Class.name + "의 기술" : Tab == 0 ? "초보자의 기술" : Tab + "차 전직 기술";
+            GUI.Label(plate, plateText, _name);
             Fill(slot, IconBox);
-            var book = Icon("skill_book");
+            var book = Book(Tab);
             if (book != null) GUI.DrawTexture(new Rect(slot.x + 6, slot.y + 2, 52, 60), book);
             y += BookH;
 
             Fill(new Rect(x, y, w, skills.Count * RowH + 10), Color.white);
-            for (int i = 0; i < skills.Count; i++) Row(p, i, new Rect(x + 6, y + 6 + i * RowH, w - 12, RowH - 6));
+            if (Tab == 1)
+                for (int i = 0; i < skills.Count; i++) Row(p, i, new Rect(x + 6, y + 6 + i * RowH, w - 12, RowH - 6));
+            else
+                GUI.Label(new Rect(x + 6, y + 30, w - 12, 30), "아직 배울 수 있는 기술이 없습니다", _empty);
             y += skills.Count * RowH + 10;
 
             var foot = new Rect(x, y, w, panel.yMax - y - 6);
@@ -124,6 +135,7 @@ namespace Fantasy.UI
             _row = Style(18, TextAnchor.MiddleLeft, Ink);
             _small = Style(14, TextAnchor.MiddleLeft, Hex("#4a5568"));
             _point = Style(19, TextAnchor.MiddleCenter, Ink);
+            _empty = Style(15, TextAnchor.MiddleCenter, Hex("#4a5568"));
         }
 
         static GUIStyle Style(int size, TextAnchor anchor, Color color)
