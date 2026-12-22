@@ -18,6 +18,7 @@ namespace Fantasy.Player
         public long CurExp;
         public int Hp, Mp;
         int _apStr, _apDex, _apInt, _apLuk;
+        int[] _skillUps = new int[0];
         /// <summary>아직 나눠 주지 않은 능력치 포인트.</summary>
         public int AbilityPoints => Db.apPerLevel * (Level - 1) - (_apStr + _apDex + _apInt + _apLuk);
         public bool Ready => Class != null;
@@ -45,6 +46,7 @@ namespace Fantasy.Player
             Class = Db.Find(classId);
             Level = 1; CurExp = 0;
             _apStr = _apDex = _apInt = _apLuk = 0;
+            _skillUps = new int[Class.skills.Count];
             Recalc(true);
         }
 
@@ -70,6 +72,13 @@ namespace Fantasy.Player
             int left = Db.apPerLevel * (Level - 1);
             int Take(int v) { int t = Mathf.Clamp(v, 0, left); left -= t; return t; }
             _apStr = Take(s.apStr); _apDex = Take(s.apDex); _apInt = Take(s.apInt); _apLuk = Take(s.apLuk);
+            _skillUps = new int[Class.skills.Count];
+            int sp = Db.skillPointsPerLevel * (Level - 1);
+            for (int i = 0; s.skillUps != null && i < _skillUps.Length && i < s.skillUps.Length; i++)
+            {
+                _skillUps[i] = Mathf.Clamp(s.skillUps[i], 0, Mathf.Min(sp, Db.skillMaxLevel - 1));
+                sp -= _skillUps[i];
+            }
             Recalc(true);
             Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
             var cc = GetComponent<CharacterController>();
@@ -84,6 +93,7 @@ namespace Fantasy.Player
             {
                 classId = Class.id, name = CharacterName, level = Level, exp = CurExp, hp = Hp, mp = Mp,
                 apStr = _apStr, apDex = _apDex, apInt = _apInt, apLuk = _apLuk,
+                skillUps = (int[])_skillUps.Clone(),
                 mapId = Fantasy.World.MapLoader.Instance != null ? Fantasy.World.MapLoader.Instance.CurrentId : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
                 posX = p.x, posY = p.y, posZ = p.z
             };
@@ -136,6 +146,36 @@ namespace Fantasy.Player
             int used = 0;
             while (AddStat(Class.autoAp[used % Class.autoAp.Count])) used++;
             return used;
+        }
+
+        /// <summary>아직 쓰지 않은 스킬 포인트.</summary>
+        public int SkillPoints
+        {
+            get
+            {
+                int left = Db.skillPointsPerLevel * (Level - 1);
+                foreach (int u in _skillUps) left -= u;
+                return left;
+            }
+        }
+
+        /// <summary>슬롯 i 스킬의 레벨(1부터).</summary>
+        public int SkillLevel(int i) => i >= 0 && i < _skillUps.Length ? 1 + _skillUps[i] : 1;
+
+        /// <summary>스킬 레벨을 반영한 위력 배율.</summary>
+        public float SkillPower(int i) => Class.skills[i].power * (1f + Db.skillPowerPerLevel * (SkillLevel(i) - 1));
+
+        /// <summary>슬롯 i 를 올릴 수 있는가: 포인트가 있고, 해금됐고, 상한 전이어야 한다.</summary>
+        public bool CanRaiseSkill(int i) =>
+            Ready && !Dead && i >= 0 && i < _skillUps.Length && SkillPoints > 0
+            && Level >= Class.skills[i].unlockLevel && SkillLevel(i) < Db.skillMaxLevel;
+
+        /// <summary>스킬 포인트 1 로 슬롯 i 의 레벨을 올린다.</summary>
+        public bool RaiseSkill(int i)
+        {
+            if (!CanRaiseSkill(i)) return false;
+            _skillUps[i]++;
+            return true;
         }
 
         public void AddExp(long gain)

@@ -101,6 +101,12 @@ namespace Fantasy.Data
         public int maxLevel = 100;
         /// <summary>레벨이 1 오를 때마다 받는 능력치 포인트.</summary>
         public int apPerLevel = 5;
+        /// <summary>레벨이 1 오를 때마다 받는 스킬 포인트.</summary>
+        public int skillPointsPerLevel = 3;
+        /// <summary>스킬 레벨의 상한. 모든 스킬은 1 에서 시작한다.</summary>
+        public int skillMaxLevel = 20;
+        /// <summary>스킬 레벨이 1 오를 때마다 늘어나는 위력 비율(0.05 = 5%).</summary>
+        public float skillPowerPerLevel = 0.05f;
         public List<ClassData> classes;
 
         /// <summary>Resources/Game/classes.json 을 읽는다.</summary>

@@ -41,7 +41,7 @@ namespace Fantasy.Player
 
             GetComponent<HumanoidModel>()?.PlayAttack();
             Color col = Fx.Parse(sk.fxColor);
-            int dmg = Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * sk.power));
+            int dmg = Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * _s.SkillPower(i)));
 
             if (sk.type == "burst")
             {

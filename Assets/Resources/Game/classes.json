@@ -1,6 +1,9 @@
 {
   "maxLevel": 100,
   "apPerLevel": 5,
+  "skillPointsPerLevel": 3,
+  "skillMaxLevel": 20,
+  "skillPowerPerLevel": 0.05,
   "classes": [
     {
       "id": "warrior",
@@ -70,6 +73,34 @@
           "range": 9,
           "pierce": true,
           "fxColor": "#ffcf4a"
+        },
+        {
+          "id": "whirl_slash",
+          "name": "회오리 베기",
+          "key": "C",
+          "unlockLevel": 3,
+          "mpCost": 16,
+          "cooldown": 8,
+          "type": "burst",
+          "power": 2.2,
+          "radius": 5.0,
+          "range": 0,
+          "pierce": false,
+          "fxColor": "#ffb13c"
+        },
+        {
+          "id": "sword_aura",
+          "name": "검기 발산",
+          "key": "V",
+          "unlockLevel": 4,
+          "mpCost": 20,
+          "cooldown": 10,
+          "type": "shot",
+          "power": 2.6,
+          "radius": 0,
+          "range": 12,
+          "pierce": true,
+          "fxColor": "#ffe27a"
         }
       ]
     },
@@ -141,6 +172,34 @@
           "range": 16,
           "pierce": true,
           "fxColor": "#9be8ff"
+        },
+        {
+          "id": "thunder_fall",
+          "name": "번개 낙하",
+          "key": "C",
+          "unlockLevel": 3,
+          "mpCost": 18,
+          "cooldown": 8,
+          "type": "burst",
+          "power": 2.1,
+          "radius": 6.0,
+          "range": 0,
+          "pierce": false,
+          "fxColor": "#ffe95a"
+        },
+        {
+          "id": "fire_orb",
+          "name": "화염구",
+          "key": "V",
+          "unlockLevel": 4,
+          "mpCost": 22,
+          "cooldown": 10,
+          "type": "shot",
+          "power": 2.5,
+          "radius": 0,
+          "range": 15,
+          "pierce": true,
+          "fxColor": "#ff7a2e"
         }
       ]
     },
@@ -208,6 +267,34 @@
           "range": 18,
           "pierce": true,
           "fxColor": "#d4ff6a"
+        },
+        {
+          "id": "burst_arrow",
+          "name": "폭발 화살",
+          "key": "C",
+          "unlockLevel": 3,
+          "mpCost": 15,
+          "cooldown": 8,
+          "type": "burst",
+          "power": 2.0,
+          "radius": 6.0,
+          "range": 0,
+          "pierce": false,
+          "fxColor": "#ffa03c"
+        },
+        {
+          "id": "storm_arrow",
+          "name": "폭풍 화살",
+          "key": "V",
+          "unlockLevel": 4,
+          "mpCost": 19,
+          "cooldown": 10,
+          "type": "shot",
+          "power": 2.3,
+          "radius": 0,
+          "range": 20,
+          "pierce": true,
+          "fxColor": "#9fe8ff"
         }
       ]
     },
@@ -277,6 +364,34 @@
           "range": 12,
           "pierce": true,
           "fxColor": "#ff6bd6"
+        },
+        {
+          "id": "smoke_slash",
+          "name": "연막 베기",
+          "key": "C",
+          "unlockLevel": 3,
+          "mpCost": 13,
+          "cooldown": 8,
+          "type": "burst",
+          "power": 2.2,
+          "radius": 4.5,
+          "range": 0,
+          "pierce": false,
+          "fxColor": "#c9c4dd"
+        },
+        {
+          "id": "giant_shuriken",
+          "name": "거대 표창",
+          "key": "V",
+          "unlockLevel": 4,
+          "mpCost": 17,
+          "cooldown": 10,
+          "type": "shot",
+          "power": 2.4,
+          "radius": 0,
+          "range": 14,
+          "pierce": true,
+          "fxColor": "#e6e9ff"
         }
       ]
     }

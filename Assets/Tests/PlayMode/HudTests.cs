@@ -201,6 +201,68 @@ namespace Fantasy.Tests
             InputSystem.RemoveDevice(kb);
         }
 
+        [UnityTest]
+        public IEnumerator Skills_FourPerClass_WithIcons_AndSkillPoints()
+        {
+            var go = new GameObject("SkillTest");
+            go.AddComponent<CharacterController>();
+            var s = go.AddComponent<Fantasy.Player.PlayerStats>();
+            yield return null;
+
+            Assert.IsNotNull(SkillWindow.Icon("skill_book"));
+            foreach (var c in s.Db.classes)
+            {
+                Assert.AreEqual(4, c.skills.Count, c.id);
+                CollectionAssert.AreEqual(new[] { "Z", "X", "C", "V" }, c.skills.ConvertAll(k => k.key));
+                foreach (var k in c.skills) Assert.IsNotNull(SkillWindow.Icon(k.id), k.id);
+            }
+
+            s.StartNew("warrior");
+            Assert.AreEqual(0, s.SkillPoints);
+            Assert.IsFalse(s.RaiseSkill(0), "포인트가 없으면 올릴 수 없다");
+            s.AddExp(s.Exp.NeedFor(1));
+            Assert.AreEqual(3, s.SkillPoints);
+            Assert.IsFalse(s.RaiseSkill(3), "해금 전 스킬은 올릴 수 없다");
+            Assert.IsTrue(s.RaiseSkill(0));
+            Assert.AreEqual(2, s.SkillLevel(0));
+            Assert.AreEqual(2, s.SkillPoints);
+            Assert.AreEqual(s.Class.skills[0].power * 1.05f, s.SkillPower(0), 0.001f);
+
+            var save = s.ToSave();
+            s.StartNew("warrior");
+            Assert.AreEqual(1, s.SkillLevel(0));
+            s.ApplySave(save);
+            Assert.AreEqual(2, s.SkillLevel(0));
+            save.skillUps = new[] { 99, 99 };                    // 손댄 저장 파일
+            s.ApplySave(save);
+            Assert.AreEqual(0, s.SkillPoints);
+            save.skillUps = null;                                // 스킬 포인트가 없던 예전 저장
+            s.ApplySave(save);
+            Assert.AreEqual(3, s.SkillPoints);
+            Object.DestroyImmediate(go);
+        }
+
+        [UnityTest]
+        public IEnumerator KKey_TogglesSkillWindow()
+        {
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            yield return FieldHelper.Open("forest");
+            FieldHelper.Stats.StartNew("warrior");
+            var hud = Object.FindFirstObjectByType<GameHUD>();
+            var kb = InputSystem.AddDevice<Keyboard>();
+            yield return new WaitForSeconds(0.3f);
+            foreach (var open in new[] { true, false })
+            {
+                InputSystem.QueueStateEvent(kb, new KeyboardState(Key.K)); yield return null;
+                InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
+                Assert.AreEqual(open, hud.SkillOpen);
+            }
+            InputSystem.RemoveDevice(kb);
+        }
+
         /// <summary>HUD 는 화면에 직접 그려서, 창이 있는 에디터(-batchmode 없이)에서만 찍힌다.</summary>
         [UnityTest]
         public IEnumerator Screenshot_Hud()
@@ -227,6 +289,11 @@ namespace Fantasy.Tests
             InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
             Assert.IsTrue(hud.StatOpen);
             yield return Capture(dir, "stat.png");
+            s.AddExp(s.Exp.NeedFor(1)); s.AddExp(s.Exp.NeedFor(2));
+            s.RaiseSkill(0);
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.K)); yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
+            yield return Capture(dir, "skill.png");
             InputSystem.RemoveDevice(kb);
         }
 
