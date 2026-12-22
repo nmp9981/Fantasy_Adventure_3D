@@ -21,6 +21,8 @@ namespace Fantasy.UI
         public bool SkillOpen { get; private set; }
         /// <summary>아이템창이 열려 있는가.</summary>
         public bool ItemOpen { get; private set; }
+        /// <summary>장비창이 열려 있는가.</summary>
+        public bool EquipOpen { get; private set; }
         /// <summary>미니맵이 켜져 있는가.</summary>
         public bool MiniMapOpen { get; private set; } = true;
 
@@ -40,6 +42,7 @@ namespace Fantasy.UI
             if (kb.sKey.wasPressedThisFrame) StatOpen = !StatOpen;
             if (kb.kKey.wasPressedThisFrame) SkillOpen = !SkillOpen;
             if (kb.iKey.wasPressedThisFrame) ItemOpen = !ItemOpen;
+            if (kb.eKey.wasPressedThisFrame) EquipOpen = !EquipOpen;
             if (kb.mKey.wasPressedThisFrame) MiniMapOpen = !MiniMapOpen;
             if (kb.f5Key.wasPressedThisFrame) { player.Save(); Toast("저장했습니다"); }
             if (kb.f9Key.wasPressedThisFrame) Toast(player.LoadSaved() ? "불러왔습니다" : "저장 파일이 없습니다");
@@ -76,9 +79,10 @@ namespace Fantasy.UI
 
             DrawStatusBar(W);
 
-            GUI.Label(new Rect(W - 1240, 12, 1220, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / F5 저장 / F9 불러오기", RightAligned());
+            GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / F5 저장 / F9 불러오기", RightAligned());
             DrawSkillBar(W);
             if (MiniMapOpen) MiniMap.Draw(player);
+            if (EquipOpen) EquipWindow.Draw(player, MiniMapOpen);
             if (ItemOpen) ItemWindow.Draw(W, SkillOpen);
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);

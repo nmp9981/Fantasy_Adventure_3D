@@ -279,6 +279,43 @@ namespace Fantasy.Tests
             InputSystem.RemoveDevice(kb);
         }
 
+        [Test]
+        public void EquipWindow_SlotsFitAndDoNotOverlap()
+        {
+            var panel = EquipWindow.PanelRect(true);
+            var rects = new System.Collections.Generic.List<Rect>();
+            foreach (var slot in EquipWindow.Slots)
+            {
+                var r = EquipWindow.SlotRect(panel, slot);
+                Assert.IsTrue(panel.Contains(r.min) && panel.Contains(r.max), slot.label);
+                foreach (var other in rects) Assert.IsFalse(r.Overlaps(other), slot.label);
+                rects.Add(r);
+            }
+            foreach (var kind in new[] { "sword", "wand", "bow", "claw" }) Assert.IsNotNull(EquipWindow.WeaponIcon(kind), kind);
+            Assert.IsFalse(panel.Overlaps(new Rect(10, 10, 450 * 1024f / 1080f, 330 * 1024f / 1080f)), "미니맵을 가리면 안 된다");
+        }
+
+        [UnityTest]
+        public IEnumerator EKey_TogglesEquipWindow()
+        {
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            yield return FieldHelper.Open("forest");
+            FieldHelper.Stats.StartNew("warrior");
+            var hud = Object.FindFirstObjectByType<GameHUD>();
+            var kb = InputSystem.AddDevice<Keyboard>();
+            yield return new WaitForSeconds(0.3f);
+            foreach (var open in new[] { true, false })
+            {
+                InputSystem.QueueStateEvent(kb, new KeyboardState(Key.E)); yield return null;
+                InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
+                Assert.AreEqual(open, hud.EquipOpen);
+            }
+            InputSystem.RemoveDevice(kb);
+        }
+
         [UnityTest]
         public IEnumerator KKey_TogglesSkillWindow()
         {
@@ -337,6 +374,9 @@ namespace Fantasy.Tests
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.I)); yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
             yield return Capture(dir, "item.png");
+            InputSystem.QueueStateEvent(kb, new KeyboardState(Key.E)); yield return null;
+            InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
+            yield return Capture(dir, "equip.png");
             InputSystem.RemoveDevice(kb);
         }
 
