@@ -12,6 +12,9 @@ namespace Fantasy.Combat
         public int maxHp = 60, touchDamage = 8, expReward = 25;
         /// <summary>쓰러질 때 떨어뜨리는 메소의 범위.</summary>
         public int mesoMin = 10, mesoMax = 60;
+        /// <summary>쓰러질 때 물약을 떨어뜨릴 확률과 그 종류(items.json 의 id). 종류가 없으면 떨어뜨리지 않는다.</summary>
+        public float potionChance;
+        public string[] potions;
         public float speed = 2.5f, sightRange = 12f, attackRange = 1.4f, attackCooldown = 1.0f, respawnDelay = 8f;
 
         public int Hp { get; private set; }
@@ -108,12 +111,21 @@ namespace Fantasy.Combat
             if (Hp == 0)
             {
                 by.AddExp(expReward);
-                MesoDrop.Spawn(new Vector3(transform.position.x, _home.y - _baseScale.y * 0.5f, transform.position.z),
-                    MesoDrop.RollAmount(mesoMin, mesoMax));
+                var ground = new Vector3(transform.position.x, _home.y - _baseScale.y * 0.5f, transform.position.z);
+                MesoDrop.Spawn(ground, MesoDrop.RollAmount(mesoMin, mesoMax));
+                DropPotion(ground);
                 _respawnAt = Time.time + respawnDelay;
                 _diedAt = Time.time;
                 _bar.Hide();
             }
+        }
+
+        /// <summary>확률에 따라 물약 하나를 메소 옆에 떨어뜨린다.</summary>
+        void DropPotion(Vector3 ground)
+        {
+            if (potions == null || potions.Length == 0 || !CombatRules.Chance(potionChance)) return;
+            int pick = Mathf.Min(potions.Length - 1, (int)(CombatRules.Roll() * potions.Length));
+            PotionDrop.Spawn(ground + new Vector3(0.7f, 0f, 0f), potions[pick]);
         }
 
         /// <summary>때린 쪽 반대 방향으로 짧게 밀려난다(수평).</summary>

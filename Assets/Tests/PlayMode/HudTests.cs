@@ -391,6 +391,9 @@ namespace Fantasy.Tests
             var amounts = new[] { 20, 70, 500, 2000 };
             for (int i = 0; i < amounts.Length; i++)
                 Fantasy.Combat.MesoDrop.Spawn(feet + new Vector3(1.3f + i * 1.0f, 0f, 0f), amounts[i]);
+            var ids = new[] { "potion_red", "potion_orange", "potion_white", "potion_blue", "potion_elixir" };
+            for (int i = 0; i < ids.Length; i++)
+                Fantasy.Combat.PotionDrop.Spawn(feet + new Vector3(1.3f + i * 0.85f, 0f, 1.6f), ids[i]);
             yield return new WaitForSeconds(2.98f);
             yield return Capture(dir, "meso.png");
             InputSystem.RemoveDevice(kb);

@@ -122,6 +122,17 @@ namespace Fantasy.Player
             return true;
         }
 
+        /// <summary>물약 하나를 가방에 넣는다. 같은 물약이 있으면 개수만 늘린다.</summary>
+        public bool AddPotion(string id)
+        {
+            var data = Items.FindPotion(id);
+            if (data == null) return false;
+            var stack = _potions.Find(k => k.data.id == id);
+            if (stack != null) stack.count++;
+            else _potions.Add(new PotionStack { data = data, count = 1 });
+            return true;
+        }
+
         void GiveStartPotions()
         {
             _potions.Clear();

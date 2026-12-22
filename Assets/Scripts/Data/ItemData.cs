@@ -34,6 +34,8 @@ namespace Fantasy.Data
     {
         public string id, name, icon;
         public int hp, mp;
+        /// <summary>3D 모양의 액체 색. ribbon 이 있으면 그 색의 끈을 두른다.</summary>
+        public string color = "#c40d12", ribbon = "";
         /// <summary>새 캐릭터가 받는 개수.</summary>
         public int startCount;
 

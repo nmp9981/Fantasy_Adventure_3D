@@ -2,8 +2,11 @@
   "bagSize": 24,
   "startArmor": ["cap_leather", "clothes_leather", "pants_leather", "shoes_leather", "gloves_work"],
   "potions": [
-    {"id": "potion_red", "name": "빨간 물약", "icon": "potion_red", "hp": 50, "mp": 0, "startCount": 30},
-    {"id": "potion_blue", "name": "파란 물약", "icon": "potion_blue", "hp": 0, "mp": 30, "startCount": 30}
+    {"id": "potion_red", "name": "빨간 물약", "icon": "potion_red", "hp": 50, "mp": 0, "startCount": 30, "color": "#c40d12"},
+    {"id": "potion_orange", "name": "주황 물약", "icon": "potion_orange", "hp": 150, "mp": 0, "startCount": 0, "color": "#f07c08"},
+    {"id": "potion_white", "name": "하얀 물약", "icon": "potion_white", "hp": 300, "mp": 0, "startCount": 0, "color": "#f4f4f8"},
+    {"id": "potion_blue", "name": "파란 물약", "icon": "potion_blue", "hp": 0, "mp": 30, "startCount": 30, "color": "#0a17e0"},
+    {"id": "potion_elixir", "name": "마나 엘릭서", "icon": "potion_elixir", "hp": 0, "mp": 100, "startCount": 0, "color": "#063a9c", "ribbon": "#1fb4e8"}
   ],
   "items": [
     {"id": "sword_kaal", "name": "카알 대검", "slot": "WEAPON", "classId": "warrior", "icon": "weapon_sword", "attack": 5},

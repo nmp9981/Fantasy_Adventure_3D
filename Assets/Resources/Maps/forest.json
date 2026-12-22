@@ -2216,6 +2216,8 @@
  ],
  "mesoMin": 10,
  "mesoMax": 120,
+ "potionChance": 0.2,
+ "potions": ["potion_red", "potion_blue"],
  "monsterColor": "#59CCE6",
  "monsters": [
   {

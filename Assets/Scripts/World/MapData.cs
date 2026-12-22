@@ -23,6 +23,9 @@ namespace Fantasy.World
         public string monsterColor = "#E65999";
         /// <summary>이 맵의 몬스터가 떨어뜨리는 메소의 범위.</summary>
         public int mesoMin = 10, mesoMax = 60;
+        /// <summary>몬스터가 물약을 떨어뜨릴 확률과 그 종류.</summary>
+        public float potionChance = 0.2f;
+        public string[] potions = new string[0];
         public SpawnData[] monsters = new SpawnData[0];
         public PortalData[] portals = new PortalData[0];
     }

@@ -247,6 +247,7 @@ namespace Fantasy.World
                 Object.DestroyImmediate(e.GetComponent<SphereCollider>());
                 var enemy = e.AddComponent<Fantasy.Combat.Enemy>();
                 enemy.mesoMin = c.data.mesoMin; enemy.mesoMax = c.data.mesoMax;
+                enemy.potionChance = c.data.potionChance; enemy.potions = c.data.potions;
                 e.GetComponent<MeshRenderer>().sharedMaterial = mat;
             }
         }
