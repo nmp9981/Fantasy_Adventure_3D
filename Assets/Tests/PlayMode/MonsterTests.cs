@@ -21,7 +21,11 @@ namespace Fantasy.Tests
         public void Data_FollowsTheSheet()
         {
             var db = MonsterDatabase.Load();
-            Assert.AreEqual(8, db.monsters.Count);
+            Assert.AreEqual(18, db.monsters.Count);
+            Assert.AreEqual(18, db.monsters.Select(m => m.kind).Distinct().Count());
+            var axe = db.Find("axe_stump");
+            Assert.AreEqual(405, axe.hp); Assert.AreEqual(44, axe.exp); Assert.AreEqual(-50f, axe.speed);
+            Assert.AreEqual(171f, axe.height); Assert.AreEqual(76f, db.Find("stirge").height);
             var snail = db.Find("snail");
             Assert.AreEqual(8, snail.hp); Assert.AreEqual(3, snail.exp); Assert.AreEqual(12, snail.attack);
             Assert.AreEqual(2.1f, db.WorldSpeed(snail, 6f), 0.001f);
@@ -37,7 +41,7 @@ namespace Fantasy.Tests
             var expected = new (string map, string[] kinds)[]
             {
                 ("lith", new[] { "snail" }),
-                ("henesys", MonsterDatabase.Load().monsters.Select(m => m.kind).ToArray()),
+                ("henesys", new[] { "snail", "blue_snail", "spore", "red_snail", "stump", "slime", "pig", "orange_mushroom" }),
                 ("forest", new[] { "slime", "stump" }),
                 ("plateau", new[] { "red_snail", "stump" }),
                 ("kerning", new[] { "orange_mushroom" }),
@@ -66,6 +70,57 @@ namespace Fantasy.Tests
             red.Hit(1000, stats);
             Assert.IsTrue(red.Dead);
             Assert.AreEqual(before, MesoDrop.All.Count);
+        }
+
+        static readonly string[] Unplaced = { "octopus", "green_mushroom", "bubbling", "ribbon_pig", "blue_mushroom",
+                                              "dark_stump", "stirge", "axe_stump", "horny_mushroom", "zombie_mushroom" };
+
+        /// <summary>아직 맵에 없는 종류를 만들어 세우고 화면을 남긴다(눈으로 확인용).</summary>
+        [UnityTest]
+        public IEnumerator NewMonsters_BuildAndScreenshot()
+        {
+            yield return FieldHelper.Open("henesys");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("warrior");
+            yield return null;
+            FieldHelper.Teleport(stats, new Vector3(-20f, 1.1f, 0f));
+            foreach (var e in Enemy.All.ToArray()) Object.Destroy(e.gameObject);
+            yield return null;
+
+            var db = MonsterDatabase.Load();
+            var made = Unplaced.Select(kind =>
+            {
+                var m = db.Find(kind);
+                var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                body.transform.position = new Vector3(100f, db.WorldHeight(m) * 0.5f, 0f);
+                body.transform.localScale = Vector3.one * db.WorldHeight(m);
+                Object.DestroyImmediate(body.GetComponent<SphereCollider>());
+                var enemy = body.AddComponent<Enemy>();
+                enemy.Apply(m, db, 6f);
+                enemy.speed = 0f; enemy.touchDamage = 0;
+                MonsterModel.Build(body, kind);
+                Assert.Greater(body.GetComponentsInChildren<MeshRenderer>().Length, 5, kind);
+                return body.transform;
+            }).ToArray();
+
+            var dir = Environment.GetEnvironmentVariable("FANTASY_HUD_SHOT_DIR");
+            if (string.IsNullOrEmpty(dir)) yield break;
+            Time.timeScale = 1f;
+            var xs = new[] { -5.6f, -3.3f, -1.4f, 3f, 5.3f };
+            for (int page = 0; page < 2; page++)
+            {
+                for (int i = 0; i < made.Length; i++)
+                {
+                    int slot = i - page * 5;
+                    made[i].position = new Vector3(slot >= 0 && slot < 5 ? -20f + xs[slot] : 100f, made[i].localScale.y * 0.5f, 0f);
+                }
+                yield return new WaitForSeconds(1.5f);
+                yield return new WaitForEndOfFrame();
+                var tex = ScreenCapture.CaptureScreenshotAsTexture();
+                Directory.CreateDirectory(dir);
+                File.WriteAllBytes(Path.Combine(dir, $"newmonsters_{page}.png"), tex.EncodeToPNG());
+                Object.Destroy(tex);
+            }
         }
 
         /// <summary>여덟 종류를 캐릭터 옆에 세워 화면을 남긴다(눈으로 확인용).</summary>

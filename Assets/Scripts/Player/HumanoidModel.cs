@@ -249,7 +249,10 @@ namespace Fantasy.Player
 
             // 걸을 때는 통통 튀고, 서 있을 때는 머리가 살짝 들썩인다.
             var body = _legL.parent;
-            body.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(_phase * Mathf.PI)) * 0.07f * _walk, 0f);
+            // 높이만 바꾼다. 옆 위치는 유령(PlayerGhost)이 정한다.
+            var at = body.localPosition;
+            at.y = Mathf.Abs(Mathf.Sin(_phase * Mathf.PI)) * 0.07f * _walk;
+            body.localPosition = at;
             _head.localPosition = new Vector3(0f, HeadY + Mathf.Sin(Time.time * 3f) * 0.012f * (1f - _walk), 0f);
 
             _legL.localRotation = Quaternion.Euler(swing, 0, 0);

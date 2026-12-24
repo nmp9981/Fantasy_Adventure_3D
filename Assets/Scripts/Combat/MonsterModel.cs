@@ -5,7 +5,7 @@ using Fantasy.Player;
 namespace Fantasy.Combat
 {
     /// <summary>
-    /// 에버플래닛풍의 몬스터 모습: 밝은 색, 크게 반짝이는 눈, 광택, 통통 튀는 숨쉬기. 종류마다 도형을 조립해 만든다. 모양은 키 1(-0.5~0.5) 안에 만들고 몸통 크기로 늘린다.
+    /// 에버플래닛풍의 몬스터 모습: 밝은 색, 단순한 눈, 광택, 통통 튀는 숨쉬기. 종류마다 도형을 조립해 만든다. 모양은 키 1(-0.5~0.5) 안에 만들고 몸통 크기로 늘린다.
     /// 옆에서 볼 때도 얼굴이 보이도록 카메라 쪽으로 반쯤 돌린다.
     /// </summary>
     public class MonsterModel : MonoBehaviour
@@ -43,7 +43,7 @@ namespace Fantasy.Combat
                 go.transform.localScale = new Vector3(sx, sy, sz);
                 go.transform.localRotation = Quaternion.Euler(pitch, 0f, tilt);
                 // 눈·볼·광택은 외곽선 없이 그려야 또렷하다.
-                bool outline = name != "Eye" && name != "Iris" && name != "Glint" && name != "Cheek" && name != "Gloss";
+                bool outline = name != "Eye" && name != "Cheek" && name != "Gloss";
                 go.GetComponent<MeshRenderer>().sharedMaterial = Mat(c, outline);
             }
 
@@ -53,29 +53,38 @@ namespace Fantasy.Combat
                 case "blue_snail": Snail(Add, new Color(0.32f, 0.6f, 1f)); break;
                 case "red_snail": Snail(Add, new Color(1f, 0.38f, 0.36f)); break;
                 case "spore": Spore(Add); break;
-                case "stump": Stump(Add); break;
-                case "slime": Slime(Add); break;
-                case "pig": Pig(Add); break;
+                case "stump": Stump(Add, new Color(0.64f, 0.42f, 0.24f), new Color(0.42f, 0.26f, 0.15f), new Color(1f, 0.82f, 0.52f),
+                                    new Color(0.46f, 0.72f, 0.24f)); break;
+                case "dark_stump": Stump(Add, new Color(0.36f, 0.25f, 0.27f), new Color(0.21f, 0.13f, 0.17f), new Color(0.68f, 0.52f, 0.44f),
+                                         new Color(0.4f, 0.3f, 0.52f)); break;
+                case "axe_stump": Stump(Add, new Color(0.56f, 0.36f, 0.2f), new Color(0.34f, 0.2f, 0.11f), new Color(0.95f, 0.76f, 0.46f),
+                                        new Color(0.38f, 0.58f, 0.2f), true); break;
+                case "slime": Slime(Add, new Color(0.54f, 0.95f, 0.36f), new Color(0.18f, 0.38f, 0.14f)); break;
+                case "bubbling": Slime(Add, new Color(0.28f, 0.66f, 1f), new Color(0.08f, 0.2f, 0.45f), Color.white); break;
+                case "pig": Pig(Add, new Color(1f, 0.73f, 0.77f), new Color(0.96f, 0.5f, 0.6f)); break;
+                case "ribbon_pig": Pig(Add, new Color(1f, 0.86f, 0.83f), new Color(0.98f, 0.6f, 0.62f)); Ribbon(Add); break;
                 case "orange_mushroom": OrangeMushroom(Add); break;
-                default: Slime(Add); break;
+                case "blue_mushroom": BlueMushroom(Add); break;
+                case "green_mushroom": GreenMushroom(Add); break;
+                case "horny_mushroom": HornyMushroom(Add); break;
+                case "zombie_mushroom": ZombieMushroom(Add); break;
+                case "octopus": Octopus(Add); break;
+                case "stirge": Stirge(Add); break;
+                default: Debug.LogWarning("몬스터 모습이 없습니다: " + kind); break;
             }
         }
 
         const PrimitiveType Ball = PrimitiveType.Sphere, Pill = PrimitiveType.Capsule, Tube = PrimitiveType.Cylinder;
 
-        /// <summary>세로로 긴 큰 눈 한 쌍: 눈동자 아래의 색 띠와 크고 작은 두 개의 반짝임.</summary>
-        static void Eyes(Shape add, float x, float y, float z, float size, Color iris, bool white = false)
+        /// <summary>단순한 눈 한 쌍: 작은 검은 타원. white 면 흰자 위에 눈동자를 얹고, pupil 로 눈동자 색을 바꾼다.</summary>
+        static void Eyes(Shape add, float x, float y, float z, float size, bool white = false, Color? pupil = null)
         {
             foreach (int side in new[] { -1, 1 })
             {
-                if (white) add(Ball, "EyeWhite", side * x, y, z, size, size * 1.12f, size * 0.8f, Color.white);
+                if (white) add(Ball, "EyeWhite", side * x, y, z, size, size * 1.05f, size * 0.8f, Color.white);
                 float pz = white ? z + size * 0.34f : z;
-                float p = white ? size * 0.68f : size;
-                float px = side * x;
-                add(Ball, "Eye", px, y, pz, p, p * 1.3f, p * 0.45f, Dark);
-                add(Ball, "Iris", px, y - p * 0.3f, pz + p * 0.11f, p * 0.7f, p * 0.52f, p * 0.32f, iris);
-                add(Ball, "Glint", px + p * 0.17f, y + p * 0.28f, pz + p * 0.23f, p * 0.42f, p * 0.48f, p * 0.14f, Color.white);
-                add(Ball, "Glint", px - p * 0.2f, y - p * 0.27f, pz + p * 0.26f, p * 0.18f, p * 0.18f, p * 0.08f, Color.white);
+                float p = size * (white ? 0.5f : 0.68f);
+                add(Ball, "Eye", side * x, y, pz, p, p * 1.15f, p * 0.6f, pupil ?? Dark);
             }
         }
 
@@ -104,7 +113,7 @@ namespace Fantasy.Combat
                 add(Pill, "Stalk", side * 0.11f, 0.11f, 0.39f, 0.06f, 0.13f, 0.06f, Cream, -side * 14f);
                 add(Ball, "Cheek", side * 0.16f, -0.2f, 0.49f, 0.09f, 0.06f, 0.05f, Blush);
             }
-            Eyes(add, 0.15f, 0.28f, 0.4f, 0.23f, shell, true);
+            Eyes(add, 0.15f, 0.28f, 0.4f, 0.23f, true);
             foreach (int side in new[] { -1, 1 })
                 Gloss(add, new Vector3(0f, -0.02f, -0.18f), new Vector3(0.54f, 0.74f, 0.66f), new Vector3(side * 0.5f, 0.75f, 0.45f), 0.15f, shell, side * -30f);
             add(Ball, "Mouth", 0f, -0.24f, 0.52f, 0.1f, 0.04f, 0.03f, Dark);
@@ -129,18 +138,14 @@ namespace Fantasy.Combat
                 add(Ball, "Cheek", side * 0.25f, -0.23f, 0.24f, 0.11f, 0.07f, 0.05f, Blush);
                 add(Ball, "Foot", side * 0.19f, -0.43f, 0.08f, 0.24f, 0.14f, 0.32f, cap);
             }
-            Eyes(add, 0.14f, -0.13f, 0.29f, 0.13f, cap);
+            Eyes(add, 0.14f, -0.13f, 0.29f, 0.13f);
             add(Ball, "Mouth", 0f, -0.26f, 0.29f, 0.06f, 0.04f, 0.03f, Dark);
             Gloss(add, new Vector3(0f, 0.24f, -0.04f), new Vector3(0.64f, 0.26f, 0.6f), new Vector3(-0.5f, 0.6f, 0.55f), 0.18f, cap);
         }
 
         /// <summary>그루터기: 나이테가 보이는 밑동, 뿌리 발, 옹이 입과 호박색 눈.</summary>
-        static void Stump(Shape add)
+        static void Stump(Shape add, Color bark, Color deep, Color wood, Color moss, bool axe = false)
         {
-            var bark = new Color(0.64f, 0.42f, 0.24f);
-            var deep = new Color(0.42f, 0.26f, 0.15f);
-            var wood = new Color(1f, 0.82f, 0.52f);
-            var moss = new Color(0.46f, 0.72f, 0.24f);
             add(Tube, "Trunk", 0f, -0.07f, 0f, 0.62f, 0.36f, 0.62f, bark);
             add(Tube, "Top", 0f, 0.3f, 0f, 0.56f, 0.015f, 0.56f, wood);
             add(Tube, "Ring", 0f, 0.317f, 0f, 0.36f, 0.004f, 0.36f, bark);
@@ -153,17 +158,25 @@ namespace Fantasy.Combat
                                 add(Ball, "Brow", side * 0.15f, 0.18f, 0.3f, 0.22f, 0.07f, 0.1f, moss, side * 14f);
                 add(Ball, "Cheek", side * 0.22f, -0.11f, 0.27f, 0.11f, 0.07f, 0.05f, Blush);
             }
-            Eyes(add, 0.14f, 0.03f, 0.32f, 0.12f, new Color(1f, 0.76f, 0.2f));
+            Eyes(add, 0.14f, 0.03f, 0.32f, 0.18f, true);
             add(Ball, "Knot", 0f, -0.18f, 0.3f, 0.13f, 0.09f, 0.06f, deep);
+            if (axe)
+            {
+                // 밑동에 비스듬히 박힌 도끼: 날은 나무에 파묻히고 자루는 옆으로 뻗는다.
+                var steel = new Color(0.72f, 0.76f, 0.84f);
+                add(PrimitiveType.Cube, "Blade", -0.1f, 0.37f, 0.02f, 0.2f, 0.15f, 0.07f, steel, 18f);
+                add(PrimitiveType.Cube, "Edge", -0.14f, 0.31f, 0.02f, 0.21f, 0.04f, 0.08f, Color.white, 18f);
+                add(Pill, "Handle", 0.19f, 0.45f, 0.02f, 0.065f, 0.25f, 0.065f, new Color(0.78f, 0.52f, 0.28f), -74f);
+                return;
+            }
             add(Pill, "Twig", 0.17f, 0.38f, -0.06f, 0.05f, 0.08f, 0.05f, deep, -24f);
             add(Ball, "Leaf", 0.26f, 0.45f, -0.06f, 0.2f, 0.09f, 0.12f, Leaf, 18f);
             add(Ball, "Leaf", 0.13f, 0.47f, -0.06f, 0.17f, 0.08f, 0.11f, Leaf, -34f);
         }
 
         /// <summary>슬라임: 머리 끝에 줄로 방울이 달린 물방울 모양.</summary>
-        static void Slime(Shape add)
+        static void Slime(Shape add, Color jelly, Color mouth, Color? pupil = null)
         {
-            var jelly = new Color(0.54f, 0.95f, 0.36f);
             add(Ball, "Body", 0f, -0.12f, 0f, 0.94f, 0.72f, 0.88f, jelly);
             add(Ball, "Skirt", 0f, -0.37f, 0f, 1.04f, 0.26f, 0.98f, jelly);
             add(Ball, "Peak", 0.01f, 0.22f, 0f, 0.4f, 0.34f, 0.38f, jelly);
@@ -183,17 +196,15 @@ namespace Fantasy.Combat
             Gloss(add, new Vector3(to.x, to.y - 0.07f, 0.04f), Vector3.one * 0.19f, new Vector3(-0.5f, 0.6f, 0.6f), 0.07f, jelly);
             Gloss(add, new Vector3(0f, -0.12f, 0f), new Vector3(0.94f, 0.72f, 0.88f), new Vector3(-0.55f, 0.6f, 0.55f), 0.2f, jelly, 34f);
             Gloss(add, new Vector3(0f, -0.12f, 0f), new Vector3(0.94f, 0.72f, 0.88f), new Vector3(-0.8f, 0.25f, 0.55f), 0.08f, jelly);
-            Eyes(add, 0.2f, -0.09f, 0.42f, 0.17f, jelly);
+            Eyes(add, 0.2f, -0.09f, 0.42f, 0.17f, false, pupil);
             foreach (int side in new[] { -1, 1 })
                 add(Ball, "Cheek", side * 0.33f, -0.23f, 0.33f, 0.12f, 0.07f, 0.05f, Blush);
-            add(Ball, "Mouth", 0f, -0.25f, 0.45f, 0.18f, 0.1f, 0.05f, new Color(0.18f, 0.38f, 0.14f));
+            add(Ball, "Mouth", 0f, -0.25f, 0.45f, 0.18f, 0.1f, 0.05f, mouth);
         }
 
         /// <summary>돼지: 둥근 몸에 납작코, 뾰족한 귀, 말린 꼬리.</summary>
-        static void Pig(Shape add)
+        static void Pig(Shape add, Color pink, Color deep)
         {
-            var pink = new Color(1f, 0.73f, 0.77f);
-            var deep = new Color(0.96f, 0.5f, 0.6f);
             add(Ball, "Body", 0f, -0.03f, -0.06f, 0.8f, 0.72f, 0.94f, pink);
             add(Ball, "Snout", 0f, -0.08f, 0.42f, 0.34f, 0.24f, 0.16f, deep);
             foreach (int side in new[] { -1, 1 })
@@ -205,7 +216,7 @@ namespace Fantasy.Combat
                 add(Tube, "Leg", side * 0.23f, -0.37f, 0.2f, 0.18f, 0.13f, 0.18f, pink);
                 add(Tube, "Leg", side * 0.23f, -0.37f, -0.3f, 0.18f, 0.13f, 0.18f, pink);
             }
-            Eyes(add, 0.17f, 0.12f, 0.36f, 0.15f, deep);
+            Eyes(add, 0.17f, 0.12f, 0.36f, 0.19f, true);
             Gloss(add, new Vector3(0f, -0.03f, -0.06f), new Vector3(0.8f, 0.72f, 0.94f), new Vector3(-0.45f, 0.8f, 0.35f), 0.19f, pink);
             add(Ball, "Tail", 0f, 0.05f, -0.53f, 0.08f, 0.08f, 0.08f, deep);
             add(Ball, "Tail", 0.05f, 0.11f, -0.56f, 0.07f, 0.07f, 0.07f, deep);
@@ -226,7 +237,7 @@ namespace Fantasy.Combat
                 add(Ball, "Star", spot.x, spot.y, spot.z, 0.17f, 0.05f, 0.08f, star, 0f);
                 add(Ball, "Star", spot.x, spot.y, spot.z, 0.05f, 0.15f, 0.08f, star, 0f);
             }
-            Eyes(add, 0.14f, -0.09f, 0.27f, 0.15f, cap);
+            Eyes(add, 0.14f, -0.09f, 0.27f, 0.15f);
             Gloss(add, new Vector3(0f, 0.23f, -0.03f), new Vector3(1.06f, 0.42f, 0.98f), new Vector3(-0.12f, 0.75f, 0.6f), 0.2f, cap, 12f);
             foreach (int side in new[] { -1, 1 })
             {
@@ -236,6 +247,165 @@ namespace Fantasy.Combat
                 add(Ball, "Foot", side * 0.19f, -0.43f, 0.1f, 0.28f, 0.14f, 0.36f, new Color(0.62f, 0.4f, 0.24f));
             }
             add(Ball, "Mouth", 0f, -0.22f, 0.29f, 0.1f, 0.06f, 0.03f, new Color(0.6f, 0.16f, 0.22f));
+        }
+
+        /// <summary>리본돼지의 빨간 리본: 목에 두른 띠와 머리 위의 나비매듭.</summary>
+        static void Ribbon(Shape add)
+        {
+            var red = new Color(0.95f, 0.18f, 0.24f);
+            add(Ball, "Band", 0f, -0.02f, 0.15f, 0.83f, 0.75f, 0.11f, red);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Bow", side * 0.11f, 0.42f, 0.15f, 0.21f, 0.13f, 0.1f, red, side * 26f);
+                add(Ball, "Tie", side * 0.05f, 0.31f, 0.2f, 0.06f, 0.14f, 0.05f, red, side * 24f);
+            }
+            add(Ball, "BowKnot", 0f, 0.39f, 0.18f, 0.09f, 0.09f, 0.09f, red);
+        }
+
+        /// <summary>버섯의 공통 몸: 통통한 대, 갓 밑 주름, 팔과 발.</summary>
+        static void ShroomBody(Shape add, Color stem, Color gill, Color foot)
+        {
+            add(Ball, "Stem", 0f, -0.17f, 0f, 0.66f, 0.62f, 0.6f, stem);
+            add(Ball, "Gill", 0f, 0.09f, 0f, 0.88f, 0.15f, 0.82f, gill);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Hand", side * 0.35f, -0.21f, 0.05f, 0.14f, 0.23f, 0.16f, stem, side * 36f);
+                add(Ball, "Foot", side * 0.19f, -0.43f, 0.1f, 0.27f, 0.14f, 0.35f, foot);
+            }
+        }
+
+        /// <summary>파란버섯: 둥글고 큰 파란 갓, 점무늬, 작은 눈과 일자 입.</summary>
+        static void BlueMushroom(Shape add)
+        {
+            var cap = new Color(0.16f, 0.58f, 0.96f);
+            var spot = new Color(0.7f, 0.9f, 1f);
+            ShroomBody(add, Cream, new Color(0.9f, 0.8f, 0.62f), new Color(0.86f, 0.68f, 0.44f));
+            add(Ball, "Cap", 0f, 0.24f, -0.03f, 1.04f, 0.46f, 0.96f, cap);
+            add(Ball, "CapTop", 0f, 0.35f, -0.04f, 0.66f, 0.28f, 0.6f, cap);
+            add(Ball, "Spot", -0.29f, 0.29f, 0.35f, 0.17f, 0.11f, 0.1f, spot);
+            add(Ball, "Spot", 0.33f, 0.24f, 0.31f, 0.12f, 0.08f, 0.09f, spot);
+            Eyes(add, 0.13f, -0.09f, 0.28f, 0.12f);
+            add(Ball, "Mouth", 0f, -0.21f, 0.3f, 0.12f, 0.028f, 0.03f, Dark);
+            foreach (int side in new[] { -1, 1 })
+                add(Ball, "Cheek", side * 0.25f, -0.2f, 0.22f, 0.11f, 0.07f, 0.05f, Blush);
+            Gloss(add, new Vector3(0f, 0.35f, -0.04f), new Vector3(0.66f, 0.28f, 0.6f), new Vector3(-0.35f, 0.7f, 0.6f), 0.2f, cap, 14f);
+        }
+
+        /// <summary>초록버섯: 챙이 넓고 끝이 뾰족한 삿갓 모양의 풀색 갓.</summary>
+        static void GreenMushroom(Shape add)
+        {
+            var cap = new Color(0.45f, 0.66f, 0.28f);
+            var light = new Color(0.72f, 0.86f, 0.46f);
+            ShroomBody(add, Cream, new Color(0.82f, 0.82f, 0.58f), new Color(0.72f, 0.6f, 0.38f));
+            add(Ball, "Brim", 0f, 0.17f, -0.02f, 1.1f, 0.2f, 1.02f, cap);
+            add(Ball, "Cap", 0f, 0.26f, -0.04f, 0.78f, 0.3f, 0.72f, cap);
+            add(Ball, "CapTop", 0.03f, 0.37f, -0.04f, 0.42f, 0.22f, 0.4f, cap);
+            add(Ball, "Tip", 0.09f, 0.45f, -0.04f, 0.18f, 0.12f, 0.17f, cap, -28f);
+            add(Ball, "Stripe", -0.2f, 0.27f, 0.3f, 0.2f, 0.05f, 0.06f, light, 26f);
+            add(Ball, "Stripe", 0.24f, 0.25f, 0.29f, 0.16f, 0.045f, 0.06f, light, -24f);
+            Eyes(add, 0.13f, -0.08f, 0.28f, 0.11f);
+            add(Ball, "Mouth", 0f, -0.21f, 0.3f, 0.07f, 0.045f, 0.03f, Dark);
+            foreach (int side in new[] { -1, 1 })
+                add(Ball, "Cheek", side * 0.24f, -0.19f, 0.23f, 0.11f, 0.07f, 0.05f, Blush);
+            Gloss(add, new Vector3(0f, 0.26f, -0.04f), new Vector3(0.78f, 0.3f, 0.72f), new Vector3(-0.5f, 0.7f, 0.5f), 0.15f, cap);
+        }
+
+        /// <summary>뿔버섯: 청회색 갓에 짧은 뿔이 잔뜩 돋았고, 눈썹을 찌푸렸다.</summary>
+        static void HornyMushroom(Shape add)
+        {
+            var cap = new Color(0.33f, 0.5f, 0.7f);
+            var horn = new Color(0.8f, 0.87f, 0.95f);
+            ShroomBody(add, Cream, new Color(0.7f, 0.74f, 0.8f), new Color(0.55f, 0.46f, 0.4f));
+            add(Ball, "Cap", 0f, 0.2f, -0.03f, 1.02f, 0.38f, 0.94f, cap);
+            foreach (var h in new[] { new Vector4(-0.33f, 0.34f, 0.05f, 40f), new Vector4(0.33f, 0.34f, 0.05f, -40f),
+                                      new Vector4(-0.13f, 0.41f, -0.1f, 14f), new Vector4(0.14f, 0.41f, -0.1f, -14f),
+                                      new Vector4(-0.18f, 0.33f, 0.28f, 20f), new Vector4(0.19f, 0.33f, 0.28f, -20f) })
+            {
+                add(Ball, "Horn", h.x, h.y, h.z, 0.11f, 0.19f, 0.11f, cap, h.w);
+                float r = h.w * Mathf.Deg2Rad;
+                add(Ball, "HornTip", h.x - Mathf.Sin(r) * 0.08f, h.y + Mathf.Cos(r) * 0.08f, h.z, 0.055f, 0.09f, 0.055f, horn, h.w);
+            }
+            Eyes(add, 0.13f, -0.09f, 0.28f, 0.12f);
+            foreach (int side in new[] { -1, 1 })
+                add(Pill, "Brow", side * 0.14f, 0.025f, 0.3f, 0.03f, 0.065f, 0.03f, Dark, side * 68f);
+            add(Ball, "Mouth", 0f, -0.23f, 0.3f, 0.09f, 0.035f, 0.03f, Dark);
+        }
+
+        /// <summary>좀비버섯: 빛바랜 갓과 창백한 대, 이마의 노란 부적, 반쯤 감긴 눈.</summary>
+        static void ZombieMushroom(Shape add)
+        {
+            var cap = new Color(0.62f, 0.5f, 0.42f);
+            var pale = new Color(0.86f, 0.87f, 0.93f);
+            var paper = new Color(1f, 0.86f, 0.24f);
+            var ink = new Color(0.86f, 0.14f, 0.14f);
+            ShroomBody(add, pale, new Color(0.62f, 0.6f, 0.66f), new Color(0.5f, 0.48f, 0.56f));
+            add(Ball, "Cap", 0f, 0.23f, -0.03f, 1.04f, 0.42f, 0.96f, cap);
+            add(Ball, "Patch", 0.28f, 0.34f, 0.2f, 0.2f, 0.13f, 0.14f, new Color(0.44f, 0.35f, 0.33f), -20f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Socket", side * 0.15f, -0.12f, 0.27f, 0.17f, 0.15f, 0.07f, new Color(0.56f, 0.52f, 0.68f));
+                add(Ball, "Eye", side * 0.15f, -0.13f, 0.31f, 0.09f, 0.07f, 0.03f, Dark);
+                add(Pill, "Lid", side * 0.15f, -0.085f, 0.32f, 0.03f, 0.075f, 0.03f, Dark, 90f - side * 10f);
+            }
+            add(Pill, "Mouth", 0f, -0.27f, 0.3f, 0.025f, 0.06f, 0.025f, Dark, 82f);
+            add(PrimitiveType.Cube, "Talisman", -0.06f, 0.13f, 0.47f, 0.17f, 0.35f, 0.025f, paper, 8f);
+            add(PrimitiveType.Cube, "Gloss", -0.07f, 0.22f, 0.488f, 0.11f, 0.03f, 0.01f, ink, 8f);
+            add(PrimitiveType.Cube, "Gloss", -0.06f, 0.13f, 0.488f, 0.035f, 0.17f, 0.01f, ink, 8f);
+            add(PrimitiveType.Cube, "Gloss", -0.05f, 0.05f, 0.488f, 0.1f, 0.03f, 0.01f, ink, 8f);
+            add(PrimitiveType.Cube, "Gloss", -0.06f, 0.15f, 0.488f, 0.11f, 0.025f, 0.01f, ink, -24f);
+            add(PrimitiveType.Cube, "Gloss", -0.055f, 0.1f, 0.488f, 0.11f, 0.025f, 0.01f, ink, 38f);
+        }
+
+        /// <summary>옥토퍼스: 오돌토돌한 보라 정수리, 심드렁한 눈, 구불거리는 다리.</summary>
+        static void Octopus(Shape add)
+        {
+            var skin = new Color(0.9f, 0.3f, 0.6f);
+            var crown = new Color(0.62f, 0.34f, 0.86f);
+            add(Ball, "Head", 0f, 0.09f, 0f, 0.82f, 0.62f, 0.76f, skin);
+            add(Ball, "Crown", 0f, 0.27f, -0.03f, 0.76f, 0.34f, 0.7f, crown);
+            foreach (var b in new[] { new Vector3(-0.25f, 0.38f, 0.1f), new Vector3(0f, 0.44f, 0.02f), new Vector3(0.24f, 0.39f, 0.08f),
+                                      new Vector3(-0.1f, 0.4f, 0.22f), new Vector3(0.13f, 0.39f, -0.2f) })
+                add(Ball, "Bump", b.x, b.y, b.z, 0.13f, 0.12f, 0.13f, crown);
+            Eyes(add, 0.17f, 0.06f, 0.33f, 0.19f, true);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Lid", side * 0.17f, 0.14f, 0.4f, 0.23f, 0.09f, 0.16f, crown, -side * 8f);
+                add(Ball, "Cheek", side * 0.29f, -0.08f, 0.3f, 0.11f, 0.07f, 0.05f, Blush);
+                // 다리 세 가닥씩: 아래로 내려왔다가 끝이 바깥으로 말린다.
+                for (int i = 0; i < 3; i++)
+                {
+                    float x = side * (0.09f + i * 0.13f), z = 0.18f - i * 0.16f;
+                    add(Pill, "Leg", x, -0.28f, z, 0.11f, 0.12f, 0.11f, skin, side * (10f + i * 14f));
+                    add(Pill, "LegTip", x + side * 0.08f, -0.43f, z + 0.02f, 0.085f, 0.1f, 0.085f, skin, side * 68f);
+                    add(Ball, "Curl", x + side * 0.17f, -0.4f, z + 0.02f, 0.085f, 0.085f, 0.085f, skin);
+                }
+            }
+            add(Ball, "Mouth", 0f, -0.11f, 0.37f, 0.12f, 0.06f, 0.05f, new Color(0.45f, 0.08f, 0.28f));
+            Gloss(add, new Vector3(0f, 0.09f, 0f), new Vector3(0.82f, 0.62f, 0.76f), new Vector3(-0.85f, 0.15f, 0.5f), 0.14f, skin);
+        }
+
+        /// <summary>스티지: 뾰족한 귀와 송곳니, 펼친 날개를 가진 작은 박쥐.</summary>
+        static void Stirge(Shape add)
+        {
+            var fur = new Color(0.46f, 0.34f, 0.62f);
+            var wing = new Color(0.74f, 0.32f, 0.56f);
+            add(Ball, "Body", 0f, -0.02f, 0f, 0.6f, 0.66f, 0.54f, fur);
+            add(Ball, "Belly", 0f, -0.14f, 0.17f, 0.34f, 0.3f, 0.22f, new Color(0.78f, 0.68f, 0.86f));
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Ear", side * 0.2f, 0.36f, 0f, 0.15f, 0.34f, 0.1f, fur, -side * 24f);
+                add(Ball, "EarIn", side * 0.2f, 0.35f, 0.045f, 0.07f, 0.22f, 0.04f, wing, -side * 24f);
+                add(Pill, "Bone", side * 0.54f, 0.17f, -0.08f, 0.07f, 0.29f, 0.07f, fur, side * -66f);
+                add(Ball, "Wing", side * 0.55f, 0.03f, -0.1f, 0.6f, 0.28f, 0.06f, wing, side * 20f);
+                add(Ball, "Scallop", side * 0.42f, -0.11f, -0.09f, 0.22f, 0.22f, 0.05f, wing);
+                add(Ball, "Scallop", side * 0.66f, -0.03f, -0.09f, 0.2f, 0.22f, 0.05f, wing);
+                add(Ball, "Claw", side * 0.82f, 0.29f, -0.07f, 0.07f, 0.11f, 0.07f, Cream, -side * 20f);
+                add(Ball, "Foot", side * 0.13f, -0.4f, 0.05f, 0.14f, 0.19f, 0.18f, fur);
+                add(Ball, "Gloss", side * 0.05f, -0.17f, 0.285f, 0.05f, 0.1f, 0.04f, Color.white);
+                add(Pill, "Brow", side * 0.13f, 0.18f, 0.27f, 0.03f, 0.065f, 0.03f, Dark, side * 66f);
+            }
+            Eyes(add, 0.13f, 0.06f, 0.25f, 0.14f, true);
+            add(Ball, "Mouth", 0f, -0.12f, 0.27f, 0.17f, 0.07f, 0.04f, Dark);
         }
 
         static Material Mat(Color color, bool outline)
