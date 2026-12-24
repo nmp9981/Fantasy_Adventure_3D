@@ -21,8 +21,12 @@ namespace Fantasy.Tests
         public void Data_FollowsTheSheet()
         {
             var db = MonsterDatabase.Load();
-            Assert.AreEqual(18, db.monsters.Count);
-            Assert.AreEqual(18, db.monsters.Select(m => m.kind).Distinct().Count());
+            Assert.AreEqual(27, db.monsters.Count);
+            Assert.AreEqual(22, db.Find("dark_axe_stump").level); Assert.AreEqual(1500, db.Find("lupin").hp); Assert.AreEqual(125, db.Find("lupin").magicAttack);
+            Assert.AreEqual(db.Find("pig").height, db.Find("wild_boar").height);
+            Assert.AreEqual(db.Find("pig").height, db.Find("fire_boar").height);
+            Assert.AreEqual(db.Find("axe_stump").height, db.Find("dark_axe_stump").height);
+            Assert.AreEqual(27, db.monsters.Select(m => m.kind).Distinct().Count());
             var axe = db.Find("axe_stump");
             Assert.AreEqual(405, axe.hp); Assert.AreEqual(44, axe.exp); Assert.AreEqual(-50f, axe.speed);
             Assert.AreEqual(171f, axe.height); Assert.AreEqual(76f, db.Find("stirge").height);
@@ -73,7 +77,9 @@ namespace Fantasy.Tests
         }
 
         static readonly string[] Unplaced = { "octopus", "green_mushroom", "bubbling", "ribbon_pig", "blue_mushroom",
-                                              "dark_stump", "stirge", "axe_stump", "horny_mushroom", "zombie_mushroom" };
+                                              "dark_stump", "stirge", "axe_stump", "horny_mushroom", "zombie_mushroom",
+                                              "wild_boar", "evil_eye", "jr_necki", "dark_axe_stump", "ligator",
+                                              "fire_boar", "curse_eye", "lupin", "jr_wraith" };
 
         /// <summary>아직 맵에 없는 종류를 만들어 세우고 화면을 남긴다(눈으로 확인용).</summary>
         [UnityTest]
@@ -107,7 +113,7 @@ namespace Fantasy.Tests
             if (string.IsNullOrEmpty(dir)) yield break;
             Time.timeScale = 1f;
             var xs = new[] { -5.6f, -3.3f, -1.4f, 3f, 5.3f };
-            for (int page = 0; page < 2; page++)
+            for (int page = 0; page * 5 < made.Length; page++)
             {
                 for (int i = 0; i < made.Length; i++)
                 {

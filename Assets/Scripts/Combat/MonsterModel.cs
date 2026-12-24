@@ -43,7 +43,7 @@ namespace Fantasy.Combat
                 go.transform.localScale = new Vector3(sx, sy, sz);
                 go.transform.localRotation = Quaternion.Euler(pitch, 0f, tilt);
                 // 눈·볼·광택은 외곽선 없이 그려야 또렷하다.
-                bool outline = name != "Eye" && name != "Cheek" && name != "Gloss";
+                bool outline = name != "Eye" && name != "Iris" && name != "Cheek" && name != "Gloss";
                 go.GetComponent<MeshRenderer>().sharedMaterial = Mat(c, outline);
             }
 
@@ -64,6 +64,16 @@ namespace Fantasy.Combat
                 case "pig": Pig(Add, new Color(1f, 0.73f, 0.77f), new Color(0.96f, 0.5f, 0.6f)); break;
                 case "ribbon_pig": Pig(Add, new Color(1f, 0.86f, 0.83f), new Color(0.98f, 0.6f, 0.62f)); Ribbon(Add); break;
                 case "orange_mushroom": OrangeMushroom(Add); break;
+                case "wild_boar": Boar(Add, new Color(0.62f, 0.53f, 0.46f), new Color(0.35f, 0.27f, 0.23f)); break;
+                case "fire_boar": Boar(Add, new Color(0.56f, 0.24f, 0.18f), new Color(0.3f, 0.12f, 0.1f)); Flames(Add); break;
+                case "evil_eye": Lizard(Add, new Color(1f, 0.74f, 0.16f), new Color(0.92f, 0.5f, 0.1f), Dark); break;
+                case "curse_eye": Lizard(Add, new Color(0.36f, 0.78f, 0.3f), new Color(0.2f, 0.52f, 0.22f), new Color(0.8f, 0.1f, 0.14f)); break;
+                case "jr_necki": Necki(Add); break;
+                case "dark_axe_stump": Stump(Add, new Color(0.3f, 0.24f, 0.24f), new Color(0.16f, 0.12f, 0.14f), new Color(0.62f, 0.5f, 0.42f),
+                                             new Color(0.34f, 0.3f, 0.4f), true); break;
+                case "ligator": Ligator(Add); break;
+                case "lupin": Lupin(Add); break;
+                case "jr_wraith": Wraith(Add); break;
                 case "blue_mushroom": BlueMushroom(Add); break;
                 case "green_mushroom": GreenMushroom(Add); break;
                 case "horny_mushroom": HornyMushroom(Add); break;
@@ -71,6 +81,16 @@ namespace Fantasy.Combat
                 case "octopus": Octopus(Add); break;
                 case "stirge": Stirge(Add); break;
                 default: Debug.LogWarning("몬스터 모습이 없습니다: " + kind); break;
+            }
+
+            // 긴 몸은 정면에서 보이지 않으므로 옆으로 튼다.
+            float turn = kind == "ligator" ? 62f : kind == "evil_eye" || kind == "curse_eye" ? 48f : 0f;
+            if (turn != 0f)
+            {
+                var side = new GameObject("Side").transform;
+                side.SetParent(look, false);
+                for (int i = look.childCount - 2; i >= 0; i--) look.GetChild(i).SetParent(side, false);
+                side.localRotation = Quaternion.Euler(0f, turn, 0f);
             }
         }
 
@@ -406,6 +426,194 @@ namespace Fantasy.Combat
             }
             Eyes(add, 0.13f, 0.06f, 0.25f, 0.14f, true);
             add(Ball, "Mouth", 0f, -0.12f, 0.27f, 0.17f, 0.07f, 0.04f, Dark);
+        }
+
+        /// <summary>멧돼지: 돼지와 같은 몸집에 어두운 털, 갈기와 위로 솟은 엄니.</summary>
+        static void Boar(Shape add, Color fur, Color dark)
+        {
+            var snout = Color.Lerp(fur, Color.white, 0.22f);
+            add(Ball, "Body", 0f, -0.02f, -0.07f, 0.86f, 0.74f, 0.98f, fur);
+            add(Ball, "Snout", 0f, -0.14f, 0.43f, 0.36f, 0.26f, 0.2f, snout);
+            foreach (var m in new[] { new Vector3(0f, 0.36f, 0.14f), new Vector3(0f, 0.38f, -0.07f), new Vector3(0f, 0.35f, -0.28f) })
+                add(Ball, "Mane", m.x, m.y, m.z, 0.12f, 0.27f, 0.22f, dark, 0f, -28f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Nostril", side * 0.08f, -0.14f, 0.53f, 0.06f, 0.08f, 0.03f, Dark);
+                add(Ball, "Tusk", side * 0.2f, -0.19f, 0.45f, 0.07f, 0.19f, 0.08f, Cream, -side * 28f);
+                add(Ball, "Ear", side * 0.29f, 0.31f, 0.13f, 0.15f, 0.26f, 0.09f, dark, -side * 40f);
+                add(Tube, "Leg", side * 0.24f, -0.37f, 0.2f, 0.19f, 0.13f, 0.19f, dark);
+                add(Tube, "Leg", side * 0.24f, -0.37f, -0.32f, 0.19f, 0.13f, 0.19f, dark);
+                add(Pill, "Brow", side * 0.17f, 0.22f, 0.4f, 0.05f, 0.1f, 0.05f, Dark, side * 68f);
+            }
+            Eyes(add, 0.17f, 0.09f, 0.37f, 0.18f, true);
+            add(Ball, "Tail", 0f, 0.08f, -0.56f, 0.09f, 0.2f, 0.09f, dark, 0f, -35f);
+        }
+
+        /// <summary>파이어보어의 등과 꼬리에서 타오르는 불꽃.</summary>
+        static void Flames(Shape add)
+        {
+            var red = new Color(1f, 0.36f, 0.1f);
+            var yellow = new Color(1f, 0.86f, 0.2f);
+            foreach (var f in new[] { new Vector4(-0.14f, 0.44f, 0.08f, 22f), new Vector4(0.12f, 0.5f, -0.08f, -14f),
+                                      new Vector4(-0.08f, 0.47f, -0.27f, 10f), new Vector4(0.18f, 0.39f, -0.33f, -32f) })
+            {
+                add(Ball, "Flame", f.x, f.y, f.z, 0.17f, 0.32f, 0.15f, red, f.w);
+                add(Ball, "Gloss", f.x, f.y - 0.02f, f.z + 0.08f, 0.08f, 0.19f, 0.05f, yellow, f.w);
+            }
+            add(Ball, "Flame", 0f, 0.2f, -0.62f, 0.17f, 0.27f, 0.15f, red);
+            add(Ball, "Gloss", 0f, 0.18f, -0.55f, 0.07f, 0.14f, 0.05f, yellow);
+        }
+
+        /// <summary>외눈 도마뱀: 짧은 몸통, 앞다리 두 개, 뒤로 길게 뻗어 위로 말린 꼬리.</summary>
+        static void Lizard(Shape add, Color skin, Color deep, Color pupil)
+        {
+            var belly = Color.Lerp(skin, Color.white, 0.55f);
+            add(Ball, "Body", 0f, -0.17f, 0.06f, 0.48f, 0.42f, 0.5f, skin);
+            add(Ball, "Belly", 0f, -0.23f, 0.11f, 0.41f, 0.28f, 0.42f, belly);
+            add(Ball, "Neck", 0f, -0.02f, 0.25f, 0.34f, 0.4f, 0.36f, skin);
+            add(Ball, "Head", 0f, 0.17f, 0.42f, 0.48f, 0.42f, 0.48f, skin);
+            add(Ball, "Snout", 0f, 0.09f, 0.67f, 0.34f, 0.2f, 0.36f, skin);
+            add(Ball, "Mouth", 0f, 0.0f, 0.62f, 0.33f, 0.09f, 0.4f, new Color(0.4f, 0.07f, 0.1f));
+            add(Ball, "Jaw", 0f, -0.07f, 0.57f, 0.3f, 0.1f, 0.38f, belly);
+            add(Ball, "EyeWhite", 0f, 0.29f, 0.58f, 0.27f, 0.27f, 0.2f, Color.white);
+            add(Ball, "Eye", 0f, 0.29f, 0.685f, 0.08f, 0.15f, 0.04f, pupil);
+            add(Ball, "Brow", 0f, 0.42f, 0.55f, 0.31f, 0.1f, 0.2f, deep);
+            foreach (int side in new[] { -1, 1 })
+            {
+                for (int i = 0; i < 3; i++)
+                    add(PrimitiveType.Cube, "Gloss", side * (0.15f - i * 0.022f), 0.025f, 0.6f + i * 0.085f, 0.035f, 0.055f, 0.035f, Color.white);
+                add(Ball, "Nostril", side * 0.07f, 0.14f, 0.83f, 0.05f, 0.04f, 0.04f, deep);
+                // 다리는 앞의 두 개뿐이다.
+                add(Pill, "Thigh", side * 0.29f, -0.23f, 0.18f, 0.13f, 0.14f, 0.13f, skin, side * 62f);
+                add(Pill, "Shin", side * 0.41f, -0.35f, 0.21f, 0.1f, 0.11f, 0.1f, skin, side * 8f);
+                add(Ball, "Foot", side * 0.42f, -0.45f, 0.26f, 0.17f, 0.09f, 0.2f, deep);
+                foreach (int toe in new[] { -1, 0, 1 })
+                    add(Ball, "Toe", side * 0.42f + toe * 0.06f, -0.465f, 0.37f, 0.045f, 0.05f, 0.08f, deep);
+            }
+            // 긴 꼬리: 바닥을 따라 뒤로 뻗다가 위로 말려 올라간다. (높이 y, 앞뒤 z, 굵기)
+            var tail = new[] { new Vector3(-0.21f, -0.15f, 0.36f), new Vector3(-0.29f, -0.38f, 0.29f), new Vector3(-0.33f, -0.6f, 0.24f),
+                               new Vector3(-0.34f, -0.82f, 0.21f), new Vector3(-0.29f, -1.02f, 0.18f), new Vector3(-0.18f, -1.18f, 0.16f),
+                               new Vector3(-0.02f, -1.27f, 0.14f), new Vector3(0.16f, -1.27f, 0.125f), new Vector3(0.31f, -1.19f, 0.11f),
+                               new Vector3(0.39f, -1.06f, 0.095f), new Vector3(0.37f, -0.95f, 0.08f) };
+            for (int i = 0; i < tail.Length - 1; i++)
+                for (int k = 0; k < 2; k++)
+                {
+                    var v = Vector3.Lerp(tail[i], tail[i + 1], k * 0.5f);
+                    add(Ball, "Tail", 0f, v.x, v.y, v.z, v.z, v.z * 1.3f, skin);
+                }
+            // 등과 꼬리의 가시
+            foreach (var s in new[] { new Vector3(0.055f, 0.1f, 0.11f), new Vector3(0.035f, -0.08f, 0.11f), new Vector3(-0.09f, -0.28f, 0.1f),
+                                      new Vector3(-0.17f, -0.49f, 0.09f), new Vector3(-0.21f, -0.71f, 0.08f) })
+                add(PrimitiveType.Cube, "Spine", 0f, s.x, s.y, 0.05f, s.z, s.z, deep, 0f, 45f);
+            Gloss(add, new Vector3(0f, 0.17f, 0.42f), new Vector3(0.48f, 0.42f, 0.48f), new Vector3(-0.8f, 0.55f, 0.2f), 0.1f, skin);
+        }
+
+        /// <summary>주니어 네키: 똬리를 튼 작은 초록 뱀.</summary>
+        static void Necki(Shape add)
+        {
+            var skin = new Color(0.3f, 0.74f, 0.3f);
+            var belly = new Color(0.88f, 0.95f, 0.5f);
+            add(Ball, "Coil", 0f, -0.36f, -0.03f, 1.06f, 0.29f, 0.98f, skin);
+            add(Ball, "Coil", 0.02f, -0.18f, -0.05f, 0.76f, 0.25f, 0.7f, skin);
+            add(Pill, "Neck", 0f, 0.02f, 0.06f, 0.29f, 0.21f, 0.29f, skin);
+            add(Ball, "Belly", 0f, -0.01f, 0.18f, 0.17f, 0.33f, 0.1f, belly);
+            add(Ball, "Head", 0f, 0.27f, 0.11f, 0.56f, 0.45f, 0.52f, skin);
+            add(Ball, "Mark", 0f, 0.44f, 0.2f, 0.17f, 0.1f, 0.15f, new Color(1f, 0.8f, 0.2f));
+            add(Ball, "Tail", 0.55f, -0.31f, 0.12f, 0.25f, 0.13f, 0.17f, skin, 30f);
+            Eyes(add, 0.14f, 0.29f, 0.34f, 0.15f);
+            add(Ball, "Mouth", 0f, 0.15f, 0.355f, 0.17f, 0.03f, 0.04f, Dark);
+            add(Pill, "Tongue", 0f, 0.11f, 0.39f, 0.035f, 0.05f, 0.035f, new Color(0.94f, 0.22f, 0.32f), 0f, 55f);
+        }
+
+        /// <summary>리게이터: 납작하고 긴 주둥이에 이빨이 드러난 악어. 등에는 돌기가 두 줄로 솟았다.</summary>
+        static void Ligator(Shape add)
+        {
+            var skin = new Color(0.34f, 0.55f, 0.24f);
+            var deep = new Color(0.2f, 0.35f, 0.15f);
+            var belly = new Color(0.87f, 0.86f, 0.52f);
+            add(Ball, "Body", 0f, -0.1f, -0.2f, 0.66f, 0.5f, 1.14f, skin);
+            add(Ball, "Belly", 0f, -0.22f, -0.17f, 0.6f, 0.3f, 1.04f, belly);
+            add(Ball, "Head", 0f, -0.02f, 0.38f, 0.56f, 0.42f, 0.5f, skin);
+            add(Ball, "Snout", 0f, -0.04f, 0.88f, 0.34f, 0.2f, 0.9f, skin);
+            add(Ball, "SnoutTip", 0f, -0.01f, 1.28f, 0.33f, 0.21f, 0.24f, skin);
+            add(Ball, "Mouth", 0f, -0.13f, 0.88f, 0.3f, 0.08f, 0.84f, new Color(0.38f, 0.08f, 0.1f));
+            add(Ball, "Jaw", 0f, -0.21f, 0.84f, 0.3f, 0.12f, 0.84f, belly);
+            foreach (int side in new[] { -1, 1 })
+            {
+                // 위아래로 엇갈린 뾰족한 이빨
+                for (int i = 0; i < 6; i++)
+                {
+                    float z = 0.64f + i * 0.12f, x = side * (0.165f - i * 0.009f);
+                    add(PrimitiveType.Cube, "Gloss", x, i % 2 == 0 ? -0.115f : -0.155f, z, 0.03f, 0.065f, 0.065f, Color.white, 0f, 45f);
+                }
+                add(Ball, "Socket", side * 0.17f, 0.21f, 0.47f, 0.23f, 0.23f, 0.24f, skin);
+                add(Ball, "Iris", side * 0.22f, 0.23f, 0.56f, 0.13f, 0.12f, 0.09f, new Color(1f, 0.84f, 0.16f));
+                add(Ball, "Eye", side * 0.235f, 0.23f, 0.605f, 0.035f, 0.11f, 0.035f, Dark);
+                add(Ball, "Nostril", side * 0.08f, 0.09f, 1.31f, 0.09f, 0.08f, 0.1f, deep);
+                foreach (var z in new[] { 0.18f, -0.54f })
+                {
+                    add(Pill, "Thigh", side * 0.34f, -0.24f, z, 0.17f, 0.15f, 0.17f, skin, side * 58f);
+                    add(Ball, "Foot", side * 0.45f, -0.43f, z + 0.08f, 0.22f, 0.13f, 0.3f, deep);
+                    foreach (int toe in new[] { -1, 0, 1 })
+                        add(Ball, "Toe", side * 0.45f + toe * 0.075f, -0.46f, z + 0.25f, 0.055f, 0.06f, 0.1f, deep);
+                }
+                for (int i = 0; i < 6; i++)
+                    add(PrimitiveType.Cube, "Scale", side * 0.12f, 0.12f - Mathf.Abs(i - 2) * 0.018f, 0.14f - i * 0.16f, 0.07f, 0.1f, 0.1f, deep, 0f, 45f);
+            }
+            // 꼬리: 갈수록 가늘고 낮아진다.
+            for (int i = 0; i < 6; i++)
+            {
+                float z = -0.76f - i * 0.17f, w = 0.42f - i * 0.062f, y = -0.13f - i * 0.028f;
+                add(Ball, "Tail", 0f, y, z, w * 0.8f, w, 0.34f, skin);
+                add(PrimitiveType.Cube, "Scale", 0f, y + w * 0.5f, z, 0.05f, w * 0.26f, w * 0.26f, deep, 0f, 45f);
+            }
+        }
+
+        /// <summary>루팡: 바나나를 든 원숭이.</summary>
+        static void Lupin(Shape add)
+        {
+            var fur = new Color(0.76f, 0.52f, 0.28f);
+            var skin = new Color(1f, 0.86f, 0.64f);
+            var banana = new Color(1f, 0.88f, 0.16f);
+            add(Ball, "Body", 0f, -0.19f, -0.04f, 0.48f, 0.44f, 0.4f, fur);
+            add(Ball, "Belly", 0f, -0.21f, 0.12f, 0.3f, 0.3f, 0.12f, skin);
+            add(Ball, "Head", 0f, 0.17f, 0f, 0.66f, 0.6f, 0.56f, fur);
+            add(Ball, "Face", 0f, 0.12f, 0.19f, 0.52f, 0.42f, 0.24f, skin);
+            add(Ball, "Muzzle", 0f, 0.03f, 0.28f, 0.32f, 0.2f, 0.16f, skin);
+            add(Ball, "Tuft", 0.03f, 0.48f, 0.02f, 0.11f, 0.17f, 0.1f, fur, -26f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Ear", side * 0.36f, 0.19f, -0.02f, 0.23f, 0.26f, 0.09f, fur);
+                add(Ball, "EarIn", side * 0.36f, 0.19f, 0.03f, 0.13f, 0.16f, 0.04f, skin);
+                add(Ball, "Cheek", side * 0.2f, 0.06f, 0.29f, 0.09f, 0.06f, 0.05f, Blush);
+                add(Ball, "Foot", side * 0.17f, -0.43f, 0.08f, 0.24f, 0.14f, 0.32f, skin);
+            }
+            Eyes(add, 0.12f, 0.19f, 0.3f, 0.12f);
+            add(Ball, "Mouth", 0f, -0.01f, 0.36f, 0.12f, 0.035f, 0.03f, Dark);
+            add(Pill, "Arm", -0.27f, -0.21f, 0.04f, 0.11f, 0.14f, 0.11f, fur, -34f);
+            add(Pill, "Arm", 0.24f, -0.19f, 0.15f, 0.11f, 0.13f, 0.11f, fur, 62f);
+            add(Pill, "Banana", 0.34f, -0.1f, 0.27f, 0.11f, 0.15f, 0.11f, banana, -18f);
+            add(Ball, "Stem", 0.39f, 0.05f, 0.27f, 0.05f, 0.08f, 0.05f, new Color(0.45f, 0.34f, 0.12f), -18f);
+            add(Pill, "Tail", 0.12f, -0.27f, -0.3f, 0.08f, 0.17f, 0.08f, fur, -62f);
+            add(Pill, "Tail", 0.3f, -0.1f, -0.32f, 0.08f, 0.13f, 0.08f, fur, 8f);
+        }
+
+        /// <summary>주니어 레이스: 두건을 쓴 작은 꼬마 유령. 바닥에서 살짝 떠 있다.</summary>
+        static void Wraith(Shape add)
+        {
+            var cloth = new Color(0.86f, 0.9f, 0.97f);
+            var shade = new Color(0.62f, 0.68f, 0.84f);
+            add(Ball, "Hood", 0f, 0.16f, -0.02f, 0.82f, 0.68f, 0.74f, cloth);
+            add(Ball, "Peak", 0.04f, 0.45f, -0.14f, 0.27f, 0.22f, 0.3f, cloth, -24f);
+            add(Ball, "Face", 0f, 0.13f, 0.22f, 0.54f, 0.44f, 0.34f, new Color(0.19f, 0.2f, 0.32f));
+            foreach (int side in new[] { -1, 1 })
+                add(Ball, "Eye", side * 0.12f, 0.14f, 0.4f, 0.11f, 0.17f, 0.04f, Color.white);
+            add(Ball, "Robe", 0f, -0.2f, -0.02f, 0.56f, 0.46f, 0.5f, cloth);
+            add(Ball, "Wisp", -0.18f, -0.39f, 0.02f, 0.19f, 0.2f, 0.19f, shade, -28f);
+            add(Ball, "Wisp", 0.04f, -0.43f, -0.02f, 0.2f, 0.19f, 0.2f, shade);
+            add(Ball, "Wisp", 0.22f, -0.37f, -0.04f, 0.17f, 0.2f, 0.17f, shade, 30f);
+            foreach (int side in new[] { -1, 1 })
+                add(Ball, "Sleeve", side * 0.41f, -0.13f, 0.06f, 0.33f, 0.16f, 0.2f, cloth, side * 26f);
         }
 
         static Material Mat(Color color, bool outline)
