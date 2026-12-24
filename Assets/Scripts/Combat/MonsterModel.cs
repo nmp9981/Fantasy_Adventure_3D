@@ -75,6 +75,15 @@ namespace Fantasy.Combat
                 case "croco": Ligator(Add, new Color(0.54f, 0.45f, 0.2f), new Color(0.33f, 0.26f, 0.11f), new Color(0.93f, 0.82f, 0.52f)); break;
                 case "cold_eye": Lizard(Add, new Color(0.86f, 0.89f, 0.95f), new Color(0.52f, 0.62f, 0.8f), new Color(0.82f, 0.1f, 0.16f)); break;
                 case "iron_hog": IronHog(Add); break;
+                case "stone_golem": Golem(Add, new Color(0.74f, 0.69f, 0.58f), new Color(0.43f, 0.37f, 0.31f), new Color(0.48f, 0.43f, 0.36f)); break;
+                case "dark_stone_golem": Golem(Add, new Color(0.38f, 0.39f, 0.43f), new Color(0.2f, 0.2f, 0.24f), new Color(0.64f, 0.66f, 0.72f)); break;
+                case "red_drake": Drake(Add, new Color(0.68f, 0.22f, 0.22f), new Color(0.36f, 0.15f, 0.14f)); break;
+                case "melody": Melody(Add); break;
+                case "mushmom": Mushmom(Add); break;
+                case "wild_cargo": WildCargo(Add); break;
+                case "tauromacis": Taur(Add, new Color(0.55f, 0.17f, 0.24f), false); break;
+                case "taurospear": Taur(Add, new Color(0.17f, 0.23f, 0.5f), true); break;
+                case "jr_balrog": Balrog(Add); break;
                 case "copper_drake": Drake(Add, new Color(0.5f, 0.52f, 0.24f), new Color(0.56f, 0.33f, 0.18f)); break;
                 case "drake": Drake(Add, new Color(0.18f, 0.45f, 0.5f), new Color(0.14f, 0.24f, 0.34f)); break;
                 case "zombie_lupin": Lupin(Add, new Color(0.62f, 0.6f, 0.62f), new Color(0.88f, 0.86f, 0.84f)); Halo(Add); break;
@@ -93,7 +102,9 @@ namespace Fantasy.Combat
             // 긴 몸은 정면에서 보이지 않으므로 옆으로 튼다.
             float turn = kind == "ligator" || kind == "croco" ? 62f
                        : kind == "evil_eye" || kind == "curse_eye" || kind == "cold_eye" ? 48f
-                       : kind == "drake" || kind == "copper_drake" ? 50f : kind == "iron_hog" ? 40f : 0f;
+                       : kind == "drake" || kind == "copper_drake" || kind == "red_drake" ? 50f
+                       : kind == "melody" || kind == "wild_cargo" ? 55f
+                       : kind == "iron_hog" ? 40f : kind == "tauromacis" || kind == "taurospear" ? 68f : 0f;
             if (turn != 0f)
             {
                 var side = new GameObject("Side").transform;
@@ -702,6 +713,239 @@ namespace Fantasy.Combat
             foreach (var p in new[] { new Vector3(0.5f, 0.17f, 0.12f), new Vector3(0.33f, 0.02f, 0.17f), new Vector3(0.24f, -0.17f, 0.22f),
                                       new Vector3(0.18f, -0.38f, 0.19f) })   // (높이 y, 앞뒤 z, 크기)
                 add(PrimitiveType.Cube, "Plate", 0f, p.x, p.y, 0.055f, p.z, p.z, plate, 0f, 45f);
+        }
+
+        /// <summary>스톤골렘: 바위를 쌓은 거인. 머리와 어깨에 이끼가 끼고 몸에 무늬가 새겨져 있다.</summary>
+        static void Golem(Shape add, Color stone, Color deep, Color rune)
+        {
+            var moss = new Color(0.36f, 0.72f, 0.22f);
+            const PrimitiveType Cube = PrimitiveType.Cube;
+            add(Cube, "Chest", 0f, 0.14f, 0f, 0.42f, 0.3f, 0.32f, stone);
+            add(Cube, "Crack", -0.02f, 0.18f, 0.163f, 0.035f, 0.17f, 0.012f, deep, 24f);
+            add(Cube, "Crack", 0.03f, 0.08f, 0.163f, 0.035f, 0.12f, 0.012f, deep, -32f);
+            add(Ball, "Core", 0f, -0.07f, 0f, 0.2f, 0.18f, 0.2f, deep);
+            add(Cube, "Hip", 0f, -0.19f, 0f, 0.3f, 0.13f, 0.24f, stone);
+            add(Cube, "Head", 0f, 0.35f, 0.1f, 0.24f, 0.17f, 0.22f, stone);
+            add(Cube, "Face", 0f, 0.345f, 0.213f, 0.19f, 0.07f, 0.012f, deep);
+            add(Ball, "Moss", 0f, 0.45f, 0.09f, 0.27f, 0.08f, 0.25f, moss);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Eye", side * 0.05f, 0.345f, 0.224f, 0.038f, 0.038f, 0.02f, new Color(1f, 0.85f, 0.2f));
+                add(Cube, "Shoulder", side * 0.34f, 0.27f, 0f, 0.24f, 0.24f, 0.3f, stone, -side * 10f);
+                add(Ball, "Moss", side * 0.34f, 0.395f, 0f, 0.24f, 0.09f, 0.28f, moss, -side * 10f);
+                add(Ball, "Joint", side * 0.38f, 0.08f, 0f, 0.11f, 0.11f, 0.11f, deep);
+                add(Cube, "Forearm", side * 0.43f, -0.13f, 0.02f, 0.19f, 0.34f, 0.24f, stone, side * 8f);
+                add(Cube, "Fist", side * 0.45f, -0.32f, 0.04f, 0.16f, 0.08f, 0.2f, deep, side * 8f);
+                add(Cube, "Thigh", side * 0.13f, -0.29f, 0f, 0.14f, 0.13f, 0.18f, deep, side * 8f);
+                add(Cube, "Foot", side * 0.16f, -0.42f, 0.02f, 0.21f, 0.16f, 0.27f, stone);
+                // 새겨진 네모 무늬
+                add(Cube, "Rune", side * 0.34f, 0.26f, 0.155f, 0.13f, 0.13f, 0.01f, rune, -side * 10f);
+                add(Cube, "RuneIn", side * 0.34f, 0.26f, 0.162f, 0.08f, 0.08f, 0.01f, stone, -side * 10f);
+                add(Cube, "RuneDot", side * 0.34f, 0.26f, 0.169f, 0.035f, 0.035f, 0.01f, rune, -side * 10f);
+                add(Cube, "Rune", side * 0.425f, -0.13f, 0.145f, 0.1f, 0.2f, 0.01f, rune, side * 8f);
+                add(Cube, "RuneIn", side * 0.425f, -0.13f, 0.152f, 0.055f, 0.15f, 0.01f, stone, side * 8f);
+                add(Cube, "RuneDot", side * 0.425f, -0.13f, 0.159f, 0.022f, 0.09f, 0.01f, rune, side * 8f);
+            }
+        }
+
+        /// <summary>멜러디: 빗자루를 타고 나는 마녀. 챙 넓은 고깔모자에 초승달이 달렸다.</summary>
+        static void Melody(Shape add)
+        {
+            var robe = new Color(0.27f, 0.24f, 0.42f);
+            var shade = new Color(0.17f, 0.15f, 0.29f);
+            var skin = new Color(0.86f, 0.84f, 0.66f);
+            var hair = new Color(0.82f, 0.83f, 0.88f);
+            var wood = new Color(0.56f, 0.34f, 0.18f);
+            var straw = new Color(0.93f, 0.74f, 0.36f);
+            var orange = new Color(1f, 0.52f, 0.16f);
+            add(Pill, "Broom", 0f, -0.2f, 0.06f, 0.06f, 0.52f, 0.06f, wood, 0f, 90f);
+            add(Ball, "Bind", 0f, -0.2f, -0.45f, 0.13f, 0.13f, 0.09f, orange);
+            add(Ball, "Straw", 0f, -0.2f, -0.65f, 0.25f, 0.22f, 0.42f, straw);
+            add(Ball, "Straw", 0f, -0.15f, -0.67f, 0.14f, 0.1f, 0.44f, straw, 0f, 12f);
+            add(Ball, "Straw", 0f, -0.26f, -0.67f, 0.14f, 0.1f, 0.44f, straw, 0f, -12f);
+            add(Ball, "Robe", 0f, -0.1f, -0.06f, 0.36f, 0.42f, 0.4f, robe, 0f, 18f);
+            add(Ball, "Skirt", 0f, -0.27f, -0.16f, 0.34f, 0.2f, 0.46f, shade, 0f, -16f);
+            add(Ball, "Head", 0f, 0.13f, 0.09f, 0.3f, 0.28f, 0.28f, skin);
+            add(Ball, "Nose", 0f, 0.1f, 0.25f, 0.08f, 0.07f, 0.13f, skin, 0f, 24f);
+            add(Ball, "Mouth", 0f, 0.04f, 0.217f, 0.1f, 0.03f, 0.03f, Dark);
+            add(Ball, "Hair", 0f, 0.13f, -0.08f, 0.3f, 0.22f, 0.3f, hair);
+            add(Ball, "Hair", 0f, 0.08f, -0.25f, 0.2f, 0.12f, 0.32f, hair, 0f, -14f);
+            add(Tube, "Brim", 0f, 0.25f, 0.05f, 0.56f, 0.014f, 0.56f, shade, 0f, -8f);
+            add(Tube, "Band", 0f, 0.285f, 0.042f, 0.3f, 0.025f, 0.3f, orange, 0f, -8f);
+            add(Ball, "Hat", 0f, 0.35f, 0.02f, 0.27f, 0.2f, 0.27f, robe);
+            add(Ball, "Hat", 0f, 0.44f, -0.06f, 0.16f, 0.15f, 0.19f, robe, 0f, -30f);
+            add(Ball, "Hat", 0f, 0.48f, -0.17f, 0.09f, 0.09f, 0.17f, robe);
+            var moon = new Color(1f, 0.86f, 0.24f);
+            add(Ball, "Moon", 0f, 0.47f, -0.27f, 0.07f, 0.09f, 0.08f, moon);
+            add(Ball, "Moon", 0f, 0.54f, -0.3f, 0.055f, 0.08f, 0.055f, moon, 0f, -20f);
+            add(Ball, "Moon", 0f, 0.445f, -0.33f, 0.055f, 0.055f, 0.08f, moon);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Eye", side * 0.07f, 0.16f, 0.22f, 0.045f, 0.055f, 0.025f, Dark);
+                add(Pill, "Arm", side * 0.15f, -0.08f, 0.1f, 0.09f, 0.14f, 0.09f, robe, side * 12f, -60f);
+                add(Ball, "Hand", side * 0.08f, -0.17f, 0.23f, 0.09f, 0.08f, 0.09f, skin);
+                add(Ball, "Shoe", side * 0.13f, -0.38f, 0.02f, 0.1f, 0.09f, 0.18f, Dark);
+                add(Pill, "Leg", side * 0.12f, -0.3f, -0.02f, 0.07f, 0.09f, 0.07f, shade, 0f, -30f);
+            }
+        }
+
+        /// <summary>머쉬맘: 노란 점무늬의 큰 갓을 쓴 거대 버섯.</summary>
+        static void Mushmom(Shape add)
+        {
+            var cap = new Color(1f, 0.52f, 0.1f);
+            var spot = new Color(1f, 0.85f, 0.2f);
+            var stem = new Color(1f, 0.94f, 0.8f);
+            add(Ball, "Stem", 0f, -0.2f, 0f, 0.76f, 0.6f, 0.68f, stem);   // 발 없이 몸통이 바닥에 닿는다
+            add(Ball, "Base", 0f, -0.38f, 0f, 0.66f, 0.24f, 0.6f, stem);
+            add(Ball, "Gill", 0f, 0.05f, -0.02f, 0.98f, 0.14f, 0.9f, new Color(0.9f, 0.72f, 0.5f));
+            add(Ball, "Cap", 0f, 0.18f, -0.03f, 1.18f, 0.38f, 1.06f, cap);
+            add(Ball, "CapTop", 0f, 0.31f, -0.04f, 0.8f, 0.36f, 0.74f, cap);
+            add(Ball, "Spot", -0.36f, 0.27f, 0.34f, 0.2f, 0.11f, 0.13f, spot, 24f);
+            add(Ball, "Spot", 0.3f, 0.31f, 0.34f, 0.24f, 0.13f, 0.14f, spot, -20f);
+            add(Ball, "Spot", -0.02f, 0.47f, 0.08f, 0.22f, 0.07f, 0.18f, spot);
+            add(Ball, "Spot", 0.48f, 0.21f, 0.08f, 0.1f, 0.12f, 0.2f, spot, -30f);
+            add(Ball, "Spot", -0.5f, 0.2f, 0.05f, 0.09f, 0.11f, 0.18f, spot, 30f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Cheek", side * 0.25f, -0.21f, 0.3f, 0.12f, 0.07f, 0.06f, Blush);
+                add(Ball, "Mouth", side * 0.033f, -0.23f, 0.337f, 0.075f, 0.035f, 0.025f, Dark, side * 26f);
+            }
+            Eyes(add, 0.13f, -0.11f, 0.33f, 0.11f);
+            Gloss(add, new Vector3(0f, 0.31f, -0.04f), new Vector3(0.8f, 0.36f, 0.74f), new Vector3(-0.15f, 0.8f, 0.55f), 0.17f, cap, 12f);
+        }
+
+        /// <summary>와일드카고: 흰 뿔과 송곳니를 가진 보라색 네발 짐승.</summary>
+        static void WildCargo(Shape add)
+        {
+            var skin = new Color(0.66f, 0.38f, 0.82f);
+            var deep = new Color(0.45f, 0.23f, 0.6f);
+            var belly = new Color(0.95f, 0.87f, 0.6f);
+            add(Ball, "Body", 0f, -0.1f, -0.12f, 0.46f, 0.44f, 0.64f, skin);
+            add(Ball, "Neck", 0f, 0.05f, 0.18f, 0.38f, 0.42f, 0.36f, skin);
+            add(Ball, "Head", 0f, 0.17f, 0.36f, 0.5f, 0.46f, 0.48f, skin);
+            add(Ball, "Snout", 0f, 0.05f, 0.58f, 0.38f, 0.26f, 0.32f, skin);
+            add(Ball, "Jaw", 0f, -0.08f, 0.49f, 0.36f, 0.18f, 0.38f, belly);
+            add(Ball, "Mouth", 0f, -0.015f, 0.59f, 0.3f, 0.045f, 0.27f, new Color(0.4f, 0.07f, 0.14f));
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "EyeWhite", side * 0.17f, 0.24f, 0.55f, 0.17f, 0.19f, 0.11f, Color.white);
+                add(Ball, "Eye", side * 0.185f, 0.235f, 0.605f, 0.045f, 0.12f, 0.035f, Dark);
+                add(Pill, "Brow", side * 0.17f, 0.36f, 0.55f, 0.06f, 0.11f, 0.06f, deep, side * 66f);
+                add(Ball, "Horn", side * 0.16f, 0.45f, 0.28f, 0.09f, 0.24f, 0.1f, Cream, -side * 24f, -26f);
+                add(Ball, "HornTip", side * 0.215f, 0.56f, 0.22f, 0.05f, 0.11f, 0.055f, Cream, -side * 30f, -34f);
+                add(Ball, "Fang", side * 0.1f, -0.055f, 0.7f, 0.04f, 0.13f, 0.05f, Color.white);
+                add(Ball, "Nostril", side * 0.07f, 0.12f, 0.73f, 0.045f, 0.04f, 0.035f, deep);
+                foreach (var z in new[] { 0.13f, -0.34f })
+                {
+                    add(Ball, "Haunch", side * 0.21f, -0.19f, z, 0.21f, 0.3f, 0.23f, skin);
+                    add(Pill, "Leg", side * 0.23f, -0.33f, z + 0.02f, 0.13f, 0.12f, 0.13f, skin);
+                    add(Ball, "Paw", side * 0.23f, -0.45f, z + 0.08f, 0.19f, 0.1f, 0.25f, deep);
+                    foreach (int toe in new[] { -1, 1 })
+                        add(Ball, "Toe", side * 0.23f + toe * 0.05f, -0.47f, z + 0.2f, 0.045f, 0.05f, 0.08f, Cream);
+                }
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                float w = 0.27f - i * 0.035f, z = -0.46f - i * 0.13f, y = -0.11f - i * 0.028f + (i == 5 ? 0.04f : 0f);
+                add(Ball, "Tail", 0f, y, z, w, w, 0.24f, skin);
+            }
+            for (int i = 0; i < 4; i++)
+                add(PrimitiveType.Cube, "Plate", 0f, 0.12f - i * 0.012f, 0.06f - i * 0.13f, 0.045f, 0.09f, 0.09f, deep, 0f, 45f);
+            Gloss(add, new Vector3(0f, 0.17f, 0.36f), new Vector3(0.5f, 0.46f, 0.48f), new Vector3(-0.8f, 0.55f, 0.2f), 0.1f, skin);
+        }
+
+        /// <summary>타우로 형제: 갑옷과 긴 옷을 걸치고 장대 무기를 든 소머리 전사. spear 면 창, 아니면 초승달 날.</summary>
+        static void Taur(Shape add, Color cloth, bool spear)
+        {
+            var fur = new Color(0.86f, 0.66f, 0.42f);
+            var deep = new Color(0.55f, 0.37f, 0.22f);
+            var gold = new Color(1f, 0.8f, 0.24f);
+            var armor = Color.Lerp(cloth, Color.white, 0.08f);
+            add(Ball, "Body", 0f, 0.05f, -0.03f, 0.46f, 0.44f, 0.38f, fur);
+            add(Ball, "Waist", 0f, -0.12f, -0.02f, 0.36f, 0.22f, 0.3f, cloth);
+            add(Ball, "Belt", 0f, -0.08f, -0.02f, 0.39f, 0.07f, 0.33f, gold);
+            add(Ball, "Cloth", 0f, -0.23f, 0.12f, 0.2f, 0.34f, 0.07f, cloth);
+            add(Ball, "Cloth", 0f, -0.23f, -0.16f, 0.3f, 0.36f, 0.09f, cloth);
+            add(Ball, "Hem", 0f, -0.37f, 0.14f, 0.13f, 0.05f, 0.05f, gold);
+            add(Pill, "Strap", 0f, 0.05f, 0.165f, 0.055f, 0.16f, 0.04f, deep, 44f);
+            add(Ball, "Buckle", 0f, 0.07f, 0.185f, 0.09f, 0.09f, 0.04f, gold);
+            add(Ball, "Head", 0f, 0.3f, 0.13f, 0.3f, 0.27f, 0.3f, fur);
+            add(Ball, "Muzzle", 0f, 0.24f, 0.28f, 0.2f, 0.15f, 0.16f, deep);
+            add(Ball, "Mane", 0f, 0.33f, -0.03f, 0.3f, 0.3f, 0.26f, deep);
+            add(Tube, "Ring", 0f, 0.19f, 0.34f, 0.1f, 0.01f, 0.1f, gold, 0f, 90f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Eye", side * 0.08f, 0.33f, 0.268f, 0.045f, 0.045f, 0.025f, Dark);
+                add(Pill, "Brow", side * 0.08f, 0.37f, 0.265f, 0.035f, 0.06f, 0.035f, deep, side * 68f);
+                add(Ball, "Nostril", side * 0.045f, 0.25f, 0.362f, 0.035f, 0.04f, 0.025f, Dark);
+                add(Pill, "Horn", side * 0.2f, 0.41f, 0.08f, 0.06f, 0.09f, 0.06f, Cream, -side * 62f);
+                add(Ball, "HornTip", side * 0.275f, 0.48f, 0.08f, 0.05f, 0.1f, 0.05f, Cream, -side * 18f);
+                add(Ball, "Pauldron", side * 0.28f, 0.19f, -0.02f, 0.27f, 0.2f, 0.3f, armor, -side * 18f);
+                add(Ball, "Trim", side * 0.3f, 0.13f, -0.02f, 0.27f, 0.06f, 0.31f, gold, -side * 18f);
+                add(Pill, "Arm", side * 0.3f, 0.02f, 0.05f, 0.13f, 0.13f, 0.13f, fur, side * 12f, -34f);
+                add(Ball, "Bracer", side * 0.29f, -0.06f, 0.14f, 0.15f, 0.12f, 0.16f, armor);
+                add(Ball, "Hand", side * 0.28f, -0.09f, 0.22f, 0.12f, 0.11f, 0.12f, deep);
+                add(Ball, "Haunch", side * 0.14f, -0.22f, -0.03f, 0.21f, 0.27f, 0.23f, fur);
+                add(Pill, "Shin", side * 0.15f, -0.37f, 0f, 0.11f, 0.09f, 0.11f, fur);
+                add(Ball, "Hoof", side * 0.15f, -0.455f, 0.03f, 0.16f, 0.09f, 0.2f, Dark);
+            }
+            // 무기는 카메라 쪽 손에 들고 앞으로 겨눈다.
+            add(Pill, "Shaft", -0.29f, -0.09f, 0.2f, 0.04f, 0.5f, 0.04f, gold, 0f, 90f);
+            if (spear)
+            {
+                var blade = new Color(0.3f, 0.95f, 0.9f);
+                add(Ball, "Guard", -0.29f, -0.09f, 0.68f, 0.09f, 0.17f, 0.06f, gold);
+                add(Ball, "Blade", -0.29f, -0.09f, 0.86f, 0.05f, 0.13f, 0.38f, blade);
+                add(Ball, "BladeTip", -0.29f, -0.09f, 1.04f, 0.035f, 0.065f, 0.14f, Color.white);
+                return;
+            }
+            var moon = new Color(1f, 0.9f, 0.25f);
+            add(Ball, "Guard", -0.29f, -0.09f, 0.68f, 0.09f, 0.09f, 0.09f, gold);
+            for (int i = 0; i < 25; i++)
+            {
+                float a = Mathf.Lerp(-115f, 115f, i / 24f) * Mathf.Deg2Rad;
+                float w = 0.035f + 0.11f * Mathf.Cos(a * 0.75f) * Mathf.Cos(a * 0.75f);
+                add(Ball, "Blade", -0.29f, -0.09f + Mathf.Sin(a) * 0.19f, 0.71f + Mathf.Cos(a) * 0.17f, 0.04f, w, w, moon);
+            }
+        }
+
+        /// <summary>주니어 발록: 큰 날개와 굽은 뿔을 가진 암갈색 악마.</summary>
+        static void Balrog(Shape add)
+        {
+            var skin = new Color(0.5f, 0.32f, 0.27f);
+            var deep = new Color(0.3f, 0.18f, 0.17f);
+            var wing = new Color(0.42f, 0.2f, 0.22f);
+            var chest = new Color(0.68f, 0.48f, 0.38f);
+            add(Ball, "Body", 0f, 0.01f, -0.04f, 0.46f, 0.46f, 0.36f, skin);
+            add(Ball, "Waist", 0f, -0.16f, -0.03f, 0.3f, 0.22f, 0.26f, deep);
+            add(Ball, "Head", 0f, 0.21f, 0.13f, 0.32f, 0.28f, 0.28f, skin);
+            add(Ball, "Jaw", 0f, 0.13f, 0.22f, 0.27f, 0.13f, 0.18f, chest);
+            add(Ball, "Mouth", 0f, 0.155f, 0.29f, 0.21f, 0.065f, 0.07f, Dark);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Pec", side * 0.11f, 0.02f, 0.11f, 0.21f, 0.17f, 0.09f, chest);
+                add(Ball, "EyeWhite", side * 0.075f, 0.245f, 0.255f, 0.07f, 0.05f, 0.04f, new Color(1f, 0.9f, 0.3f));
+                add(Ball, "Eye", side * 0.075f, 0.243f, 0.278f, 0.028f, 0.038f, 0.02f, new Color(0.8f, 0.06f, 0.08f));
+                add(Pill, "Brow", side * 0.08f, 0.29f, 0.255f, 0.045f, 0.07f, 0.045f, deep, side * 66f);
+                add(Ball, "Fang", side * 0.065f, 0.165f, 0.32f, 0.03f, 0.07f, 0.03f, Color.white);
+                add(Ball, "Fang", side * 0.02f, 0.135f, 0.32f, 0.026f, 0.04f, 0.026f, Color.white);
+                add(Pill, "Horn", side * 0.2f, 0.34f, 0.1f, 0.065f, 0.1f, 0.065f, deep, -side * 70f);
+                add(Ball, "HornTip", side * 0.29f, 0.41f, 0.1f, 0.055f, 0.13f, 0.055f, Dark, -side * 12f);
+                // 날개: 위로 솟은 뼈대와 그 아래의 막
+                add(Pill, "WingBone", side * 0.33f, 0.3f, -0.16f, 0.07f, 0.23f, 0.07f, deep, -side * 40f);
+                add(Ball, "WingClaw", side * 0.49f, 0.53f, -0.16f, 0.05f, 0.11f, 0.05f, Cream, -side * 10f);
+                add(Ball, "Wing", side * 0.48f, 0.23f, -0.19f, 0.24f, 0.62f, 0.05f, wing, -side * 8f);
+                add(Ball, "Wing", side * 0.38f, 0.21f, -0.2f, 0.34f, 0.34f, 0.04f, wing, -side * 30f);
+                add(Ball, "Wing", side * 0.57f, 0.04f, -0.19f, 0.13f, 0.4f, 0.04f, wing, side * 6f);
+                add(Ball, "Shoulder", side * 0.27f, 0.09f, 0f, 0.24f, 0.22f, 0.24f, skin);
+                add(Pill, "Arm", side * 0.35f, -0.07f, 0.04f, 0.13f, 0.14f, 0.13f, skin, side * 22f, -16f);
+                add(Ball, "Fist", side * 0.4f, -0.2f, 0.11f, 0.18f, 0.16f, 0.18f, skin);
+                add(Ball, "Haunch", side * 0.16f, -0.25f, -0.03f, 0.22f, 0.24f, 0.23f, deep);
+                add(Pill, "Shin", side * 0.18f, -0.38f, 0.01f, 0.11f, 0.09f, 0.11f, deep);
+                add(Ball, "Hoof", side * 0.18f, -0.455f, 0.05f, 0.18f, 0.09f, 0.23f, Dark);
+                for (int i = -1; i <= 1; i++)
+                    add(Ball, "Claw", side * 0.4f + i * 0.055f, -0.27f, 0.17f, 0.035f, 0.07f, 0.035f, Cream);
+            }
         }
 
         /// <summary>좀비루팡의 머리 위에 뜬 노란 고리.</summary>

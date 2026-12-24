@@ -21,7 +21,11 @@ namespace Fantasy.Tests
         public void Data_FollowsTheSheet()
         {
             var db = MonsterDatabase.Load();
-            Assert.AreEqual(34, db.monsters.Count);
+            Assert.AreEqual(43, db.monsters.Count);
+            Assert.AreEqual(397f, db.Find("stone_golem").height); Assert.AreEqual(397f, db.Find("dark_stone_golem").height);
+            Assert.AreEqual(db.Find("drake").height, db.Find("red_drake").height);
+            Assert.AreEqual(310f, db.Find("tauromacis").height); Assert.AreEqual(310f, db.Find("taurospear").height);
+            Assert.AreEqual(318f, db.Find("mushmom").height); Assert.AreEqual(326f, db.Find("jr_balrog").height);
             Assert.AreEqual(211f, db.Find("drake").height); Assert.AreEqual(211f, db.Find("copper_drake").height);
             Assert.AreEqual(db.Find("evil_eye").height, db.Find("cold_eye").height);
             Assert.AreEqual(db.Find("pig").height, db.Find("iron_hog").height);
@@ -30,7 +34,7 @@ namespace Fantasy.Tests
             Assert.AreEqual(db.Find("pig").height, db.Find("wild_boar").height);
             Assert.AreEqual(db.Find("pig").height, db.Find("fire_boar").height);
             Assert.AreEqual(db.Find("axe_stump").height, db.Find("dark_axe_stump").height);
-            Assert.AreEqual(34, db.monsters.Select(m => m.kind).Distinct().Count());
+            Assert.AreEqual(43, db.monsters.Select(m => m.kind).Distinct().Count());
             var axe = db.Find("axe_stump");
             Assert.AreEqual(405, axe.hp); Assert.AreEqual(44, axe.exp); Assert.AreEqual(-50f, axe.speed);
             Assert.AreEqual(171f, axe.height); Assert.AreEqual(76f, db.Find("stirge").height);
@@ -84,7 +88,9 @@ namespace Fantasy.Tests
                                               "dark_stump", "stirge", "axe_stump", "horny_mushroom", "zombie_mushroom",
                                               "wild_boar", "evil_eye", "jr_necki", "dark_axe_stump", "ligator",
                                               "fire_boar", "curse_eye", "lupin", "jr_wraith",
-                                              "cold_eye", "iron_hog", "copper_drake", "drake", "zombie_lupin", "wraith", "croco" };
+                                              "cold_eye", "iron_hog", "copper_drake", "drake", "zombie_lupin", "wraith", "croco",
+                                              "stone_golem", "dark_stone_golem", "red_drake", "melody", "mushmom",
+                                              "wild_cargo", "tauromacis", "taurospear", "jr_balrog" };
 
         /// <summary>아직 맵에 없는 종류를 만들어 세우고 화면을 남긴다(눈으로 확인용).</summary>
         [UnityTest]
@@ -118,18 +124,41 @@ namespace Fantasy.Tests
             if (string.IsNullOrEmpty(dir)) yield break;
             Time.timeScale = 1f;
             var xs = new[] { -5.6f, -3.3f, -1.4f, 3f, 5.3f };
-            for (int page = 0; page * 5 < made.Length; page++)
+            int small = Array.IndexOf(Unplaced, "stone_golem");
+            for (int page = 0; page * 5 < small; page++)
             {
                 for (int i = 0; i < made.Length; i++)
                 {
                     int slot = i - page * 5;
-                    made[i].position = new Vector3(slot >= 0 && slot < 5 ? -20f + xs[slot] : 100f, made[i].localScale.y * 0.5f, 0f);
+                    made[i].position = new Vector3(i < small && slot >= 0 && slot < 5 ? -20f + xs[slot] : 100f, made[i].localScale.y * 0.5f, 0f);
                 }
                 yield return new WaitForSeconds(1.5f);
                 yield return new WaitForEndOfFrame();
                 var tex = ScreenCapture.CaptureScreenshotAsTexture();
                 Directory.CreateDirectory(dir);
                 File.WriteAllBytes(Path.Combine(dir, $"newmonsters_{page}.png"), tex.EncodeToPNG());
+                Object.Destroy(tex);
+            }
+
+            // 큰 몬스터는 몇 마리씩 넓게 세워 따로 찍는다.
+            var groups = new[]
+            {
+                new[] { ("stone_golem", -4.6f), ("dark_stone_golem", 4.6f) },
+                new[] { ("tauromacis", -3.6f), ("taurospear", 4.8f) },
+                new[] { ("red_drake", -5.2f), ("melody", -2.2f), ("wild_cargo", 4f) },
+                new[] { ("mushmom", -4.2f), ("jr_balrog", 4.2f) },
+            };
+            for (int g = 0; g < groups.Length; g++)
+            {
+                for (int i = 0; i < made.Length; i++)
+                {
+                    int at = Array.FindIndex(groups[g], p => p.Item1 == Unplaced[i]);
+                    made[i].position = new Vector3(at < 0 ? 100f : -20f + groups[g][at].Item2, made[i].localScale.y * 0.5f, at < 0 ? 0f : 5f);
+                }
+                yield return new WaitForSeconds(1.5f);
+                yield return new WaitForEndOfFrame();
+                var tex = ScreenCapture.CaptureScreenshotAsTexture();
+                File.WriteAllBytes(Path.Combine(dir, $"bigmonsters_{g}.png"), tex.EncodeToPNG());
                 Object.Destroy(tex);
             }
         }
