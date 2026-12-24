@@ -10,19 +10,21 @@ namespace Fantasy.Player
     /// </summary>
     public class HumanoidModel : MonoBehaviour
     {
-        static readonly Color Skin = new Color(1f, 0.82f, 0.68f);
-        static readonly Color Hair = new Color(0.45f, 0.27f, 0.15f);
+        static readonly Color Skin = new Color(1f, 0.85f, 0.73f);
+        static readonly Color Hair = new Color(0.62f, 0.36f, 0.19f);
         static readonly Color Dark = new Color(0.12f, 0.1f, 0.12f);
         static readonly Color Boot = new Color(0.35f, 0.22f, 0.15f);
 
         Transform _armL, _armR, _legL, _legR, _head;
         Renderer[] _outfit = new Renderer[0], _all = new Renderer[0];
         PlayerStats _stats; bool _shown = true;
-        Material _mat;
+        Material _mat, _flat;
         MaterialPropertyBlock _mpb;
         Vector3 _lastPos; float _phase, _walk, _attackT = 1f;
 
         public Transform Head => _head;
+        /// <summary>머리 높이(몸 기준). 숨 쉴 때 이 값 위아래로 살짝 움직인다.</summary>
+        const float HeadY = 0.5f;
 
         /// <summary>지금 오른손에 든 무기. 없으면 null.</summary>
         public Transform Weapon { get; private set; }
@@ -137,6 +139,8 @@ namespace Fantasy.Player
         {
             var sh = Shader.Find("Fantasy/ToonLit") ?? Shader.Find("Universal Render Pipeline/Lit");
             _mat = CartoonMaterial(sh);
+            _flat = new Material(_mat);          // 눈·볼·광택은 외곽선 없이
+            _flat.SetFloat("_OutlineWidth", 0f);
             _mpb = new MaterialPropertyBlock();
             Build();
             _lastPos = transform.position;
@@ -146,8 +150,8 @@ namespace Fantasy.Player
         public static Material CartoonMaterial(Shader shader)
         {
             var m = new Material(shader);
-            m.SetFloat("_OutlineWidth", 0.018f);
-            m.SetColor("_ShadeColor", new Color(0.8f, 0.66f, 0.72f));
+            m.SetFloat("_OutlineWidth", 0.022f);
+            m.SetColor("_ShadeColor", new Color(0.87f, 0.75f, 0.83f));
             m.SetFloat("_Threshold", -0.15f);
             return m;
         }
@@ -159,7 +163,7 @@ namespace Fantasy.Player
 
             var outfit = new System.Collections.Generic.List<Renderer>();
             // 다리(짧고 둥글게, 엉덩이 높이 -0.42 에서 회전)
-            var pants = new Color(0.32f, 0.34f, 0.55f);
+            var pants = new Color(0.38f, 0.48f, 0.82f);
             _legL = Limb(root, "Leg_L", new Vector3(-0.14f, -0.42f, 0), new Vector3(0.22f, 0.46f, 0.24f), pants);
             _legR = Limb(root, "Leg_R", new Vector3(0.14f, -0.42f, 0), new Vector3(0.22f, 0.46f, 0.24f), pants);
             Part(_legL, PrimitiveType.Sphere, "Boot", new Vector3(0, -0.49f, 0.05f), new Vector3(0.29f, 0.18f, 0.38f), Boot);
@@ -182,7 +186,8 @@ namespace Fantasy.Player
 
             // 머리(몸보다 크게)
             var head = new GameObject("Head").transform;
-            head.SetParent(root, false); head.localPosition = new Vector3(0, 0.46f, 0);
+            head.SetParent(root, false); head.localPosition = new Vector3(0, HeadY, 0);
+            head.localScale = Vector3.one * 1.1f;
             _head = head;
             Part(head, PrimitiveType.Sphere, "Face", Vector3.zero, new Vector3(1f, 0.93f, 0.92f), Skin);
             Part(head, PrimitiveType.Sphere, "Hair_Top", new Vector3(0, 0.2f, -0.08f), new Vector3(1.07f, 0.72f, 1f), Hair);
@@ -191,18 +196,28 @@ namespace Fantasy.Player
                 Part(head, PrimitiveType.Sphere, "Bang", new Vector3(i * 0.23f, 0.27f - Mathf.Abs(i) * 0.04f, 0.34f), new Vector3(0.3f, 0.2f, 0.16f), Hair);
             Part(head, PrimitiveType.Sphere, "Tuft", new Vector3(0.08f, 0.57f, -0.02f), new Vector3(0.12f, 0.24f, 0.12f), Hair).transform.localRotation = Quaternion.Euler(0, 0, -35f);
             var white = Color.white;
-            var iris = new Color(0.2f, 0.55f, 0.45f);
+            var iris = new Color(0.16f, 0.62f, 0.55f);
+            var irisLight = new Color(0.55f, 0.93f, 0.72f);
+            var shine = Color.Lerp(Hair, white, 0.45f);
             foreach (int side in new[] { -1, 1 })
             {
                 string s = side < 0 ? "_L" : "_R";
-                Part(head, PrimitiveType.Sphere, "SideLock" + s, new Vector3(side * 0.45f, -0.08f, -0.02f), new Vector3(0.2f, 0.48f, 0.32f), Hair);
-                Part(head, PrimitiveType.Sphere, "Eye" + s, new Vector3(side * 0.19f, -0.04f, 0.41f), new Vector3(0.2f, 0.27f, 0.08f), Dark);
-                Part(head, PrimitiveType.Sphere, "Iris" + s, new Vector3(side * 0.19f, -0.08f, 0.435f), new Vector3(0.14f, 0.15f, 0.06f), iris);
-                Part(head, PrimitiveType.Sphere, "Glint" + s, new Vector3(side * 0.19f + 0.04f, 0.03f, 0.455f), new Vector3(0.075f, 0.09f, 0.03f), white);
-                Part(head, PrimitiveType.Sphere, "GlintSmall" + s, new Vector3(side * 0.19f - 0.045f, -0.1f, 0.465f), new Vector3(0.035f, 0.035f, 0.02f), white);
-                Part(head, PrimitiveType.Sphere, "Cheek" + s, new Vector3(side * 0.31f, -0.19f, 0.32f), new Vector3(0.14f, 0.075f, 0.05f), new Color(1f, 0.56f, 0.58f));
+                float x = side * 0.2f;
+                Part(head, PrimitiveType.Sphere, "SideLock" + s, new Vector3(side * 0.45f, -0.08f, -0.02f), new Vector3(0.2f, 0.5f, 0.32f), Hair);
+                Flat(head, "Eye" + s, new Vector3(x, -0.05f, 0.415f), new Vector3(0.23f, 0.32f, 0.08f), Dark);
+                Flat(head, "Iris" + s, new Vector3(x, -0.1f, 0.44f), new Vector3(0.175f, 0.2f, 0.06f), iris);
+                Flat(head, "IrisLight" + s, new Vector3(x, -0.145f, 0.457f), new Vector3(0.12f, 0.085f, 0.045f), irisLight);
+                Flat(head, "Glint" + s, new Vector3(x + 0.045f, 0.04f, 0.465f), new Vector3(0.095f, 0.115f, 0.03f), white);
+                Flat(head, "GlintSmall" + s, new Vector3(x - 0.05f, -0.13f, 0.48f), new Vector3(0.042f, 0.042f, 0.02f), white);
+                Flat(head, "Brow" + s, new Vector3(x, 0.15f, 0.44f), new Vector3(0.15f, 0.03f, 0.03f), Color.Lerp(Hair, Dark, 0.3f));
+                Flat(head, "Cheek" + s, new Vector3(side * 0.33f, -0.22f, 0.32f), new Vector3(0.16f, 0.085f, 0.05f), new Color(1f, 0.58f, 0.66f));
             }
-            Part(head, PrimitiveType.Sphere, "Mouth", new Vector3(0, -0.23f, 0.4f), new Vector3(0.09f, 0.055f, 0.04f), new Color(0.75f, 0.28f, 0.3f));
+            Flat(head, "Mouth", new Vector3(0, -0.26f, 0.405f), new Vector3(0.1f, 0.055f, 0.04f), new Color(0.82f, 0.3f, 0.34f));
+            // 머리카락 윤기와 목깃
+            Flat(head, "HairShine", new Vector3(-0.22f, 0.47f, 0.22f), new Vector3(0.3f, 0.08f, 0.12f), shine).transform.localRotation = Quaternion.Euler(-30f, 0f, 24f);
+            Flat(head, "HairShine2", new Vector3(0.04f, 0.525f, 0.19f), new Vector3(0.09f, 0.05f, 0.08f), shine);
+            foreach (int side in new[] { -1, 1 })
+                Part(root, PrimitiveType.Sphere, "Collar", new Vector3(side * 0.09f, 0.03f, 0.17f), new Vector3(0.19f, 0.09f, 0.1f), white).transform.localRotation = Quaternion.Euler(0, 0, side * 22f);
 
             _outfit = outfit.ToArray();
             _all = root.GetComponentsInChildren<Renderer>();
@@ -231,6 +246,11 @@ namespace Fantasy.Player
             _walk = Mathf.MoveTowards(_walk, speed > 0.3f ? 1f : 0f, Time.deltaTime * 8f);
             _phase += speed * 1.6f * Time.deltaTime;
             float swing = Mathf.Sin(_phase * Mathf.PI) * 40f * _walk;
+
+            // 걸을 때는 통통 튀고, 서 있을 때는 머리가 살짝 들썩인다.
+            var body = _legL.parent;
+            body.localPosition = new Vector3(0f, Mathf.Abs(Mathf.Sin(_phase * Mathf.PI)) * 0.07f * _walk, 0f);
+            _head.localPosition = new Vector3(0f, HeadY + Mathf.Sin(Time.time * 3f) * 0.012f * (1f - _walk), 0f);
 
             _legL.localRotation = Quaternion.Euler(swing, 0, 0);
             _legR.localRotation = Quaternion.Euler(-swing, 0, 0);
@@ -272,6 +292,13 @@ namespace Fantasy.Player
             // 캡슐의 기본 높이는 2 다.
             Part(p, PrimitiveType.Capsule, "Mesh", new Vector3(0, -size.y / 2f, 0), new Vector3(size.x, size.y / 2f, size.z), c);
             return p;
+        }
+
+        Renderer Flat(Transform parent, string name, Vector3 pos, Vector3 scale, Color c)
+        {
+            var r = Part(parent, PrimitiveType.Sphere, name, pos, scale, c);
+            r.sharedMaterial = _flat;
+            return r;
         }
 
         Renderer Part(Transform parent, PrimitiveType type, string name, Vector3 pos, Vector3 scale, Color c)

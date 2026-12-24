@@ -32,7 +32,21 @@ namespace Fantasy.World
             m = new Material(c.toon);
             m.SetColor("_BaseColor", col); m.color = col;
             m.SetColor("_ShadeColor", Color.Lerp(col, c.tint, c.mix));
+            m.SetFloat("_Softness", 0.09f); m.SetFloat("_Threshold", -0.08f);   // 명암 경계를 부드럽게
             c.cache[hex] = m; c.mats.list.Add(m);
+            return m;
+        }
+
+        /// <summary>같은 색의 외곽선 재질. 선은 검정이 아니라 그 색을 짙게 한 색이다.</summary>
+        static Material Outlined(Ctx c, Material plain)
+        {
+            string key = "line" + plain.GetInstanceID();
+            if (c.cache.TryGetValue(key, out var m)) return m;
+            m = new Material(plain);
+            var col = plain.GetColor("_BaseColor");
+            m.SetFloat("_OutlineWidth", 0.028f);
+            m.SetColor("_OutlineColor", Color.Lerp(col, new Color(0.14f, 0.08f, 0.16f), 0.62f));
+            c.cache[key] = m; c.mats.list.Add(m);
             return m;
         }
 
@@ -53,7 +67,10 @@ namespace Fantasy.World
             go.transform.SetParent(c.root, false);
             go.transform.position = pos; go.transform.localScale = scale;
             if (rotY != 0f) go.transform.rotation = Quaternion.Euler(0, rotY, 0);
-            go.GetComponent<MeshRenderer>().sharedMaterial = m;
+            bool flat = name == "GroundPatch" || name == "Path" || name == "PathRim" || name == "FallenLeaf"
+                     || name.StartsWith("Grass") || name == "Vine" || name == "Petal" || name == "Cloud";
+            bool round = t != PrimitiveType.Cube && m.shader == c.toon.shader && !flat && Mathf.Min(scale.x, scale.z) > 0.18f && scale.y > 0.06f;
+            go.GetComponent<MeshRenderer>().sharedMaterial = round ? Outlined(c, m) : m;
             if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
             return go;
         }
@@ -74,6 +91,8 @@ namespace Fantasy.World
             Ground(c);
             foreach (var p in d.pieces) Piece(c, p);
             foreach (var r in d.props) Scatter(c, r);
+            Meadow(c);
+            Clouds(c);
             FrontWall(c);
             Monsters(c);
             Portals(c);
@@ -100,7 +119,53 @@ namespace Fantasy.World
             {
                 float x = -44 + i * 3.8f;
                 float z = Mathf.Sin(i * t.pathFreq + t.pathPhase) * t.pathAmp;
-                Prim(c, PrimitiveType.Cylinder, "Path", new Vector3(x, 0.02f, z), new Vector3(t.pathW, 0.005f, t.pathD), Toon(c, t.path), false);
+                var rim = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Hex(t.path, Color.gray), Hex(t.ground, Color.gray), 0.45f));
+                Prim(c, PrimitiveType.Cylinder, "PathRim", new Vector3(x, 0.014f, z), new Vector3(t.pathW + 0.45f, 0.005f, t.pathD + 0.45f), Toon(c, rim), false);
+                Prim(c, PrimitiveType.Cylinder, "Path", new Vector3(x, 0.022f, z), new Vector3(t.pathW, 0.005f, t.pathD), Toon(c, t.path), false);
+            }
+        }
+
+        /// <summary>길 바깥에 풀포기와 조약돌을 흩뿌려 바닥이 밋밋하지 않게 한다.</summary>
+        static void Meadow(Ctx c)
+        {
+            var t = c.data.theme;
+            var rng = new System.Random(t.patchSeed + 7);
+            float R() => (float)rng.NextDouble();
+            var blade = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Hex(t.patch, Color.green), Color.white, 0.12f));
+            var pebble = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Hex(t.path, Color.gray), Color.white, 0.3f));
+            for (int i = 0; i < t.tufts; i++)
+            {
+                float x = Mathf.Lerp(-44f, 44f, R()), z = Mathf.Lerp(-9f, 9f, R());
+                if (Mathf.Abs(z) < 2.4f) continue;
+                for (int k = -1; k <= 1; k++)
+                {
+                    var g = Prim(c, PrimitiveType.Sphere, "GrassTuft", new Vector3(x + k * 0.11f, 0.11f - Mathf.Abs(k) * 0.03f, z),
+                                 new Vector3(0.1f, 0.3f - Mathf.Abs(k) * 0.08f, 0.07f), Toon(c, blade), false);
+                    g.transform.rotation = Quaternion.Euler(0f, 0f, -k * 26f);
+                }
+                if (i % 3 == 0)
+                    Prim(c, PrimitiveType.Sphere, "Pebble", new Vector3(x + 0.6f, 0.05f, z - 0.3f), new Vector3(0.3f, 0.16f, 0.24f), Toon(c, pebble), false);
+            }
+        }
+
+        /// <summary>하늘에 뭉게구름을 띄운다. theme.clouds 가 0 이면 만들지 않는다.</summary>
+        static void Clouds(Ctx c)
+        {
+            var t = c.data.theme;
+            var rng = new System.Random(t.patchSeed + 13);
+            float R() => (float)rng.NextDouble();
+            for (int i = 0; i < t.clouds; i++)
+            {
+                float x = -70f + 140f * (i + R() * 0.6f) / Mathf.Max(1, t.clouds);
+                var at = new Vector3(x, Mathf.Lerp(8f, 15f, R()), Mathf.Lerp(30f, 44f, R()));
+                float s = Mathf.Lerp(0.8f, 1.4f, R());
+                void Puff(float dx, float dy, float w)
+                {
+                    var p = Prim(c, PrimitiveType.Sphere, "Cloud", at + new Vector3(dx, dy, 0f) * s, new Vector3(w, w * 0.68f, w * 0.5f) * s, Toon(c, t.cloudColor), false);
+                    var r = p.GetComponent<MeshRenderer>();
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+                }
+                Puff(0f, 0.3f, 4.2f); Puff(-2.2f, -0.2f, 3f); Puff(2.3f, -0.15f, 3.2f); Puff(0.9f, 0.9f, 2.6f);
             }
         }
 
@@ -184,20 +249,38 @@ namespace Fantasy.World
                 switch (r.kind)
                 {
                     case "tree":
-                        Prim(c, PrimitiveType.Cylinder, "TreeTrunk", new Vector3(x, r.trunkH * s, z), new Vector3(r.trunkW * s, r.trunkH * s, r.trunkW * s), Toon(c, Col(r, 0, "#734D33")), false);
-                        Prim(c, PrimitiveType.Sphere, "TreeCrown", new Vector3(x, r.crownY * s, z), new Vector3(r.crownW * s, r.crownH * s, r.crownW * s), Toon(c, Col(r, 1 + i % 2, "#33A64D")), false);
+                    {
+                        Prim(c, PrimitiveType.Cylinder, "TreeTrunk", new Vector3(x, r.trunkH * s, z), new Vector3(r.trunkW * s, r.trunkH * s, r.trunkW * s), Toon(c, Col(r, 0, "#8B5A36")), false);
+                        var leaves = Col(r, 1 + i % 2, "#4FC95E");
+                        var top = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Hex(leaves, Color.green), new Color(0.95f, 1f, 0.6f), 0.35f));
+                        var crown = new Vector3(x, r.crownY * s, z);
+                        Vector3 size = new Vector3(r.crownW, r.crownH, r.crownW) * s;
+                        Prim(c, PrimitiveType.Sphere, "TreeCrown", crown, size * 0.9f, Toon(c, leaves), false);
+                        for (int side = -1; side <= 1; side += 2)
+                            Prim(c, PrimitiveType.Sphere, "TreeCrownSide", crown + new Vector3(side * size.x * 0.34f, -size.y * 0.14f, -0.1f), size * 0.6f, Toon(c, leaves), false);
+                        Prim(c, PrimitiveType.Sphere, "TreeCrownTop", crown + new Vector3(-size.x * 0.1f, size.y * 0.3f, -size.z * 0.12f), size * 0.62f, Toon(c, top), false);
                         if (r.crown2)
-                            Prim(c, PrimitiveType.Sphere, "TreeCrown2", new Vector3(x + 0.7f * s, (r.crownY + 0.8f) * s, z), Vector3.one * 1.8f * s, Toon(c, Col(r, 2, "#59C759")), false);
+                            Prim(c, PrimitiveType.Sphere, "TreeCrown2", crown + new Vector3(size.x * 0.28f, size.y * 0.26f, 0f), size * 0.5f, Toon(c, Col(r, 2, "#7BDB62")), false);
                         break;
+                    }
                     case "boulder":
                         Prim(c, PrimitiveType.Sphere, "Boulder", new Vector3(x, 0.25f * s, z), new Vector3(1.4f * s, 0.9f * s, 1.1f * s), Toon(c, Col(r, 0, "#ADB3BF")), false, yaw);
                         break;
                     case "flower":
-                        Prim(c, PrimitiveType.Sphere, "Flower", new Vector3(x, 0.16f, z), Vector3.one * 0.3f, Toon(c, Col(r, i, "#FFFFFF")), false);
+                        // 꽃잎 다섯 장과 노란 꽃술
+                        for (int k = 0; k < 5; k++)
+                        {
+                            float angle = (k * 72f + yaw) * Mathf.Deg2Rad;
+                            Prim(c, PrimitiveType.Sphere, "Petal", new Vector3(x + Mathf.Cos(angle) * 0.14f, 0.2f, z + Mathf.Sin(angle) * 0.14f),
+                                 new Vector3(0.2f, 0.1f, 0.2f), Toon(c, Col(r, i, "#FFFFFF")), false);
+                        }
+                        Prim(c, PrimitiveType.Sphere, "Petal", new Vector3(x, 0.25f, z), Vector3.one * 0.13f, Toon(c, i % 5 == 1 ? "#FF9F45" : "#FFE45C"), false);
                         break;
                     case "mushroom":
                         Prim(c, PrimitiveType.Cylinder, "MushStem", new Vector3(x, 0.25f * s, z), new Vector3(0.22f * s, 0.25f * s, 0.22f * s), Toon(c, "#F2EBD1"), false);
                         Prim(c, PrimitiveType.Sphere, "MushCap", new Vector3(x, 0.55f * s, z), new Vector3(0.9f * s, 0.5f * s, 0.9f * s), Toon(c, Col(r, i, "#E64040")), false);
+                        Prim(c, PrimitiveType.Sphere, "MushDot", new Vector3(x - 0.18f * s, 0.73f * s, z - 0.2f * s), new Vector3(0.24f, 0.12f, 0.2f) * s, Toon(c, "#FFF8E0"), false);
+                        Prim(c, PrimitiveType.Sphere, "MushDot", new Vector3(x + 0.24f * s, 0.7f * s, z - 0.12f * s), new Vector3(0.16f, 0.1f, 0.14f) * s, Toon(c, "#FFF8E0"), false);
                         break;
                     case "fern":
                         Prim(c, PrimitiveType.Sphere, "Fern", new Vector3(x, 0.25f * s, z), new Vector3(1.3f * s, 0.5f * s, 0.9f * s), Toon(c, Col(r, i, "#38994D")), false, yaw);
@@ -205,7 +288,12 @@ namespace Fantasy.World
                     case "bush":
                         // 가로로 고르게 늘어놓는다(z 는 zMin 한 줄)
                         float bx = r.xMin + (r.xMax - r.xMin) * i / n + R() * 2f;
-                        Prim(c, PrimitiveType.Sphere, "Bush", new Vector3(bx, 0.5f, r.zMin), new Vector3(2.5f, 1.35f, 1.6f), Toon(c, Col(r, i, "#33A64D")), false);
+                        Prim(c, PrimitiveType.Sphere, "Bush", new Vector3(bx, 0.5f, r.zMin), new Vector3(2.5f, 1.35f, 1.6f), Toon(c, Col(r, i, "#4FC95E")), false);
+                        Prim(c, PrimitiveType.Sphere, "BushPuff", new Vector3(bx - 0.9f, 0.4f, r.zMin - 0.2f), new Vector3(1.4f, 1f, 1.1f), Toon(c, Col(r, i + 1, "#6FD85E")), false);
+                        Prim(c, PrimitiveType.Sphere, "BushPuff", new Vector3(bx + 0.8f, 0.75f, r.zMin - 0.25f), new Vector3(1.2f, 1f, 1f), Toon(c, Col(r, i + 1, "#6FD85E")), false);
+                        if (i % 2 == 0)
+                            for (int k = 0; k < 3; k++)
+                                Prim(c, PrimitiveType.Sphere, "Berry", new Vector3(bx - 0.5f + k * 0.5f, 0.75f + (k % 2) * 0.3f, r.zMin - 0.85f), Vector3.one * 0.2f, Toon(c, "#FF6F7D"), false);
                         break;
                     case "leaf":
                         Prim(c, PrimitiveType.Sphere, "FallenLeaf", new Vector3(x, 0.03f, z), new Vector3(0.45f, 0.03f, 0.28f), Toon(c, Col(r, i, "#E68C33")), false, yaw);

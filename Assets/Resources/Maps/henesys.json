@@ -5,10 +5,10 @@
  "halfDepth": 10,
  "spawnX": -38,
  "spawnZ": 0,
- "theme": {
-  "ground": "#8EDB5C",
-  "patch": "#AEEA7A",
-  "path": "#EAD39C",
+ "theme": { "tufts": 130,
+  "ground": "#90E35A",
+  "patch": "#B6F276",
+  "path": "#FFE3A6",
   "patchCount": 28,
   "patchSeed": 41,
   "pathAmp": 1.4,
@@ -16,17 +16,17 @@
   "pathPhase": 0.8,
   "pathW": 4.6,
   "pathD": 3.4,
-  "sky": "#9FD8FF",
+  "sky": "#8FD9FF",
   "fog": true,
-  "fogColor": "#BFE6FF",
+  "fogColor": "#CDEFFF",
   "fogStart": 36,
   "fogEnd": 100,
   "sunColor": "#FFF7E0",
   "sunIntensity": 1.1,
   "sunPitch": 50,
   "sunYaw": -30,
-  "shadeTint": "#4E6FA8",
-  "shadeMix": 0.35
+  "shadeTint": "#6A86D8",
+  "shadeMix": 0.28
  },
  "pieces": [
   {

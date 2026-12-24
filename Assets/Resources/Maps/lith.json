@@ -7,10 +7,10 @@
  "spawnZ": 0,
  "backWall": true,
  "npcs": [{"name": "전직관 새벽", "x": -31, "z": 2.5, "kind": "job"}],
- "theme": {
-  "ground": "#E6D3A3",
-  "patch": "#F2E3BC",
-  "path": "#C29A6B",
+ "theme": { "tufts": 45,
+  "ground": "#F7E2AE",
+  "patch": "#FFF0C6",
+  "path": "#E0B07A",
   "patchCount": 24,
   "patchSeed": 57,
   "pathAmp": 0.6,
@@ -18,17 +18,17 @@
   "pathPhase": 0.2,
   "pathW": 4.6,
   "pathD": 3.6,
-  "sky": "#8FD6FF",
+  "sky": "#84DCFF",
   "fog": true,
-  "fogColor": "#C4EBFF",
+  "fogColor": "#D4F4FF",
   "fogStart": 40,
   "fogEnd": 115,
   "sunColor": "#FFF4D6",
   "sunIntensity": 1.1,
   "sunPitch": 50,
   "sunYaw": -30,
-  "shadeTint": "#4E6FA8",
-  "shadeMix": 0.35
+  "shadeTint": "#6A86D8",
+  "shadeMix": 0.28
  },
  "pieces": [
   {

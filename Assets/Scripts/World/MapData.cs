@@ -40,6 +40,9 @@ namespace Fantasy.World
     {
         public string ground = "#73D152", patch = "#9EE666", path = "#DBB373";
         public int patchCount = 26, patchSeed = 11;
+        /// <summary>풀포기 수, 구름 수와 구름 색.</summary>
+        public int tufts = 90, clouds = 12;
+        public string cloudColor = "#FFFFFF";
         /// <summary>흙길: 가운데 레인을 따라 휘어지는 정도와 크기.</summary>
         public float pathAmp = 1.6f, pathFreq = 0.5f, pathPhase = 0f, pathW = 4.4f, pathD = 3.2f;
         /// <summary>하늘 색. 비워 두면 기본 하늘(Skybox).</summary>
