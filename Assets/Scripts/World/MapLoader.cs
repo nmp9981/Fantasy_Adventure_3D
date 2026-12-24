@@ -78,6 +78,7 @@ namespace Fantasy.World
                 if (!string.IsNullOrEmpty(t.sky)) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = MapBuilder.Hex(t.sky, Color.cyan); }
                 else cam.clearFlags = CameraClearFlags.Skybox;
             }
+            ScreenPolish.Apply(cam, transform);
             var l = sun;
             if (l == null)
                 foreach (var cand in FindObjectsByType<Light>(FindObjectsSortMode.None))

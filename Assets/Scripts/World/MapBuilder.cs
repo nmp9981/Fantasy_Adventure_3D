@@ -7,7 +7,12 @@ namespace Fantasy.World
     public class MapMaterials : MonoBehaviour
     {
         public readonly List<Material> list = new List<Material>();
-        void OnDestroy() { foreach (var m in list) if (m != null) Destroy(m); }
+        public readonly List<Mesh> meshes = new List<Mesh>();
+        void OnDestroy()
+        {
+            foreach (var m in list) if (m != null) Destroy(m);
+            foreach (var m in meshes) if (m != null) Destroy(m);
+        }
     }
 
     /// <summary>MapData 로 지형·장식·몬스터·포탈을 root 아래에 만든다.</summary>
@@ -94,6 +99,7 @@ namespace Fantasy.World
             Meadow(c);
             Clouds(c);
             FrontWall(c);
+            CombineScenery(c);
             Monsters(c);
             Portals(c);
             foreach (var n in d.npcs)
@@ -101,6 +107,15 @@ namespace Fantasy.World
                 if (n.kind == "quest" || n.kind == "job") QuestNpc.Create(c.root, n.name, n.x, n.z, n.kind == "job");
                 else ShopNpc.Create(c.root, n.name, n.x, n.z);
             }
+        }
+
+        /// <summary>지형·장식은 움직이지 않으므로 재질별로 합친다. 화면 밖은 그리지 않게 가로 구역으로 나눈다.</summary>
+        static void CombineScenery(Ctx c)
+        {
+            var parts = new List<MeshRenderer>();
+            foreach (Transform child in c.root)
+                if (child.TryGetComponent<MeshRenderer>(out var r)) parts.Add(r);
+            MeshCombiner.Combine(c.root, parts, 12f, c.mats.meshes);
         }
 
         // ── 지형 ──

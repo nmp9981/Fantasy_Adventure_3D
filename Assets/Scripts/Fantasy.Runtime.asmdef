@@ -1,6 +1,6 @@
 {
   "name": "Fantasy.Runtime",
   "rootNamespace": "Fantasy",
-  "references": [ "Unity.InputSystem" ],
+  "references": [ "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime" ],
   "autoReferenced": true
 }

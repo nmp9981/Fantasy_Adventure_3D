@@ -11,6 +11,7 @@ namespace Fantasy.Combat
     public class MonsterModel : MonoBehaviour
     {
         static readonly Dictionary<(Color, bool), Material> Materials = new Dictionary<(Color, bool), Material>();
+        static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
         static readonly Color Dark = new Color(0.14f, 0.08f, 0.1f);
         static readonly Color Cream = new Color(1f, 0.93f, 0.76f);
         static readonly Color Blush = new Color(1f, 0.55f, 0.66f);
@@ -112,6 +113,16 @@ namespace Fantasy.Combat
                 for (int i = look.childCount - 2; i >= 0; i--) look.GetChild(i).SetParent(side, false);
                 side.localRotation = Quaternion.Euler(0f, turn, 0f);
             }
+            Merge(look, kind);
+        }
+
+        /// <summary>몬스터의 도형은 따로 움직이지 않으므로 재질별로 합친다. 같은 종류는 메시를 함께 쓴다.</summary>
+        static void Merge(Transform look, string kind)
+        {
+            var made = Fantasy.World.MeshCombiner.Combine(look, look.GetComponentsInChildren<MeshRenderer>(), 0f,
+                                                          cache: Meshes, cacheKey: kind);
+            for (int i = look.childCount - 1; i >= 0; i--)
+                if (!made.Contains(look.GetChild(i).gameObject)) DestroyImmediate(look.GetChild(i).gameObject);
         }
 
         const PrimitiveType Ball = PrimitiveType.Sphere, Pill = PrimitiveType.Capsule, Tube = PrimitiveType.Cylinder;

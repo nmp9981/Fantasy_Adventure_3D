@@ -120,7 +120,7 @@ namespace Fantasy.Tests
                 enemy.Apply(m, db, 6f);
                 enemy.speed = 0f; enemy.touchDamage = 0;
                 MonsterModel.Build(body, kind);
-                Assert.Greater(body.GetComponentsInChildren<MeshRenderer>().Length, 5, kind);
+                Assert.Greater(body.GetComponentsInChildren<MeshFilter>().Sum(f => f.sharedMesh.vertexCount), 2000, kind);
                 return body.transform;
             }).ToArray();
 

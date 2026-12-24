@@ -1,0 +1,9 @@
+{
+  "bloomIntensity": 0.3,
+  "bloomThreshold": 1.02,
+  "bloomScatter": 0.6,
+  "saturation": 2,
+  "contrast": 3,
+  "vignette": 0.2,
+  "smaa": true
+}
