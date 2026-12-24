@@ -21,12 +21,16 @@ namespace Fantasy.Tests
         public void Data_FollowsTheSheet()
         {
             var db = MonsterDatabase.Load();
-            Assert.AreEqual(27, db.monsters.Count);
+            Assert.AreEqual(34, db.monsters.Count);
+            Assert.AreEqual(211f, db.Find("drake").height); Assert.AreEqual(211f, db.Find("copper_drake").height);
+            Assert.AreEqual(db.Find("evil_eye").height, db.Find("cold_eye").height);
+            Assert.AreEqual(db.Find("pig").height, db.Find("iron_hog").height);
+            Assert.AreEqual(db.Find("ligator").height, db.Find("croco").height);
             Assert.AreEqual(22, db.Find("dark_axe_stump").level); Assert.AreEqual(1500, db.Find("lupin").hp); Assert.AreEqual(125, db.Find("lupin").magicAttack);
             Assert.AreEqual(db.Find("pig").height, db.Find("wild_boar").height);
             Assert.AreEqual(db.Find("pig").height, db.Find("fire_boar").height);
             Assert.AreEqual(db.Find("axe_stump").height, db.Find("dark_axe_stump").height);
-            Assert.AreEqual(27, db.monsters.Select(m => m.kind).Distinct().Count());
+            Assert.AreEqual(34, db.monsters.Select(m => m.kind).Distinct().Count());
             var axe = db.Find("axe_stump");
             Assert.AreEqual(405, axe.hp); Assert.AreEqual(44, axe.exp); Assert.AreEqual(-50f, axe.speed);
             Assert.AreEqual(171f, axe.height); Assert.AreEqual(76f, db.Find("stirge").height);
@@ -79,7 +83,8 @@ namespace Fantasy.Tests
         static readonly string[] Unplaced = { "octopus", "green_mushroom", "bubbling", "ribbon_pig", "blue_mushroom",
                                               "dark_stump", "stirge", "axe_stump", "horny_mushroom", "zombie_mushroom",
                                               "wild_boar", "evil_eye", "jr_necki", "dark_axe_stump", "ligator",
-                                              "fire_boar", "curse_eye", "lupin", "jr_wraith" };
+                                              "fire_boar", "curse_eye", "lupin", "jr_wraith",
+                                              "cold_eye", "iron_hog", "copper_drake", "drake", "zombie_lupin", "wraith", "croco" };
 
         /// <summary>아직 맵에 없는 종류를 만들어 세우고 화면을 남긴다(눈으로 확인용).</summary>
         [UnityTest]

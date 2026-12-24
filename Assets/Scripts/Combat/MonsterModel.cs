@@ -71,8 +71,15 @@ namespace Fantasy.Combat
                 case "jr_necki": Necki(Add); break;
                 case "dark_axe_stump": Stump(Add, new Color(0.3f, 0.24f, 0.24f), new Color(0.16f, 0.12f, 0.14f), new Color(0.62f, 0.5f, 0.42f),
                                              new Color(0.34f, 0.3f, 0.4f), true); break;
-                case "ligator": Ligator(Add); break;
-                case "lupin": Lupin(Add); break;
+                case "ligator": Ligator(Add, new Color(0.34f, 0.55f, 0.24f), new Color(0.2f, 0.35f, 0.15f), new Color(0.87f, 0.86f, 0.52f)); break;
+                case "croco": Ligator(Add, new Color(0.54f, 0.45f, 0.2f), new Color(0.33f, 0.26f, 0.11f), new Color(0.93f, 0.82f, 0.52f)); break;
+                case "cold_eye": Lizard(Add, new Color(0.86f, 0.89f, 0.95f), new Color(0.52f, 0.62f, 0.8f), new Color(0.82f, 0.1f, 0.16f)); break;
+                case "iron_hog": IronHog(Add); break;
+                case "copper_drake": Drake(Add, new Color(0.5f, 0.52f, 0.24f), new Color(0.56f, 0.33f, 0.18f)); break;
+                case "drake": Drake(Add, new Color(0.18f, 0.45f, 0.5f), new Color(0.14f, 0.24f, 0.34f)); break;
+                case "zombie_lupin": Lupin(Add, new Color(0.62f, 0.6f, 0.62f), new Color(0.88f, 0.86f, 0.84f)); Halo(Add); break;
+                case "wraith": Wraith(Add); Tatters(Add); break;
+                case "lupin": Lupin(Add, new Color(0.76f, 0.52f, 0.28f), new Color(1f, 0.86f, 0.64f)); break;
                 case "jr_wraith": Wraith(Add); break;
                 case "blue_mushroom": BlueMushroom(Add); break;
                 case "green_mushroom": GreenMushroom(Add); break;
@@ -84,7 +91,9 @@ namespace Fantasy.Combat
             }
 
             // 긴 몸은 정면에서 보이지 않으므로 옆으로 튼다.
-            float turn = kind == "ligator" ? 62f : kind == "evil_eye" || kind == "curse_eye" ? 48f : 0f;
+            float turn = kind == "ligator" || kind == "croco" ? 62f
+                       : kind == "evil_eye" || kind == "curse_eye" || kind == "cold_eye" ? 48f
+                       : kind == "drake" || kind == "copper_drake" ? 50f : 0f;
             if (turn != 0f)
             {
                 var side = new GameObject("Side").transform;
@@ -526,11 +535,8 @@ namespace Fantasy.Combat
         }
 
         /// <summary>리게이터: 납작하고 긴 주둥이에 이빨이 드러난 악어. 등에는 돌기가 두 줄로 솟았다.</summary>
-        static void Ligator(Shape add)
+        static void Ligator(Shape add, Color skin, Color deep, Color belly)
         {
-            var skin = new Color(0.34f, 0.55f, 0.24f);
-            var deep = new Color(0.2f, 0.35f, 0.15f);
-            var belly = new Color(0.87f, 0.86f, 0.52f);
             add(Ball, "Body", 0f, -0.1f, -0.2f, 0.66f, 0.5f, 1.14f, skin);
             add(Ball, "Belly", 0f, -0.22f, -0.17f, 0.6f, 0.3f, 1.04f, belly);
             add(Ball, "Head", 0f, -0.02f, 0.38f, 0.56f, 0.42f, 0.5f, skin);
@@ -570,10 +576,8 @@ namespace Fantasy.Combat
         }
 
         /// <summary>루팡: 바나나를 든 원숭이.</summary>
-        static void Lupin(Shape add)
+        static void Lupin(Shape add, Color fur, Color skin)
         {
-            var fur = new Color(0.76f, 0.52f, 0.28f);
-            var skin = new Color(1f, 0.86f, 0.64f);
             var banana = new Color(1f, 0.88f, 0.16f);
             add(Ball, "Body", 0f, -0.19f, -0.04f, 0.48f, 0.44f, 0.4f, fur);
             add(Ball, "Belly", 0f, -0.21f, 0.12f, 0.3f, 0.3f, 0.12f, skin);
@@ -614,6 +618,103 @@ namespace Fantasy.Combat
             add(Ball, "Wisp", 0.22f, -0.37f, -0.04f, 0.17f, 0.2f, 0.17f, shade, 30f);
             foreach (int side in new[] { -1, 1 })
                 add(Ball, "Sleeve", side * 0.41f, -0.13f, 0.06f, 0.33f, 0.16f, 0.2f, cloth, side * 26f);
+        }
+
+        /// <summary>아이언호그: 강철 갑옷을 두른 돼지. 등판의 이음매에 못이 박혔다.</summary>
+        static void IronHog(Shape add)
+        {
+            var steel = new Color(0.56f, 0.62f, 0.72f);
+            var dark = new Color(0.34f, 0.38f, 0.48f);
+            var light = new Color(0.82f, 0.86f, 0.93f);
+            var pink = new Color(1f, 0.66f, 0.68f);
+            add(Ball, "Body", 0f, -0.02f, -0.07f, 0.84f, 0.74f, 0.96f, steel);
+            foreach (var z in new[] { 0.06f, -0.2f })
+            {
+                add(Ball, "Band", 0f, -0.005f, z, 0.87f, 0.77f, 0.09f, dark);
+                foreach (var x in new[] { -0.22f, 0f, 0.22f })
+                    add(Ball, "Rivet", x, 0.37f - Mathf.Abs(x) * 0.22f, z, 0.07f, 0.07f, 0.07f, light);
+            }
+            add(Ball, "Snout", 0f, -0.1f, 0.43f, 0.35f, 0.25f, 0.18f, pink);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Nostril", side * 0.075f, -0.1f, 0.52f, 0.06f, 0.09f, 0.03f, Dark);
+                add(Ball, "Ear", side * 0.27f, 0.34f, 0.15f, 0.15f, 0.27f, 0.09f, dark, -side * 34f);
+                add(Ball, "Tusk", side * 0.19f, -0.19f, 0.43f, 0.06f, 0.13f, 0.07f, Cream, -side * 30f);
+                add(Tube, "Leg", side * 0.24f, -0.37f, 0.2f, 0.19f, 0.13f, 0.19f, dark);
+                add(Tube, "Leg", side * 0.24f, -0.37f, -0.31f, 0.19f, 0.13f, 0.19f, dark);
+            }
+            Eyes(add, 0.17f, 0.11f, 0.37f, 0.18f, true);
+            Gloss(add, new Vector3(0f, -0.02f, -0.07f), new Vector3(0.84f, 0.74f, 0.96f), new Vector3(-0.5f, 0.75f, 0.35f), 0.2f, steel);
+            add(Ball, "Tail", 0f, 0.07f, -0.57f, 0.09f, 0.16f, 0.09f, dark, 0f, -35f);
+        }
+
+        /// <summary>드레이크: 두 다리로 선 작은 공룡. 코에 뿔, 등에 마름모 골판.</summary>
+        static void Drake(Shape add, Color skin, Color plate)
+        {
+            var belly = Color.Lerp(skin, Cream, 0.68f);
+            var deep = Color.Lerp(skin, Dark, 0.35f);
+            add(Ball, "Body", 0f, -0.08f, -0.12f, 0.5f, 0.52f, 0.66f, skin, 0f, -22f);
+            add(Ball, "Belly", 0f, -0.13f, 0.02f, 0.38f, 0.42f, 0.44f, belly, 0f, -22f);
+            add(Ball, "Neck", 0f, 0.1f, 0.14f, 0.32f, 0.38f, 0.32f, skin);
+            add(Ball, "Head", 0f, 0.27f, 0.27f, 0.46f, 0.4f, 0.46f, skin);
+            add(Ball, "Snout", 0f, 0.2f, 0.53f, 0.34f, 0.23f, 0.34f, skin);
+            add(Ball, "Mouth", 0f, 0.11f, 0.47f, 0.31f, 0.07f, 0.34f, new Color(0.4f, 0.07f, 0.1f));
+            add(Ball, "Jaw", 0f, 0.05f, 0.43f, 0.29f, 0.11f, 0.32f, belly);
+            add(Ball, "Horn", 0f, 0.36f, 0.61f, 0.08f, 0.17f, 0.09f, Cream, 0f, 22f);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "EyeWhite", side * 0.15f, 0.36f, 0.43f, 0.15f, 0.14f, 0.12f, Color.white);
+                add(Ball, "Eye", side * 0.165f, 0.355f, 0.49f, 0.05f, 0.09f, 0.035f, Dark);
+                add(Pill, "Brow", side * 0.15f, 0.45f, 0.45f, 0.05f, 0.1f, 0.05f, deep, side * 70f);
+                add(Ball, "Ear", side * 0.2f, 0.46f, 0.18f, 0.09f, 0.19f, 0.1f, plate, -side * 32f);
+                add(Ball, "Nostril", side * 0.07f, 0.26f, 0.68f, 0.05f, 0.04f, 0.04f, deep);
+                for (int i = 0; i < 2; i++)
+                    add(PrimitiveType.Cube, "Gloss", side * (0.145f - i * 0.02f), 0.125f, 0.5f + i * 0.09f, 0.035f, 0.055f, 0.035f, Color.white);
+                add(Pill, "Arm", side * 0.28f, -0.07f, 0.17f, 0.09f, 0.11f, 0.09f, skin, side * 20f, -48f);
+                add(Ball, "Claw", side * 0.32f, -0.13f, 0.27f, 0.11f, 0.08f, 0.11f, deep);
+                add(Ball, "Haunch", side * 0.23f, -0.2f, -0.2f, 0.27f, 0.36f, 0.34f, skin);
+                add(Pill, "Shin", side * 0.26f, -0.35f, -0.14f, 0.14f, 0.11f, 0.14f, skin);
+                add(Ball, "Foot", side * 0.26f, -0.445f, -0.06f, 0.23f, 0.11f, 0.33f, deep);
+                foreach (int toe in new[] { -1, 0, 1 })
+                    add(Ball, "Toe", side * 0.26f + toe * 0.07f, -0.465f, 0.11f, 0.055f, 0.06f, 0.09f, Cream);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                float w = 0.34f - i * 0.055f, z = -0.45f - i * 0.15f, y = -0.19f - i * 0.045f;
+                add(Ball, "Tail", 0f, y, z, w * 0.8f, w, 0.3f, skin);
+                if (i > 0) add(PrimitiveType.Cube, "Plate", 0f, y + w * 0.55f, z, 0.045f, w * 0.45f, w * 0.45f, plate, 0f, 45f);
+            }
+            foreach (var p in new[] { new Vector3(0.5f, 0.17f, 0.12f), new Vector3(0.33f, 0.02f, 0.17f), new Vector3(0.24f, -0.17f, 0.22f),
+                                      new Vector3(0.18f, -0.38f, 0.19f) })   // (높이 y, 앞뒤 z, 크기)
+                add(PrimitiveType.Cube, "Plate", 0f, p.x, p.y, 0.055f, p.z, p.z, plate, 0f, 45f);
+        }
+
+        /// <summary>좀비루팡의 머리 위에 뜬 노란 고리.</summary>
+        static void Halo(Shape add)
+        {
+            var gold = new Color(1f, 0.88f, 0.25f);
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 8f;
+                add(Ball, "Gloss", Mathf.Cos(a) * 0.26f, 0.62f + Mathf.Sin(a) * 0.035f, Mathf.Sin(a) * 0.2f, 0.12f, 0.055f, 0.08f, gold);
+            }
+        }
+
+        /// <summary>어른 레이스에게만 있는 긴 옷자락, 뒤로 늘어진 두건 끝, 갈퀴 손.</summary>
+        static void Tatters(Shape add)
+        {
+            var cloth = new Color(0.86f, 0.9f, 0.97f);
+            var shade = new Color(0.62f, 0.68f, 0.84f);
+            add(Ball, "Trail", 0f, 0.32f, -0.45f, 0.3f, 0.26f, 0.5f, cloth, 0f, 26f);
+            add(Ball, "TrailTip", 0f, 0.14f, -0.72f, 0.16f, 0.14f, 0.34f, shade, 0f, 34f);
+            add(Ball, "Cape", 0f, -0.2f, -0.2f, 0.78f, 0.42f, 0.42f, shade);
+            foreach (int side in new[] { -1, 1 })
+            {
+                add(Ball, "Fold", side * 0.31f, -0.34f, -0.08f, 0.2f, 0.3f, 0.2f, cloth, side * 34f);
+                add(Ball, "Cuff", side * 0.6f, -0.2f, 0.08f, 0.2f, 0.19f, 0.19f, shade);
+                foreach (int finger in new[] { -1, 0, 1 })
+                    add(Ball, "Finger", side * (0.7f + 0.01f * finger), -0.22f + finger * 0.065f, 0.1f, 0.16f, 0.045f, 0.05f, cloth, side * finger * 18f);
+            }
         }
 
         static Material Mat(Color color, bool outline)
