@@ -3385,6 +3385,7 @@
     { "kind": "orange_mushroom", "x": 34, "z": 0.5 }
   ],
  "portals": [
+  {"name": "Portal_ToSwamp", "x": -30, "z": -4, "target": "swamp", "label": "늪지대로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#9BE27A", "flat": true},
   {
    "name": "Portal_ToPerion",
    "x": -44,

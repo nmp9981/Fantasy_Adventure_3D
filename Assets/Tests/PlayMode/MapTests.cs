@@ -44,7 +44,8 @@ namespace Fantasy.Tests
     /// <summary>JSON 맵 데이터로 지은 두 맵(숲, 고원)의 구조를 확인한다.</summary>
     public class MapTests
     {
-        static readonly (string id, int monsters)[] Maps = { ("forest", 12), ("plateau", 11), ("henesys", 16), ("kerning", 11), ("lith", 8) };
+        static readonly (string id, int monsters)[] Maps = { ("forest", 12), ("plateau", 11), ("henesys", 16), ("kerning", 11), ("lith", 8),
+            ("swamp", 11), ("sleepywood", 0), ("anthill", 12), ("temple", 1) };
 
         [UnityTest]
         public IEnumerator Field_StartsInForest_ByDefault()
@@ -177,7 +178,7 @@ namespace Fantasy.Tests
             string dir = Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
             if (string.IsNullOrEmpty(dir)) Assert.Ignore("FANTASY_SHOT_DIR 이 없어 건너뜀");
             Directory.CreateDirectory(dir);
-            foreach (var id in new[] { "forest", "plateau", "henesys", "kerning", "lith" })
+            foreach (var id in new[] { "forest", "plateau", "henesys", "kerning", "lith", "swamp", "sleepywood", "anthill", "temple" })
             {
                 yield return FieldHelper.Open(id);
                 var stats = FieldHelper.Stats; stats.StartNew("warrior");

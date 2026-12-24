@@ -82,6 +82,28 @@ namespace Fantasy.Tests
                 }
         }
 
+        /// <summary>커닝시티에서 늪지대·슬리피우드·개미굴·저주받은 신전까지 갔다가 되돌아온다.</summary>
+        [UnityTest]
+        public IEnumerator Kerning_LeadsToTheCursedTemple_AndBack()
+        {
+            yield return FieldHelper.Open("kerning");
+            var s = Stats; s.StartNew("warrior"); s.Level = 90;
+            foreach (var next in new[] { "swamp", "sleepywood", "anthill", "temple", "anthill", "sleepywood", "swamp", "kerning" })
+            {
+                foreach (var e in Fantasy.Combat.Enemy.All) { e.speed = 0f; e.touchDamage = 0; }
+                yield return new WaitForSeconds(1.1f);
+                string from = FieldHelper.Loader.CurrentId;
+                Portal door = null;
+                foreach (var p in Object.FindObjectsByType<Portal>(FindObjectsSortMode.None))
+                    if (p.isActiveAndEnabled && p.targetMap == next) door = p;
+                Assert.IsNotNull(door, $"{from} 에 {next} 로 가는 포탈");
+                FieldHelper.Teleport(s, door.transform.position + Vector3.up * 1.1f);
+                yield return WaitForMap(next);
+                yield return new WaitForSeconds(1.2f);
+                Assert.AreEqual(next, FieldHelper.Loader.CurrentId, "도착하자마자 되돌아가면 안 된다");
+            }
+        }
+
         [UnityTest]
         public IEnumerator Henesys_SouthWestPortal_GoesToLith_AndBack()
         {

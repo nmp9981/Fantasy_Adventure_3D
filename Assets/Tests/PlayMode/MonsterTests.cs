@@ -57,6 +57,10 @@ namespace Fantasy.Tests
                 ("forest", new[] { "slime", "stump" }),
                 ("plateau", new[] { "red_snail", "stump" }),
                 ("kerning", new[] { "orange_mushroom" }),
+                ("swamp", new[] { "jr_necki" }),
+                ("sleepywood", new string[0]),
+                ("anthill", new[] { "horny_mushroom", "zombie_mushroom" }),
+                ("temple", new[] { "jr_balrog" }),
             };
             foreach (var (map, kinds) in expected)
             {

@@ -269,6 +269,7 @@ namespace Fantasy.Combat
             var cap = new Color(1f, 0.62f, 0.12f);
             var star = new Color(1f, 0.9f, 0.35f);
             add(Ball, "Stem", 0f, -0.17f, 0f, 0.64f, 0.6f, 0.58f, Cream);
+            add(Ball, "Base", 0f, -0.38f, 0f, 0.54f, 0.24f, 0.5f, Cream);   // 발 없이 몸통이 바닥에 닿는다
             add(Ball, "Gill", 0f, 0.1f, 0f, 0.92f, 0.16f, 0.86f, new Color(0.94f, 0.76f, 0.5f));
             add(Ball, "Cap", 0f, 0.23f, -0.03f, 1.06f, 0.42f, 0.98f, cap);
             add(Ball, "Knob", 0.04f, 0.43f, -0.03f, 0.22f, 0.16f, 0.2f, cap);
@@ -284,7 +285,6 @@ namespace Fantasy.Combat
                 add(Pill, "Brow", side * 0.14f, 0.045f, 0.29f, 0.03f, 0.055f, 0.03f, Dark, side * 68f);
                 add(Ball, "Cheek", side * 0.25f, -0.21f, 0.22f, 0.12f, 0.08f, 0.05f, Blush);
                 add(Ball, "Hand", side * 0.35f, -0.2f, 0.05f, 0.14f, 0.24f, 0.16f, Cream, side * 36f);
-                add(Ball, "Foot", side * 0.19f, -0.43f, 0.1f, 0.28f, 0.14f, 0.36f, new Color(0.62f, 0.4f, 0.24f));
             }
             add(Ball, "Mouth", 0f, -0.22f, 0.29f, 0.1f, 0.06f, 0.03f, new Color(0.6f, 0.16f, 0.22f));
         }
@@ -302,15 +302,16 @@ namespace Fantasy.Combat
             add(Ball, "BowKnot", 0f, 0.39f, 0.18f, 0.09f, 0.09f, 0.09f, red);
         }
 
-        /// <summary>버섯의 공통 몸: 통통한 대, 갓 밑 주름, 팔과 발.</summary>
-        static void ShroomBody(Shape add, Color stem, Color gill, Color foot)
+        /// <summary>버섯의 공통 몸: 통통한 대, 갓 밑 주름, 팔과 발. foot 이 없으면 발 없이 몸통이 바닥에 닿는다.</summary>
+        static void ShroomBody(Shape add, Color stem, Color gill, Color? foot)
         {
             add(Ball, "Stem", 0f, -0.17f, 0f, 0.66f, 0.62f, 0.6f, stem);
             add(Ball, "Gill", 0f, 0.09f, 0f, 0.88f, 0.15f, 0.82f, gill);
+            if (foot == null) add(Ball, "Base", 0f, -0.38f, 0f, 0.56f, 0.24f, 0.52f, stem);
             foreach (int side in new[] { -1, 1 })
             {
                 add(Ball, "Hand", side * 0.35f, -0.21f, 0.05f, 0.14f, 0.23f, 0.16f, stem, side * 36f);
-                add(Ball, "Foot", side * 0.19f, -0.43f, 0.1f, 0.27f, 0.14f, 0.35f, foot);
+                if (foot != null) add(Ball, "Foot", side * 0.19f, -0.43f, 0.1f, 0.27f, 0.14f, 0.35f, foot.Value);
             }
         }
 
@@ -319,7 +320,7 @@ namespace Fantasy.Combat
         {
             var cap = new Color(0.16f, 0.58f, 0.96f);
             var spot = new Color(0.7f, 0.9f, 1f);
-            ShroomBody(add, Cream, new Color(0.9f, 0.8f, 0.62f), new Color(0.86f, 0.68f, 0.44f));
+            ShroomBody(add, Cream, new Color(0.9f, 0.8f, 0.62f), null);
             add(Ball, "Cap", 0f, 0.24f, -0.03f, 1.04f, 0.46f, 0.96f, cap);
             add(Ball, "CapTop", 0f, 0.35f, -0.04f, 0.66f, 0.28f, 0.6f, cap);
             add(Ball, "Spot", -0.29f, 0.29f, 0.35f, 0.17f, 0.11f, 0.1f, spot);
@@ -378,7 +379,7 @@ namespace Fantasy.Combat
             var pale = new Color(0.86f, 0.87f, 0.93f);
             var paper = new Color(1f, 0.86f, 0.24f);
             var ink = new Color(0.86f, 0.14f, 0.14f);
-            ShroomBody(add, pale, new Color(0.62f, 0.6f, 0.66f), new Color(0.5f, 0.48f, 0.56f));
+            ShroomBody(add, pale, new Color(0.62f, 0.6f, 0.66f), null);
             add(Ball, "Cap", 0f, 0.23f, -0.03f, 1.04f, 0.42f, 0.96f, cap);
             add(Ball, "Patch", 0.28f, 0.34f, 0.2f, 0.2f, 0.13f, 0.14f, new Color(0.44f, 0.35f, 0.33f), -20f);
             foreach (int side in new[] { -1, 1 })
