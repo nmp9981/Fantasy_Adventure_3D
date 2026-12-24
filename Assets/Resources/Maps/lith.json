@@ -1235,8 +1235,16 @@
    ]
   }
  ],
- "monsterColor": "#FFFFFF",
- "monsters": [],
+ "monsters": [
+    { "kind": "snail", "x": -16, "z": 1 },
+    { "kind": "snail", "x": -11, "z": -3 },
+    { "kind": "snail", "x": -6, "z": 3 },
+    { "kind": "snail", "x": -1, "z": -2 },
+    { "kind": "snail", "x": 4, "z": 2 },
+    { "kind": "snail", "x": 9, "z": -3 },
+    { "kind": "snail", "x": 13, "z": 1 },
+    { "kind": "snail", "x": 18, "z": -2 }
+  ],
  "portals": [
   {
    "name": "Portal_ToHenesys",

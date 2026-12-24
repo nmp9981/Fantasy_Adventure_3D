@@ -44,7 +44,7 @@ namespace Fantasy.Tests
     /// <summary>JSON 맵 데이터로 지은 두 맵(숲, 고원)의 구조를 확인한다.</summary>
     public class MapTests
     {
-        static readonly (string id, int monsters)[] Maps = { ("forest", 12), ("plateau", 11), ("henesys", 0), ("kerning", 11), ("lith", 0) };
+        static readonly (string id, int monsters)[] Maps = { ("forest", 12), ("plateau", 11), ("henesys", 16), ("kerning", 11), ("lith", 8) };
 
         [UnityTest]
         public IEnumerator Field_StartsInForest_ByDefault()

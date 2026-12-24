@@ -35,14 +35,14 @@ namespace Fantasy.Tests
             Assert.AreEqual(QuestState.Available, log.StateOf(first));
             Assert.AreEqual(QuestState.Locked, log.StateOf(second));
 
-            log.CountKill("sprout");
+            log.CountKill("snail");
             Assert.IsTrue(log.Accept(first));
             Assert.AreEqual(0, log.Count(first, 0), "받기 전에 잡은 것은 세지 않는다");
             Assert.IsFalse(log.Accept(first));
             Assert.IsFalse(log.Complete(first), "목표를 채우기 전에는 끝낼 수 없다");
 
-            for (int i = 0; i < 12; i++) log.CountKill("sprout");
-            log.CountKill("horn");
+            for (int i = 0; i < 12; i++) log.CountKill("snail");
+            log.CountKill("spore");
             Assert.AreEqual(10, log.Count(first, 0));
             Assert.AreEqual(QuestState.Ready, log.StateOf(first));
 
@@ -64,7 +64,7 @@ namespace Fantasy.Tests
             Assert.AreEqual("quest_mark_new", log.Mark());
             log.Accept(first);
             Assert.AreEqual("quest_mark_doing", log.Mark());
-            for (int i = 0; i < 10; i++) log.CountKill("sprout");
+            for (int i = 0; i < 10; i++) log.CountKill("snail");
             Assert.AreEqual("quest_mark_ready", log.Mark());
             log.Complete(first);
             _s.Level = 4;
@@ -80,7 +80,7 @@ namespace Fantasy.Tests
         {
             var first = _s.Quests.Db.Find("training_1");
             _s.Quests.Accept(first);
-            _s.Quests.CountKill("sprout");
+            _s.Quests.CountKill("snail");
             var json = JsonUtility.ToJson(_s.ToSave());
 
             _s.StartNew("warrior");
@@ -124,8 +124,9 @@ namespace Fantasy.Tests
                 foreach (var goal in q.goals)
                 {
                     bool found = false;
-                    foreach (var id in new[] { "forest", "plateau", "kerning" })
-                        found |= JsonUtility.FromJson<MapData>(Resources.Load<TextAsset>("Maps/" + id).text).monsterKind == goal.kind;
+                    foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning" })
+                        foreach (var spawn in JsonUtility.FromJson<MapData>(Resources.Load<TextAsset>("Maps/" + id).text).monsters)
+                            found |= spawn.kind == goal.kind;
                     Assert.IsTrue(found, q.id + " " + goal.kind);
                     Assert.AreNotEqual(goal.kind, db.NameOf(goal.kind));
                 }

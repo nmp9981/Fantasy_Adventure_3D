@@ -22,11 +22,6 @@ namespace Fantasy.World
         public PieceData[] pieces = new PieceData[0];
         /// <summary>무작위로 흩뿌리는 장식(나무, 바위, 꽃, 버섯 …).</summary>
         public PropRule[] props = new PropRule[0];
-        public string monsterColor = "#E65999";
-        /// <summary>몬스터 모습: sprout(새싹), horn(뿔), cap(버섯 모자).</summary>
-        public string monsterKind = "sprout";
-        /// <summary>이 맵의 몬스터가 떨어뜨리는 메소의 범위.</summary>
-        public int mesoMin = 10, mesoMax = 60;
         /// <summary>몬스터가 물약을 떨어뜨릴 확률과 그 종류.</summary>
         public float potionChance = 0.2f;
         public string[] potions = new string[0];
@@ -109,7 +104,12 @@ namespace Fantasy.World
     }
 
     [Serializable]
-    public class SpawnData { public float x, z; }
+    public class SpawnData
+    {
+        /// <summary>몬스터 종류(monsters.json 의 kind).</summary>
+        public string kind = "snail";
+        public float x, z;
+    }
 
     /// <summary>상점 주인 한 명의 이름과 자리.</summary>
     [Serializable]

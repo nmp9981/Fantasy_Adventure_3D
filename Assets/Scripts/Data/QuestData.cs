@@ -25,17 +25,10 @@ namespace Fantasy.Data
         public string offer, done;
     }
 
-    [Serializable]
-    public class MonsterName
-    {
-        public string kind, name;
-    }
-
     /// <summary>Resources/Game/quests.json.</summary>
     [Serializable]
     public class QuestDatabase
     {
-        public List<MonsterName> monsters = new List<MonsterName>();
         public List<QuestData> quests = new List<QuestData>();
 
         public static QuestDatabase Load()
@@ -46,6 +39,6 @@ namespace Fantasy.Data
         }
 
         public QuestData Find(string id) => quests.Find(q => q.id == id);
-        public string NameOf(string kind) => monsters.Find(m => m.kind == kind)?.name ?? kind;
+        public string NameOf(string kind) => MonsterDatabase.Load().NameOf(kind);
     }
 }

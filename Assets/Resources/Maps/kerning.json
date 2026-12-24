@@ -3367,60 +3367,23 @@
    ]
   }
  ],
- "mesoMin": 100,
- "mesoMax": 1500,
  "potionChance": 0.2,
  "potions": ["potion_orange", "potion_white", "potion_blue", "potion_elixir"],
  "etcChance": 0.4,
  "etc": "etc_jelly_kerning",
- "monsterKind": "cap",
- "monsterColor": "#7DE07A",
  "monsters": [
-  {
-   "x": -24,
-   "z": 1.5
-  },
-  {
-   "x": -17,
-   "z": -2.5
-  },
-  {
-   "x": -13,
-   "z": 2
-  },
-  {
-   "x": -6,
-   "z": -1
-  },
-  {
-   "x": 4,
-   "z": 1.5
-  },
-  {
-   "x": 9,
-   "z": -3
-  },
-  {
-   "x": 13,
-   "z": 0.5
-  },
-  {
-   "x": 19,
-   "z": -1.5
-  },
-  {
-   "x": 27,
-   "z": 2
-  },
-  {
-   "x": 30,
-   "z": -2.5
-  },
-  {
-   "x": 34,
-   "z": 0.5
-  }
- ],
+    { "kind": "orange_mushroom", "x": -24, "z": 1.5 },
+    { "kind": "orange_mushroom", "x": -17, "z": -2.5 },
+    { "kind": "orange_mushroom", "x": -13, "z": 2 },
+    { "kind": "orange_mushroom", "x": -6, "z": -1 },
+    { "kind": "orange_mushroom", "x": 4, "z": 1.5 },
+    { "kind": "orange_mushroom", "x": 9, "z": -3 },
+    { "kind": "orange_mushroom", "x": 13, "z": 0.5 },
+    { "kind": "orange_mushroom", "x": 19, "z": -1.5 },
+    { "kind": "orange_mushroom", "x": 27, "z": 2 },
+    { "kind": "orange_mushroom", "x": 30, "z": -2.5 },
+    { "kind": "orange_mushroom", "x": 34, "z": 0.5 }
+  ],
  "portals": [
   {
    "name": "Portal_ToPerion",

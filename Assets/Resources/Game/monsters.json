@@ -1,0 +1,14 @@
+{
+  "playerHeight": 173,
+  "mesoSpread": 0.2,
+  "monsters": [
+    {"kind": "snail", "name": "달팽이", "level": 1, "hp": 8, "mp": 0, "exp": 3, "knockback": 1, "attack": 12, "magicAttack": 0, "defense": 0, "magicDefense": 0, "speed": -65, "evasion": 0, "meso": 5, "height": 66, "mesoChance": 0.65, "castsMagic": false},
+    {"kind": "blue_snail", "name": "파란 달팽이", "level": 2, "hp": 15, "mp": 15, "exp": 4, "knockback": 1, "attack": 17, "magicAttack": 0, "defense": 0, "magicDefense": 0, "speed": -50, "evasion": 0, "meso": 10, "height": 87, "mesoChance": 0.65, "castsMagic": false},
+    {"kind": "spore", "name": "스포아", "level": 2, "hp": 20, "mp": 15, "exp": 5, "knockback": 1, "attack": 17, "magicAttack": 0, "defense": 0, "magicDefense": 0, "speed": -30, "evasion": 0, "meso": 10, "height": 75, "mesoChance": 0.65, "castsMagic": false},
+    {"kind": "red_snail", "name": "빨간 달팽이", "level": 4, "hp": 40, "mp": 30, "exp": 8, "knockback": 1, "attack": 27, "magicAttack": 0, "defense": 3, "magicDefense": 10, "speed": -50, "evasion": 0, "meso": 15, "height": 87, "mesoChance": 0.65, "castsMagic": false},
+    {"kind": "stump", "name": "스텀프", "level": 4, "hp": 45, "mp": 30, "exp": 8, "knockback": 1, "attack": 30, "magicAttack": 0, "defense": 0, "magicDefense": 10, "speed": -70, "evasion": 0, "meso": 15, "height": 130, "mesoChance": 0.65, "castsMagic": false},
+    {"kind": "slime", "name": "슬라임", "level": 6, "hp": 50, "mp": 35, "exp": 10, "knockback": 1, "attack": 32, "magicAttack": 0, "defense": 5, "magicDefense": 10, "speed": -20, "evasion": 1, "meso": 15, "height": 109, "mesoChance": 0.65, "castsMagic": false},
+    {"kind": "pig", "name": "돼지", "level": 7, "hp": 75, "mp": 40, "exp": 15, "knockback": 1, "attack": 37, "magicAttack": 0, "defense": 5, "magicDefense": 20, "speed": 0, "evasion": 0, "meso": 18, "height": 125, "mesoChance": 0.65, "castsMagic": false},
+    {"kind": "orange_mushroom", "name": "주황버섯", "level": 8, "hp": 80, "mp": 45, "exp": 15, "knockback": 1, "attack": 42, "magicAttack": 0, "defense": 0, "magicDefense": 10, "speed": 0, "evasion": 1, "meso": 20, "height": 148, "mesoChance": 0.65, "castsMagic": false}
+  ]
+}

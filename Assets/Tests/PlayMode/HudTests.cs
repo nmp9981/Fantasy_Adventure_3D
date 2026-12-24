@@ -454,14 +454,14 @@ namespace Fantasy.Tests
             // 레벨 3 이라 수련 I 을 받고 나면 시작할 것이 없어 진행 중 아이콘이 뜬다.
             yield return Capture(dir, "mark_doing.png");
             var first = s.Quests.Db.Find("training_1");
-            for (int i = 0; i < 4; i++) s.Quests.CountKill("sprout");
+            for (int i = 0; i < 4; i++) s.Quests.CountKill("snail");
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q)); yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null;
             QuestWindow.Tab = 1;
             yield return Capture(dir, "quest_window.png");
             InputSystem.QueueStateEvent(kb, new KeyboardState(Key.Q)); yield return null;
             InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null;
-            for (int i = 0; i < first.goals[0].count; i++) s.Quests.CountKill("sprout");
+            for (int i = 0; i < first.goals[0].count; i++) s.Quests.CountKill("snail");
             hud.OpenTalk(trainer);
             yield return Capture(dir, "quest_reward.png");
             hud.CloseTalk();

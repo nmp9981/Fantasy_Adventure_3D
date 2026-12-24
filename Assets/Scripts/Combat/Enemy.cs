@@ -12,6 +12,15 @@ namespace Fantasy.Combat
         public int maxHp = 60, touchDamage = 8, expReward = 25;
         /// <summary>쓰러질 때 떨어뜨리는 메소의 범위.</summary>
         public int mesoMin = 10, mesoMax = 60;
+        /// <summary>메소를 떨어뜨릴 확률.</summary>
+        public float mesoChance = 1f;
+        public int level = 1, mp;
+        /// <summary>받는 피해에서 빼는 물리·마법 방어력.</summary>
+        public int defense, magicDefense;
+        /// <summary>한 번의 피해가 이 값 이상이면 밀려난다.</summary>
+        public int knockbackDamage;
+        /// <summary>회피율(%).</summary>
+        public float evasion;
         /// <summary>쓰러질 때 물약을 떨어뜨릴 확률과 그 종류(items.json 의 id). 종류가 없으면 떨어뜨리지 않는다.</summary>
         public float potionChance;
         public string[] potions;
@@ -29,6 +38,17 @@ namespace Fantasy.Combat
         Vector3 _home; float _nextAttack, _respawnAt;
         PlayerStats _player;
         Renderer[] _renderers = new Renderer[0];
+
+        /// <summary>몬스터 종류의 능력치를 옮겨 담는다. 생성 직후(Start 전)에 부른다.</summary>
+        public void Apply(Fantasy.Data.MonsterData m, Fantasy.Data.MonsterDatabase db, float playerSpeed)
+        {
+            kind = m.kind; level = m.level; maxHp = m.hp; mp = m.mp; expReward = m.exp;
+            touchDamage = m.attack; defense = m.defense; magicDefense = m.magicDefense;
+            knockbackDamage = m.knockback; evasion = m.evasion;
+            speed = db.WorldSpeed(m, playerSpeed);
+            mesoMin = db.MesoMin(m); mesoMax = db.MesoMax(m); mesoChance = m.mesoChance;
+            attackRange = Mathf.Max(attackRange, db.WorldHeight(m) * 0.5f + 0.8f);
+        }
 
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
@@ -101,16 +121,19 @@ namespace Fantasy.Combat
         {
             if (Dead) return;
             var rules = CombatRules.Values;
-            if (CombatRules.Chance(rules.attackMissChance))
+            if (CombatRules.Chance(rules.attackMissChance + evasion / 100f))
             {
                 DamageText.ShowMiss(TextPosition + Vector3.up * (LineHeight * line), DamageKind.MissAttack);
                 return;
             }
             bool crit = CombatRules.Chance(rules.critChance);
-            TakeDamage(crit ? Mathf.RoundToInt(damage * rules.critMultiplier) : damage, by, crit, line);
+            int raw = crit ? Mathf.RoundToInt(damage * rules.critMultiplier) : damage;
+            // 마법사의 공격은 마법 방어력으로, 나머지는 물리 방어력으로 줄인다.
+            int guard = by != null && by.Ready && by.Class.id == "mage" ? magicDefense : defense;
+            TakeDamage(Mathf.Max(1, raw - guard), by, crit, line);
         }
 
-        Vector3 TextPosition => transform.position + Vector3.up * 1.3f;
+        Vector3 TextPosition => transform.position + Vector3.up * (Radius + 0.8f);
         /// <summary>피해 숫자 한 줄의 높이(m).</summary>
         const float LineHeight = 0.85f;
 
@@ -124,7 +147,7 @@ namespace Fantasy.Combat
             var rules = CombatRules.Values;
             _squashUntil = Time.time + SquashSeconds;
             _stunUntil = Time.time + rules.hitStunSeconds;
-            Knockback(by.transform.position, rules.knockbackDistance, rules.knockbackSeconds);
+            if (dmg >= knockbackDamage) Knockback(by.transform.position, rules.knockbackDistance, rules.knockbackSeconds);
             if (_bar == null) _bar = EnemyHpBar.Create(transform);
             _bar.Set((float)Hp / maxHp);
             Fx.Burst(transform.position + Vector3.up * 0.5f, new Color(1f, 0.9f, 0.5f), 1.6f);
@@ -133,7 +156,8 @@ namespace Fantasy.Combat
                 by.AddExp(expReward);
                 by.Quests.CountKill(kind);
                 var ground = new Vector3(transform.position.x, _home.y - _baseScale.y * 0.5f, transform.position.z);
-                MesoDrop.Spawn(ground, MesoDrop.RollAmount(mesoMin, mesoMax));
+                if (mesoChance >= 1f || CombatRules.Chance(mesoChance))
+                    MesoDrop.Spawn(ground, MesoDrop.RollAmount(mesoMin, mesoMax));
                 DropPotion(ground);
                 if (!string.IsNullOrEmpty(etc) && CombatRules.Chance(etcChance))
                     EtcDrop.Spawn(ground + new Vector3(-0.7f, 0f, 0f), etc);

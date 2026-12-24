@@ -5,7 +5,7 @@ namespace Fantasy.Combat
     /// <summary>몬스터 머리 위 HP 바. 몬스터의 크기 변화에 영향받지 않도록 따로 두고 위치만 따라간다.</summary>
     public class EnemyHpBar : MonoBehaviour
     {
-        const float Width = 1.2f, Height = 0.14f, Border = 0.04f, YOffset = 0.85f;
+        const float Width = 1.2f, Height = 0.14f, Border = 0.04f, Gap = 0.35f;
         static Sprite _white;
         static Material _mat;
 
@@ -63,7 +63,7 @@ namespace Fantasy.Combat
         void Follow()
         {
             if (_target == null) return;
-            transform.position = _target.position + Vector3.up * YOffset;
+            transform.position = _target.position + Vector3.up * (_target.GetComponent<Enemy>() is Enemy e ? e.Radius + Gap : 0.5f + Gap);
             if (Camera.main != null) transform.rotation = Camera.main.transform.rotation;
         }
     }

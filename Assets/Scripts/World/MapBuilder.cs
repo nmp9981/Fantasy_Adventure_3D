@@ -247,19 +247,26 @@ namespace Fantasy.World
         {
             var parent = new GameObject("Monsters").transform;
             parent.SetParent(c.root, false);
+            var db = Fantasy.Data.MonsterDatabase.Load();
+            var player = Object.FindFirstObjectByType<Fantasy.Player.PlayerController>();
+            float playerSpeed = player != null ? player.moveSpeed : 6f;
             for (int i = 0; i < c.data.monsters.Length; i++)
             {
+                var spawn = c.data.monsters[i];
+                var m = db.Find(spawn.kind);
+                if (m == null) { Debug.LogWarning($"몬스터 '{spawn.kind}' 를 찾을 수 없습니다."); continue; }
+                float size = db.WorldHeight(m);
                 var e = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 e.name = "Slime" + i;
                 e.transform.SetParent(parent, false);
-                e.transform.position = new Vector3(c.data.monsters[i].x, 0.5f, c.data.monsters[i].z);
+                e.transform.position = new Vector3(spawn.x, size * 0.5f, spawn.z);
+                e.transform.localScale = Vector3.one * size;
                 Object.DestroyImmediate(e.GetComponent<SphereCollider>());
                 var enemy = e.AddComponent<Fantasy.Combat.Enemy>();
-                enemy.mesoMin = c.data.mesoMin; enemy.mesoMax = c.data.mesoMax;
+                enemy.Apply(m, db, playerSpeed);
                 enemy.potionChance = c.data.potionChance; enemy.potions = c.data.potions;
                 enemy.etcChance = c.data.etcChance; enemy.etc = c.data.etc;
-                enemy.kind = c.data.monsterKind;
-                Fantasy.Combat.MonsterModel.Build(e, c.data.monsterKind, Hex(c.data.monsterColor, Color.magenta));
+                Fantasy.Combat.MonsterModel.Build(e, m.kind);
             }
         }
 

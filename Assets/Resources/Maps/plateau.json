@@ -1160,60 +1160,23 @@
    ]
   }
  ],
- "mesoMin": 30,
- "mesoMax": 300,
  "potionChance": 0.2,
  "potions": ["potion_red", "potion_orange", "potion_blue"],
  "etcChance": 0.4,
  "etc": "etc_jelly_plateau",
- "monsterKind": "horn",
- "monsterColor": "#E65999",
  "monsters": [
-  {
-   "x": -22,
-   "z": 1.5
-  },
-  {
-   "x": -19,
-   "z": -2
-  },
-  {
-   "x": -16,
-   "z": 3
-  },
-  {
-   "x": 2,
-   "z": -3
-  },
-  {
-   "x": 5,
-   "z": 1
-  },
-  {
-   "x": 8,
-   "z": -2
-  },
-  {
-   "x": 10,
-   "z": 3
-  },
-  {
-   "x": 26,
-   "z": 0
-  },
-  {
-   "x": 29,
-   "z": -3
-  },
-  {
-   "x": 32,
-   "z": 2
-  },
-  {
-   "x": 35,
-   "z": -1
-  }
- ],
+    { "kind": "red_snail", "x": -22, "z": 1.5 },
+    { "kind": "stump", "x": -19, "z": -2 },
+    { "kind": "red_snail", "x": -16, "z": 3 },
+    { "kind": "stump", "x": 2, "z": -3 },
+    { "kind": "red_snail", "x": 5, "z": 1 },
+    { "kind": "stump", "x": 8, "z": -2 },
+    { "kind": "red_snail", "x": 10, "z": 3 },
+    { "kind": "stump", "x": 26, "z": 0 },
+    { "kind": "red_snail", "x": 29, "z": -3 },
+    { "kind": "stump", "x": 32, "z": 2 },
+    { "kind": "red_snail", "x": 35, "z": -1 }
+  ],
  "portals": [
   {
    "name": "Portal_ToForest",
