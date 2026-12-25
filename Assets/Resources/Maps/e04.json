@@ -1,0 +1,531 @@
+{
+ "id": "e04",
+ "name": "푸른 이끼 길",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 168,
+  "ground": "#73C54F",
+  "patch": "#94D865",
+  "path": "#DCBB84",
+  "patchCount": 28.7,
+  "patchSeed": 73,
+  "pathAmp": 1.95,
+  "pathFreq": 0.503,
+  "pathPhase": 3.3,
+  "pathW": 4.46,
+  "pathD": 3.26,
+  "sky": "#98D9DE",
+  "fog": true,
+  "fogColor": "#ACD6CB",
+  "fogStart": 31.8,
+  "fogEnd": 93.0,
+  "sunColor": "#FFF6D6",
+  "sunIntensity": 1.1,
+  "sunPitch": 51.75,
+  "sunYaw": -26.5,
+  "shadeTint": "#4F71A1",
+  "shadeMix": 0.322,
+  "clouds": 6
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "HillWall",
+   "x": -46,
+   "z": 12.5,
+   "sx": 9.2,
+   "sz": 5,
+   "bottom": 0,
+   "top": 2.6,
+   "color": "#589246",
+   "collider": true,
+   "colorAlt": "#589246",
+   "repeat": 12,
+   "stepX": 8.4,
+   "topCycle": 0.6,
+   "cap": "#7CBE54",
+   "capHeight": 0.2
+  },
+  {
+   "kind": "box",
+   "name": "WallEndL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#589246",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "WallEndR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#589246",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -19.5,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#AD7643",
+   "collider": true,
+   "cap": "#D6A563",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 15.4,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.7,
+   "color": "#AD7643",
+   "collider": true,
+   "cap": "#D6A563",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "sphere",
+   "name": "Rock0",
+   "x": -31,
+   "y": 0.834,
+   "z": 8.6,
+   "sx": 3.8919999999999995,
+   "sy": 2.78,
+   "sz": 2.78,
+   "color": "#8A968C",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Moss0",
+   "x": -31,
+   "y": 1.8904,
+   "z": 8.5,
+   "sx": 2.919,
+   "sy": 1.1119999999999999,
+   "sz": 2.2239999999999998,
+   "color": "#4FA86A",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Rock1",
+   "x": -13,
+   "y": 0.87,
+   "z": 8.6,
+   "sx": 4.06,
+   "sy": 2.9,
+   "sz": 2.9,
+   "color": "#8A968C",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Moss1",
+   "x": -13,
+   "y": 1.972,
+   "z": 8.5,
+   "sx": 3.045,
+   "sy": 1.16,
+   "sz": 2.32,
+   "color": "#4FA86A",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Rock2",
+   "x": 14,
+   "y": 0.897,
+   "z": 8.6,
+   "sx": 4.186,
+   "sy": 2.99,
+   "sz": 2.99,
+   "color": "#8A968C",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Moss2",
+   "x": 14,
+   "y": 2.0332000000000003,
+   "z": 8.5,
+   "sx": 3.1395000000000004,
+   "sy": 1.1960000000000002,
+   "sz": 2.3920000000000003,
+   "color": "#4FA86A",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Rock3",
+   "x": 30,
+   "y": 0.819,
+   "z": 8.6,
+   "sx": 3.8219999999999996,
+   "sy": 2.73,
+   "sz": 2.73,
+   "color": "#8A968C",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Moss3",
+   "x": 30,
+   "y": 1.8564,
+   "z": 8.5,
+   "sx": 2.8665000000000003,
+   "sy": 1.092,
+   "sz": 2.184,
+   "color": "#4FA86A",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Arch-1_0",
+   "x": -3.4,
+   "y": 0.8,
+   "z": 9,
+   "sx": 2.0,
+   "sy": 1.8,
+   "sz": 1.8,
+   "color": "#8A968C",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Arch-1_1",
+   "x": -3.15,
+   "y": 2.2,
+   "z": 9,
+   "sx": 1.85,
+   "sy": 1.8,
+   "sz": 1.8,
+   "color": "#8A968C",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Arch-1_2",
+   "x": -2.9,
+   "y": 3.5999999999999996,
+   "z": 9,
+   "sx": 1.7,
+   "sy": 1.8,
+   "sz": 1.8,
+   "color": "#8A968C",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Arch1_0",
+   "x": 3.4,
+   "y": 0.8,
+   "z": 9,
+   "sx": 2.0,
+   "sy": 1.8,
+   "sz": 1.8,
+   "color": "#8A968C",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Arch1_1",
+   "x": 3.15,
+   "y": 2.2,
+   "z": 9,
+   "sx": 1.85,
+   "sy": 1.8,
+   "sz": 1.8,
+   "color": "#8A968C",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Arch1_2",
+   "x": 2.9,
+   "y": 3.5999999999999996,
+   "z": 9,
+   "sx": 1.7,
+   "sy": 1.8,
+   "sz": 1.8,
+   "color": "#8A968C",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "ArchTop",
+   "x": 0,
+   "y": 4.8,
+   "z": 9,
+   "sx": 7.6,
+   "sy": 1.6,
+   "sz": 1.8,
+   "color": "#7E8B7F",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "ArchMoss",
+   "x": 0,
+   "y": 5.4,
+   "z": 9,
+   "sx": 6.4,
+   "sy": 0.8,
+   "sz": 1.6,
+   "color": "#4FA86A",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Hang0",
+   "x": -2.2,
+   "z": 8.1,
+   "sx": 0.18,
+   "sz": 0.1,
+   "bottom": 2.9,
+   "top": 4.4,
+   "color": "#3E9B55",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Hang1",
+   "x": 0.3,
+   "z": 8.1,
+   "sx": 0.18,
+   "sz": 0.1,
+   "bottom": 3.1999999999999997,
+   "top": 4.4,
+   "color": "#3E9B55",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Hang2",
+   "x": 2.4,
+   "z": 8.1,
+   "sx": 0.18,
+   "sz": 0.1,
+   "bottom": 3.5,
+   "top": 4.4,
+   "color": "#3E9B55",
+   "collider": false
+  }
+ ],
+ "props": [
+  {
+   "kind": "bush",
+   "count": 16,
+   "seed": 530,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#3EAD4D",
+    "#5EC350"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 10,
+   "seed": 531,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 9.6,
+   "zMax": 10.8,
+   "skipX": 4,
+   "minScale": 0.9,
+   "maxScale": 1.6,
+   "trunkW": 0.65,
+   "trunkH": 1.4,
+   "crownY": 3.6,
+   "crownW": 3.2,
+   "crownH": 3.3,
+   "crown2": true,
+   "colors": [
+    "#986746",
+    "#3EAD4D",
+    "#5EC350",
+    "#8BCB3E"
+   ]
+  },
+  {
+   "kind": "flower",
+   "count": 69,
+   "seed": 532,
+   "zMax": 9,
+   "avoidZ": 2.4,
+   "colors": [
+    "#FF8FB1",
+    "#FFFFFF",
+    "#FFD23F"
+   ]
+  },
+  {
+   "kind": "fern",
+   "count": 31,
+   "seed": 533,
+   "zMax": 9.5,
+   "avoidZ": 2.6,
+   "minScale": 0.6,
+   "maxScale": 1.2,
+   "colors": [
+    "#3EAD4D",
+    "#5EC350"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 60,
+   "seed": 534,
+   "zMax": 9.5,
+   "colors": [
+    "#5EC350",
+    "#3EAD4D"
+   ]
+  },
+  {
+   "kind": "boulder",
+   "count": 14,
+   "seed": 536,
+   "zMax": 9.5,
+   "avoidZ": 3.5,
+   "minScale": 0.4,
+   "maxScale": 1.1,
+   "colors": [
+    "#8FA08E"
+   ]
+  }
+ ],
+ "potionChance": 0.2,
+ "potions": [
+  "potion_red",
+  "potion_blue"
+ ],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "octopus",
+   "x": -26.0,
+   "z": -0.8
+  },
+  {
+   "kind": "octopus",
+   "x": -23.4,
+   "z": -0.3
+  },
+  {
+   "kind": "octopus",
+   "x": -20.8,
+   "z": 0.3
+  },
+  {
+   "kind": "octopus",
+   "x": -18.2,
+   "z": 0.5
+  },
+  {
+   "kind": "octopus",
+   "x": -15.6,
+   "z": -2.7
+  },
+  {
+   "kind": "octopus",
+   "x": -13.0,
+   "z": -2.4
+  },
+  {
+   "kind": "octopus",
+   "x": 13.0,
+   "z": -1.6
+  },
+  {
+   "kind": "octopus",
+   "x": 15.6,
+   "z": -3.0
+  },
+  {
+   "kind": "octopus",
+   "x": 18.2,
+   "z": -2.4
+  },
+  {
+   "kind": "octopus",
+   "x": 20.8,
+   "z": 1.9
+  },
+  {
+   "kind": "octopus",
+   "x": 23.4,
+   "z": -2.9
+  },
+  {
+   "kind": "octopus",
+   "x": 26.0,
+   "z": -0.2
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_e03",
+   "x": -44,
+   "z": 0,
+   "target": "e03",
+   "label": "물방울 냇가(으)로",
+   "arrivalX": 38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#4FD0FF",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_e05",
+   "x": 44,
+   "z": 0,
+   "target": "e05",
+   "label": "초록갓 골짜기(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#99FF99",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_e11",
+   "x": 0,
+   "z": 6,
+   "target": "e11",
+   "label": "개울 바위터(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#FFE066",
+   "flat": true
+  }
+ ],
+ "npcs": []
+}

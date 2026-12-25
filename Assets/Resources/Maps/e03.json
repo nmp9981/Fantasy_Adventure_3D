@@ -1,0 +1,639 @@
+{
+ "id": "e03",
+ "name": "물방울 냇가",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 157,
+  "ground": "#7CCE52",
+  "patch": "#9EE06A",
+  "path": "#E6C68E",
+  "patchCount": 28.5,
+  "patchSeed": 72,
+  "pathAmp": 1.7,
+  "pathFreq": 0.488,
+  "pathPhase": 2.2,
+  "pathW": 4.5,
+  "pathD": 3.3,
+  "sky": "#A8E4FF",
+  "fog": true,
+  "fogColor": "#B6DDDA",
+  "fogStart": 33.0,
+  "fogEnd": 95.0,
+  "sunColor": "#FFF6D9",
+  "sunIntensity": 1.1,
+  "sunPitch": 51.25,
+  "sunYaw": -27.5,
+  "shadeTint": "#5777B0",
+  "shadeMix": 0.31,
+  "clouds": 6
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "HillWall",
+   "x": -46,
+   "z": 12.5,
+   "sx": 9.2,
+   "sz": 5,
+   "bottom": 0,
+   "top": 2.6,
+   "color": "#639D4C",
+   "collider": true,
+   "colorAlt": "#639D4C",
+   "repeat": 12,
+   "stepX": 8.4,
+   "topCycle": 0.6,
+   "cap": "#89C85B",
+   "capHeight": 0.2
+  },
+  {
+   "kind": "box",
+   "name": "WallEndL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#639D4C",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "WallEndR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#639D4C",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -13.8,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#B57C45",
+   "collider": true,
+   "cap": "#DBAA66",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 13.0,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.7,
+   "color": "#B57C45",
+   "collider": true,
+   "cap": "#DBAA66",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Stream",
+   "x": 0,
+   "z": 7.6,
+   "sx": 92,
+   "sz": 1.6,
+   "bottom": 0,
+   "top": 0.04,
+   "color": "#4FB8D8",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone0",
+   "x": -41.4,
+   "y": 0.2675,
+   "z": 9,
+   "sx": 1.605,
+   "sy": 1.07,
+   "sz": 1.07,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone1",
+   "x": -32.6,
+   "y": 0.2675,
+   "z": 9,
+   "sx": 1.605,
+   "sy": 1.07,
+   "sz": 1.07,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone2",
+   "x": -24.0,
+   "y": 0.3275,
+   "z": 9,
+   "sx": 1.965,
+   "sy": 1.31,
+   "sz": 1.31,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone3",
+   "x": -13.0,
+   "y": 0.2125,
+   "z": 9,
+   "sx": 1.275,
+   "sy": 0.85,
+   "sz": 0.85,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone4",
+   "x": -4.1,
+   "y": 0.315,
+   "z": 9,
+   "sx": 1.8900000000000001,
+   "sy": 1.26,
+   "sz": 1.26,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone5",
+   "x": 3.9,
+   "y": 0.33,
+   "z": 9,
+   "sx": 1.98,
+   "sy": 1.32,
+   "sz": 1.32,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone6",
+   "x": 14.2,
+   "y": 0.33,
+   "z": 9,
+   "sx": 1.98,
+   "sy": 1.32,
+   "sz": 1.32,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone7",
+   "x": 22.3,
+   "y": 0.36,
+   "z": 9,
+   "sx": 2.16,
+   "sy": 1.44,
+   "sz": 1.44,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone8",
+   "x": 32.7,
+   "y": 0.2825,
+   "z": 9,
+   "sx": 1.6949999999999998,
+   "sy": 1.13,
+   "sz": 1.13,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone9",
+   "x": 39.4,
+   "y": 0.24,
+   "z": 9,
+   "sx": 1.44,
+   "sy": 0.96,
+   "sz": 0.96,
+   "color": "#AAB3B6",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch0",
+   "x": -4.4,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 0.3783950617283951,
+   "top": 0.6283950617283951,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost0",
+   "x": -4.4,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 0.6283950617283951,
+   "top": 1.628395061728395,
+   "color": "#8F6436",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch1",
+   "x": -3.3000000000000003,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 0.6722222222222223,
+   "top": 0.9222222222222223,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost1",
+   "x": -3.3000000000000003,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 0.9222222222222223,
+   "top": 1.9222222222222223,
+   "color": "#8F6436",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch2",
+   "x": -2.2,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 0.8820987654320989,
+   "top": 1.1320987654320989,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost2",
+   "x": -2.2,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 1.1320987654320989,
+   "top": 2.132098765432099,
+   "color": "#8F6436",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch3",
+   "x": -1.1,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 1.0080246913580246,
+   "top": 1.2580246913580246,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost3",
+   "x": -1.1,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 1.2580246913580246,
+   "top": 2.258024691358025,
+   "color": "#8F6436",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch4",
+   "x": 0.0,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 1.05,
+   "top": 1.3,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost4",
+   "x": 0.0,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 1.3,
+   "top": 2.3,
+   "color": "#8F6436",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch5",
+   "x": 1.0999999999999996,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 1.0080246913580246,
+   "top": 1.2580246913580246,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost5",
+   "x": 1.0999999999999996,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 1.2580246913580246,
+   "top": 2.258024691358025,
+   "color": "#8F6436",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch6",
+   "x": 2.2,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 0.8820987654320989,
+   "top": 1.1320987654320989,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost6",
+   "x": 2.2,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 1.1320987654320989,
+   "top": 2.132098765432099,
+   "color": "#8F6436",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch7",
+   "x": 3.3000000000000007,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 0.6722222222222223,
+   "top": 0.9222222222222223,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost7",
+   "x": 3.3000000000000007,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 0.9222222222222223,
+   "top": 1.9222222222222223,
+   "color": "#8F6436",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Arch8",
+   "x": 4.4,
+   "z": 7.6,
+   "sx": 1.05,
+   "sz": 2.4,
+   "bottom": 0.3783950617283951,
+   "top": 0.6283950617283951,
+   "color": "#C98A4B",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "ArchPost8",
+   "x": 4.4,
+   "z": 8.7,
+   "sx": 0.16,
+   "sz": 0.16,
+   "bottom": 0.6283950617283951,
+   "top": 1.628395061728395,
+   "color": "#8F6436",
+   "collider": false
+  }
+ ],
+ "props": [
+  {
+   "kind": "bush",
+   "count": 16,
+   "seed": 520,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#43B552",
+    "#63C954"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 9,
+   "seed": 521,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 9.6,
+   "zMax": 10.8,
+   "skipX": 4,
+   "minScale": 0.9,
+   "maxScale": 1.6,
+   "trunkW": 0.65,
+   "trunkH": 1.4,
+   "crownY": 3.6,
+   "crownW": 3.2,
+   "crownH": 3.3,
+   "crown2": true,
+   "colors": [
+    "#9C6A48",
+    "#43B552",
+    "#63C954",
+    "#8BCB3E"
+   ]
+  },
+  {
+   "kind": "flower",
+   "count": 75,
+   "seed": 522,
+   "zMax": 9,
+   "avoidZ": 2.4,
+   "colors": [
+    "#FF8FB1",
+    "#FFFFFF",
+    "#FFD23F"
+   ]
+  },
+  {
+   "kind": "fern",
+   "count": 25,
+   "seed": 523,
+   "zMax": 9.5,
+   "avoidZ": 2.6,
+   "minScale": 0.6,
+   "maxScale": 1.2,
+   "colors": [
+    "#43B552",
+    "#63C954"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 60,
+   "seed": 524,
+   "zMax": 9.5,
+   "colors": [
+    "#63C954",
+    "#43B552"
+   ]
+  },
+  {
+   "kind": "boulder",
+   "count": 14,
+   "seed": 526,
+   "zMax": 9.5,
+   "avoidZ": 3.5,
+   "minScale": 0.4,
+   "maxScale": 1.1,
+   "colors": [
+    "#8FA08E"
+   ]
+  }
+ ],
+ "potionChance": 0.2,
+ "potions": [
+  "potion_red",
+  "potion_blue"
+ ],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "slime",
+   "x": -24.0,
+   "z": -0.2
+  },
+  {
+   "kind": "slime",
+   "x": -19.6,
+   "z": 2.4
+  },
+  {
+   "kind": "slime",
+   "x": -15.3,
+   "z": -1.4
+  },
+  {
+   "kind": "slime",
+   "x": -10.9,
+   "z": -0.8
+  },
+  {
+   "kind": "slime",
+   "x": -6.5,
+   "z": -0.9
+  },
+  {
+   "kind": "slime",
+   "x": -2.2,
+   "z": 0.9
+  },
+  {
+   "kind": "slime",
+   "x": 2.2,
+   "z": -1.6
+  },
+  {
+   "kind": "slime",
+   "x": 6.5,
+   "z": -2.1
+  },
+  {
+   "kind": "slime",
+   "x": 10.9,
+   "z": -2.7
+  },
+  {
+   "kind": "slime",
+   "x": 15.3,
+   "z": -2.7
+  },
+  {
+   "kind": "slime",
+   "x": 19.6,
+   "z": -3.1
+  },
+  {
+   "kind": "slime",
+   "x": 24.0,
+   "z": -2.0
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_e02",
+   "x": -44,
+   "z": 0,
+   "target": "e02",
+   "label": "주황갓 숲(으)로",
+   "arrivalX": 38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#4FD0FF",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_e04",
+   "x": 44,
+   "z": 0,
+   "target": "e04",
+   "label": "푸른 이끼 길(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#99FF99",
+   "flat": false
+  }
+ ],
+ "npcs": []
+}

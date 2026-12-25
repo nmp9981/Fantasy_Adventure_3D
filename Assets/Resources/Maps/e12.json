@@ -1,0 +1,547 @@
+{
+ "id": "e12",
+ "name": "개울 상류",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 179,
+  "ground": "#6BBD4C",
+  "patch": "#8AD160",
+  "path": "#D2B07A",
+  "patchCount": 28.9,
+  "patchSeed": 81,
+  "pathAmp": 1.95,
+  "pathFreq": 0.518,
+  "pathPhase": 12.1,
+  "pathW": 4.42,
+  "pathD": 3.22,
+  "sky": "#BFE4F2",
+  "fog": true,
+  "fogColor": "#BFE4F2",
+  "fogStart": 24,
+  "fogEnd": 65,
+  "sunColor": "#FFF5D3",
+  "sunIntensity": 1.1,
+  "sunPitch": 52.25,
+  "sunYaw": -25.5,
+  "shadeTint": "#486B91",
+  "shadeMix": 0.334,
+  "clouds": 6
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "HillWall",
+   "x": -46,
+   "z": 12.5,
+   "sx": 9.2,
+   "sz": 5,
+   "bottom": 0,
+   "top": 2.6,
+   "color": "#4D8741",
+   "collider": true,
+   "colorAlt": "#4D8741",
+   "repeat": 12,
+   "stepX": 8.4,
+   "topCycle": 0.6,
+   "cap": "#70B44E",
+   "capHeight": 0.2
+  },
+  {
+   "kind": "box",
+   "name": "WallEndL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#4D8741",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "WallEndR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#4D8741",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -19.8,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#A57141",
+   "collider": true,
+   "cap": "#D1A160",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 15.3,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.7,
+   "color": "#A57141",
+   "collider": true,
+   "cap": "#D1A160",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Stream",
+   "x": 0,
+   "z": 7.6,
+   "sx": 92,
+   "sz": 1.6,
+   "bottom": 0,
+   "top": 0.04,
+   "color": "#4FB8D8",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone0",
+   "x": -41.6,
+   "y": 0.2275,
+   "z": 9,
+   "sx": 1.365,
+   "sy": 0.91,
+   "sz": 0.91,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone1",
+   "x": -31.2,
+   "y": 0.265,
+   "z": 9,
+   "sx": 1.59,
+   "sy": 1.06,
+   "sz": 1.06,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone2",
+   "x": -24.8,
+   "y": 0.1775,
+   "z": 9,
+   "sx": 1.065,
+   "sy": 0.71,
+   "sz": 0.71,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone3",
+   "x": -12.7,
+   "y": 0.3275,
+   "z": 9,
+   "sx": 1.965,
+   "sy": 1.31,
+   "sz": 1.31,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone4",
+   "x": -4.1,
+   "y": 0.3475,
+   "z": 9,
+   "sx": 2.085,
+   "sy": 1.39,
+   "sz": 1.39,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone5",
+   "x": 4.9,
+   "y": 0.225,
+   "z": 9,
+   "sx": 1.35,
+   "sy": 0.9,
+   "sz": 0.9,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone6",
+   "x": 14.8,
+   "y": 0.3125,
+   "z": 9,
+   "sx": 1.875,
+   "sy": 1.25,
+   "sz": 1.25,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone7",
+   "x": 23.2,
+   "y": 0.3325,
+   "z": 9,
+   "sx": 1.995,
+   "sy": 1.33,
+   "sz": 1.33,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone8",
+   "x": 32.6,
+   "y": 0.3075,
+   "z": 9,
+   "sx": 1.845,
+   "sy": 1.23,
+   "sz": 1.23,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Stone9",
+   "x": 39.0,
+   "y": 0.355,
+   "z": 9,
+   "sx": 2.13,
+   "sy": 1.42,
+   "sz": 1.42,
+   "color": "#9EA8A4",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Cliff-4",
+   "x": -4.2,
+   "z": 9.2,
+   "sx": 4.4,
+   "sz": 1.6,
+   "bottom": 0,
+   "top": 6.0,
+   "color": "#8A8F86",
+   "collider": true,
+   "cap": "#5E9448",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Cliff4",
+   "x": 4.2,
+   "z": 9.2,
+   "sx": 4.4,
+   "sz": 1.6,
+   "bottom": 0,
+   "top": 6.0,
+   "color": "#8A8F86",
+   "collider": true,
+   "cap": "#5E9448",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Fall",
+   "x": 0,
+   "z": 9.5,
+   "sx": 4.0,
+   "sz": 0.5,
+   "bottom": 0,
+   "top": 5.6,
+   "color": "#7FD4F0",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Foam0",
+   "x": -1.2,
+   "z": 9.2,
+   "sx": 0.35,
+   "sz": 0.1,
+   "bottom": 0.4,
+   "top": 5.4,
+   "color": "#E8FAFF",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Foam1",
+   "x": 0.2,
+   "z": 9.2,
+   "sx": 0.35,
+   "sz": 0.1,
+   "bottom": 0.4,
+   "top": 5.4,
+   "color": "#E8FAFF",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Foam2",
+   "x": 1.3,
+   "z": 9.2,
+   "sx": 0.35,
+   "sz": 0.1,
+   "bottom": 0.4,
+   "top": 5.4,
+   "color": "#E8FAFF",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "Basin",
+   "x": 0,
+   "y": 0.05,
+   "z": 8,
+   "sx": 7,
+   "sy": 0.01,
+   "sz": 7,
+   "color": "#4FB8D8",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Splash0",
+   "x": -1.8,
+   "y": 0.35,
+   "z": 8.8,
+   "sx": 1.0,
+   "sy": 0.7,
+   "sz": 0.8,
+   "color": "#E8FAFF",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Splash1",
+   "x": -0.6,
+   "y": 0.35,
+   "z": 8.8,
+   "sx": 1.0,
+   "sy": 0.7,
+   "sz": 0.8,
+   "color": "#E8FAFF",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Splash2",
+   "x": 0.7,
+   "y": 0.35,
+   "z": 8.8,
+   "sx": 1.0,
+   "sy": 0.7,
+   "sz": 0.8,
+   "color": "#E8FAFF",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Splash3",
+   "x": 1.9,
+   "y": 0.35,
+   "z": 8.8,
+   "sx": 1.0,
+   "sy": 0.7,
+   "sz": 0.8,
+   "color": "#E8FAFF",
+   "collider": false
+  }
+ ],
+ "props": [
+  {
+   "kind": "bush",
+   "count": 16,
+   "seed": 610,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#39A548",
+    "#59BD4C"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 10,
+   "seed": 611,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 9.6,
+   "zMax": 10.8,
+   "skipX": 4,
+   "minScale": 0.9,
+   "maxScale": 1.6,
+   "trunkW": 0.65,
+   "trunkH": 1.4,
+   "crownY": 3.6,
+   "crownW": 3.2,
+   "crownH": 3.3,
+   "crown2": true,
+   "colors": [
+    "#936443",
+    "#39A548",
+    "#59BD4C",
+    "#8BCB3E"
+   ]
+  },
+  {
+   "kind": "flower",
+   "count": 63,
+   "seed": 612,
+   "zMax": 9,
+   "avoidZ": 2.4,
+   "colors": [
+    "#FF8FB1",
+    "#FFFFFF",
+    "#FFD23F"
+   ]
+  },
+  {
+   "kind": "fern",
+   "count": 37,
+   "seed": 613,
+   "zMax": 9.5,
+   "avoidZ": 2.6,
+   "minScale": 0.6,
+   "maxScale": 1.2,
+   "colors": [
+    "#39A548",
+    "#59BD4C"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 60,
+   "seed": 614,
+   "zMax": 9.5,
+   "colors": [
+    "#59BD4C",
+    "#39A548"
+   ]
+  },
+  {
+   "kind": "boulder",
+   "count": 14,
+   "seed": 616,
+   "zMax": 9.5,
+   "avoidZ": 3.5,
+   "minScale": 0.4,
+   "maxScale": 1.1,
+   "colors": [
+    "#8FA08E"
+   ]
+  }
+ ],
+ "potionChance": 0.2,
+ "potions": [
+  "potion_red",
+  "potion_blue"
+ ],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "octopus",
+   "x": -24.0,
+   "z": -2.2
+  },
+  {
+   "kind": "bubbling",
+   "x": -19.6,
+   "z": -0.0
+  },
+  {
+   "kind": "bubbling",
+   "x": -15.3,
+   "z": -3.0
+  },
+  {
+   "kind": "bubbling",
+   "x": -10.9,
+   "z": 0.7
+  },
+  {
+   "kind": "bubbling",
+   "x": -6.5,
+   "z": 2.2
+  },
+  {
+   "kind": "bubbling",
+   "x": -2.2,
+   "z": -3.2
+  },
+  {
+   "kind": "octopus",
+   "x": 2.2,
+   "z": 1.3
+  },
+  {
+   "kind": "octopus",
+   "x": 6.5,
+   "z": 0.5
+  },
+  {
+   "kind": "octopus",
+   "x": 10.9,
+   "z": -0.5
+  },
+  {
+   "kind": "octopus",
+   "x": 15.3,
+   "z": 2.0
+  },
+  {
+   "kind": "bubbling",
+   "x": 19.6,
+   "z": 0.3
+  },
+  {
+   "kind": "octopus",
+   "x": 24.0,
+   "z": -2.5
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_e11",
+   "x": -44,
+   "z": 0,
+   "target": "e11",
+   "label": "개울 바위터(으)로",
+   "arrivalX": 38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#4FD0FF",
+   "flat": false
+  }
+ ],
+ "npcs": []
+}

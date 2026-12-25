@@ -36,36 +36,25 @@ namespace Fantasy.Tests
             Assert.IsFalse(back.Contains(Stats.transform.position));
         }
 
+        /// <summary>엘리니아·페리온·커닝시티·헤네시스가 직통 포탈로 이어진다(헤네시스-엘리니아 사이는 사냥터).</summary>
         [UnityTest]
-        public IEnumerator Forest_LeftPortal_GoesToHenesys_AndBack()
+        public IEnumerator Towns_AreLinked_InBothDirections()
         {
             yield return FieldHelper.Open("forest");
-            var s = Stats; s.StartNew("warrior");
-            var toHenesys = FieldHelper.PortalIn("Portal_ToHenesys");
-            Assert.IsNotNull(toHenesys); Assert.AreEqual("henesys", toHenesys.targetMap);
-            Assert.Less(toHenesys.transform.position.x, -35f, "숲의 왼쪽에 있어야 한다");
-            Assert.IsFalse(toHenesys.Contains(s.transform.position), "숲 시작 위치가 포탈 안이면 안 된다");
-
-            yield return new WaitForSeconds(1.1f);
-            FieldHelper.Teleport(s, toHenesys.transform.position + Vector3.up * 1.1f);
-            yield return WaitForMap("henesys");
-            yield return new WaitForSeconds(1.5f);
-            Assert.AreEqual("henesys", FieldHelper.Loader.CurrentId, "도착 후 다시 튕기면 안 된다");
-
-            FieldHelper.Teleport(s, FieldHelper.PortalIn("Portal_ToForest").transform.position + Vector3.up * 1.1f);
-            yield return WaitForMap("forest");
-            yield return new WaitForSeconds(1.5f);
-            Assert.AreEqual("forest", FieldHelper.Loader.CurrentId);
-            Assert.Less(s.transform.position.x, -30f, "숲의 왼쪽으로 돌아온다");
+            var s = Stats; s.StartNew("warrior"); s.Level = 90;
+            foreach (var next in new[] { "plateau", "kerning", "henesys", "kerning", "plateau", "forest" })
+                yield return Walk(s, next);
         }
 
-        /// <summary>헤네시스에서 엘리니아·페리온·커닝시티를 돌아 제자리로 오고, 거꾸로도 돌아온다.</summary>
+        /// <summary>헤네시스에서 동남 숲을 지나 엘리니아까지 갔다가, 갈림길까지 들르며 돌아온다.</summary>
         [UnityTest]
-        public IEnumerator Towns_FormALoop_InBothDirections()
+        public IEnumerator SoutheastFields_ConnectHenesysAndEllinia()
         {
             yield return FieldHelper.Open("henesys");
-            var s = Stats; s.StartNew("warrior");
-            foreach (var next in new[] { "forest", "plateau", "kerning", "henesys", "kerning", "plateau", "forest", "henesys" })
+            var s = Stats; s.StartNew("warrior"); s.Level = 90;
+            foreach (var next in new[] { "e01", "e02", "e10", "e02", "e03", "e04", "e11", "e12", "e11", "e04", "e05", "e06", "e13", "e06",
+                                         "e07", "e08", "e14", "e15", "e14", "e08", "e09", "e16", "e09", "forest",
+                                         "e09", "e08", "e07", "e06", "e05", "e04", "e03", "e02", "e01", "henesys" })
                 yield return Walk(s, next);
         }
 

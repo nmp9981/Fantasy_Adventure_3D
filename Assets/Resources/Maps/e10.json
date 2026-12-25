@@ -1,0 +1,809 @@
+{
+ "id": "e10",
+ "name": "버섯 둥지",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 152,
+  "ground": "#80D254",
+  "patch": "#A3E36C",
+  "path": "#EBCC92",
+  "patchCount": 28.4,
+  "patchSeed": 79,
+  "pathAmp": 1.45,
+  "pathFreq": 0.48,
+  "pathPhase": 9.9,
+  "pathW": 4.52,
+  "pathD": 3.32,
+  "sky": "#94D9EC",
+  "fog": true,
+  "fogColor": "#BAE1E1",
+  "fogStart": 33.6,
+  "fogEnd": 96.0,
+  "sunColor": "#FFF6DA",
+  "sunIntensity": 1.1,
+  "sunPitch": 51.0,
+  "sunYaw": -28.0,
+  "shadeTint": "#5B7AB8",
+  "shadeMix": 0.304,
+  "clouds": 6
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "HillWall",
+   "x": -46,
+   "z": 12.5,
+   "sx": 9.2,
+   "sz": 5,
+   "bottom": 0,
+   "top": 2.6,
+   "color": "#69A24F",
+   "collider": true,
+   "colorAlt": "#69A24F",
+   "repeat": 12,
+   "stepX": 8.4,
+   "topCycle": 0.6,
+   "cap": "#8FCC5F",
+   "capHeight": 0.2
+  },
+  {
+   "kind": "box",
+   "name": "WallEndL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#69A24F",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "WallEndR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#69A24F",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -13.7,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#B97F46",
+   "collider": true,
+   "cap": "#DEAC68",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 17.5,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.7,
+   "color": "#B97F46",
+   "collider": true,
+   "cap": "#DEAC68",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "cylinder",
+   "name": "BigStem0",
+   "x": -31.4,
+   "y": 1.547,
+   "z": 8.4,
+   "sx": 1.105,
+   "sy": 1.547,
+   "sz": 1.105,
+   "color": "#F2E8CC",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "BigCap0",
+   "x": -31.4,
+   "y": 3.4255,
+   "z": 8.4,
+   "sx": 4.641,
+   "sy": 2.21,
+   "sz": 3.978,
+   "color": "#FF8A33",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot0_0",
+   "x": -32.504999999999995,
+   "y": 3.8675,
+   "z": 6.5878000000000005,
+   "sx": 0.6188,
+   "sy": 0.442,
+   "sz": 0.3536,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot0_1",
+   "x": -30.6265,
+   "y": 4.199,
+   "z": 6.5878000000000005,
+   "sx": 0.6188,
+   "sy": 0.442,
+   "sz": 0.3536,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot0_2",
+   "x": -30.073999999999998,
+   "y": 3.315,
+   "z": 6.5878000000000005,
+   "sx": 0.6188,
+   "sy": 0.442,
+   "sz": 0.3536,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "BigStem1",
+   "x": -6.5,
+   "y": 1.2109999999999999,
+   "z": 8.4,
+   "sx": 0.865,
+   "sy": 1.2109999999999999,
+   "sz": 0.865,
+   "color": "#F2E8CC",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "BigCap1",
+   "x": -6.5,
+   "y": 2.6815,
+   "z": 8.4,
+   "sx": 3.633,
+   "sy": 1.73,
+   "sz": 3.114,
+   "color": "#FF8A33",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot1_0",
+   "x": -7.365,
+   "y": 3.0275000000000003,
+   "z": 6.981400000000001,
+   "sx": 0.48440000000000005,
+   "sy": 0.34600000000000003,
+   "sz": 0.2768,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot1_1",
+   "x": -5.8945,
+   "y": 3.287,
+   "z": 6.981400000000001,
+   "sx": 0.48440000000000005,
+   "sy": 0.34600000000000003,
+   "sz": 0.2768,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot1_2",
+   "x": -5.462,
+   "y": 2.595,
+   "z": 6.981400000000001,
+   "sx": 0.48440000000000005,
+   "sy": 0.34600000000000003,
+   "sz": 0.2768,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "BigStem2",
+   "x": 10.8,
+   "y": 1.47,
+   "z": 8.4,
+   "sx": 1.05,
+   "sy": 1.47,
+   "sz": 1.05,
+   "color": "#F2E8CC",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "BigCap2",
+   "x": 10.8,
+   "y": 3.2550000000000003,
+   "z": 8.4,
+   "sx": 4.41,
+   "sy": 2.1,
+   "sz": 3.7800000000000002,
+   "color": "#FF8A33",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot2_0",
+   "x": 9.75,
+   "y": 3.6750000000000003,
+   "z": 6.678000000000001,
+   "sx": 0.5880000000000001,
+   "sy": 0.42000000000000004,
+   "sz": 0.336,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot2_1",
+   "x": 11.535,
+   "y": 3.99,
+   "z": 6.678000000000001,
+   "sx": 0.5880000000000001,
+   "sy": 0.42000000000000004,
+   "sz": 0.336,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot2_2",
+   "x": 12.06,
+   "y": 3.1500000000000004,
+   "z": 6.678000000000001,
+   "sx": 0.5880000000000001,
+   "sy": 0.42000000000000004,
+   "sz": 0.336,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "BigStem3",
+   "x": 27.8,
+   "y": 0.9729999999999999,
+   "z": 8.4,
+   "sx": 0.695,
+   "sy": 0.9729999999999999,
+   "sz": 0.695,
+   "color": "#F2E8CC",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "BigCap3",
+   "x": 27.8,
+   "y": 2.1545,
+   "z": 8.4,
+   "sx": 2.919,
+   "sy": 1.39,
+   "sz": 2.502,
+   "color": "#FF8A33",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot3_0",
+   "x": 27.105,
+   "y": 2.4325,
+   "z": 7.2602,
+   "sx": 0.3892,
+   "sy": 0.27799999999999997,
+   "sz": 0.2224,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot3_1",
+   "x": 28.2865,
+   "y": 2.641,
+   "z": 7.2602,
+   "sx": 0.3892,
+   "sy": 0.27799999999999997,
+   "sz": 0.2224,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BigDot3_2",
+   "x": 28.634,
+   "y": 2.085,
+   "z": 7.2602,
+   "sx": 0.3892,
+   "sy": 0.27799999999999997,
+   "sz": 0.2224,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "Ring0Stem",
+   "x": -6.5,
+   "y": 0.78,
+   "z": 8,
+   "sx": 0.78,
+   "sy": 0.78,
+   "sz": 0.78,
+   "color": "#F2E8CC",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring0Cap",
+   "x": -6.5,
+   "y": 1.885,
+   "z": 8,
+   "sx": 2.8600000000000003,
+   "sy": 1.3,
+   "sz": 2.08,
+   "color": "#FF8A33",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring0Dot0",
+   "x": -7.215,
+   "y": 2.08,
+   "z": 7.064,
+   "sx": 0.39,
+   "sy": 0.28600000000000003,
+   "sz": 0.20800000000000002,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring0Dot1",
+   "x": -6.37,
+   "y": 2.34,
+   "z": 7.064,
+   "sx": 0.39,
+   "sy": 0.28600000000000003,
+   "sz": 0.20800000000000002,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring0Dot2",
+   "x": -5.72,
+   "y": 1.95,
+   "z": 7.064,
+   "sx": 0.39,
+   "sy": 0.28600000000000003,
+   "sz": 0.20800000000000002,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "Ring1Stem",
+   "x": -3.8,
+   "y": 1.02,
+   "z": 9,
+   "sx": 1.02,
+   "sy": 1.02,
+   "sz": 1.02,
+   "color": "#F2E8CC",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring1Cap",
+   "x": -3.8,
+   "y": 2.465,
+   "z": 9,
+   "sx": 3.74,
+   "sy": 1.7,
+   "sz": 2.72,
+   "color": "#FF8A33",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring1Dot0",
+   "x": -4.734999999999999,
+   "y": 2.7199999999999998,
+   "z": 7.776,
+   "sx": 0.51,
+   "sy": 0.374,
+   "sz": 0.272,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring1Dot1",
+   "x": -3.63,
+   "y": 3.0599999999999996,
+   "z": 7.776,
+   "sx": 0.51,
+   "sy": 0.374,
+   "sz": 0.272,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring1Dot2",
+   "x": -2.78,
+   "y": 2.55,
+   "z": 7.776,
+   "sx": 0.51,
+   "sy": 0.374,
+   "sz": 0.272,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "Ring2Stem",
+   "x": 3.8,
+   "y": 1.02,
+   "z": 9,
+   "sx": 1.02,
+   "sy": 1.02,
+   "sz": 1.02,
+   "color": "#F2E8CC",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring2Cap",
+   "x": 3.8,
+   "y": 2.465,
+   "z": 9,
+   "sx": 3.74,
+   "sy": 1.7,
+   "sz": 2.72,
+   "color": "#FF8A33",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring2Dot0",
+   "x": 2.8649999999999998,
+   "y": 2.7199999999999998,
+   "z": 7.776,
+   "sx": 0.51,
+   "sy": 0.374,
+   "sz": 0.272,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring2Dot1",
+   "x": 3.9699999999999998,
+   "y": 3.0599999999999996,
+   "z": 7.776,
+   "sx": 0.51,
+   "sy": 0.374,
+   "sz": 0.272,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring2Dot2",
+   "x": 4.82,
+   "y": 2.55,
+   "z": 7.776,
+   "sx": 0.51,
+   "sy": 0.374,
+   "sz": 0.272,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "Ring3Stem",
+   "x": 6.5,
+   "y": 0.78,
+   "z": 8,
+   "sx": 0.78,
+   "sy": 0.78,
+   "sz": 0.78,
+   "color": "#F2E8CC",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring3Cap",
+   "x": 6.5,
+   "y": 1.885,
+   "z": 8,
+   "sx": 2.8600000000000003,
+   "sy": 1.3,
+   "sz": 2.08,
+   "color": "#FF8A33",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring3Dot0",
+   "x": 5.785,
+   "y": 2.08,
+   "z": 7.064,
+   "sx": 0.39,
+   "sy": 0.28600000000000003,
+   "sz": 0.20800000000000002,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring3Dot1",
+   "x": 6.63,
+   "y": 2.34,
+   "z": 7.064,
+   "sx": 0.39,
+   "sy": 0.28600000000000003,
+   "sz": 0.20800000000000002,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Ring3Dot2",
+   "x": 7.28,
+   "y": 1.95,
+   "z": 7.064,
+   "sx": 0.39,
+   "sy": 0.28600000000000003,
+   "sz": 0.20800000000000002,
+   "color": "#FFF8E0",
+   "collider": false
+  },
+  {
+   "kind": "cylinder",
+   "name": "Nest",
+   "x": 0,
+   "y": 0.3,
+   "z": 8.6,
+   "sx": 4.4,
+   "sy": 0.3,
+   "sz": 4.4,
+   "color": "#B58A4E",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "Egg0",
+   "x": -1.0,
+   "y": 1.05,
+   "z": 8.4,
+   "sx": 0.9,
+   "sy": 1.15,
+   "sz": 0.9,
+   "color": "#FFF4D6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Egg1",
+   "x": 0.1,
+   "y": 1.05,
+   "z": 8.4,
+   "sx": 0.9,
+   "sy": 1.15,
+   "sz": 0.9,
+   "color": "#FFF4D6",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "Egg2",
+   "x": 1.1,
+   "y": 1.05,
+   "z": 8.4,
+   "sx": 0.9,
+   "sy": 1.15,
+   "sz": 0.9,
+   "color": "#FFF4D6",
+   "collider": false
+  }
+ ],
+ "props": [
+  {
+   "kind": "bush",
+   "count": 16,
+   "seed": 590,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#45B954",
+    "#65CC56"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 9,
+   "seed": 591,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 9.6,
+   "zMax": 10.8,
+   "skipX": 4,
+   "minScale": 0.9,
+   "maxScale": 1.6,
+   "trunkW": 0.65,
+   "trunkH": 1.4,
+   "crownY": 3.6,
+   "crownW": 3.2,
+   "crownH": 3.3,
+   "crown2": true,
+   "colors": [
+    "#9F6C4A",
+    "#45B954",
+    "#65CC56",
+    "#8BCB3E"
+   ]
+  },
+  {
+   "kind": "flower",
+   "count": 78,
+   "seed": 592,
+   "zMax": 9,
+   "avoidZ": 2.4,
+   "colors": [
+    "#FF8FB1",
+    "#FFFFFF",
+    "#FFD23F"
+   ]
+  },
+  {
+   "kind": "fern",
+   "count": 22,
+   "seed": 593,
+   "zMax": 9.5,
+   "avoidZ": 2.6,
+   "minScale": 0.6,
+   "maxScale": 1.2,
+   "colors": [
+    "#45B954",
+    "#65CC56"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 60,
+   "seed": 594,
+   "zMax": 9.5,
+   "colors": [
+    "#65CC56",
+    "#45B954"
+   ]
+  },
+  {
+   "kind": "mushroom",
+   "count": 30,
+   "seed": 595,
+   "zMax": 9.4,
+   "avoidZ": 3.2,
+   "minScale": 0.5,
+   "maxScale": 1.3,
+   "colors": [
+    "#FF8A33",
+    "#FF5A45",
+    "#FFC23F"
+   ]
+  }
+ ],
+ "potionChance": 0.2,
+ "potions": [
+  "potion_red",
+  "potion_blue"
+ ],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "orange_mushroom",
+   "x": -24.0,
+   "z": 1.0
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": -19.6,
+   "z": 2.4
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": -15.3,
+   "z": 0.8
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": -10.9,
+   "z": -0.1
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": -6.5,
+   "z": -0.6
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": -2.2,
+   "z": -0.7
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 2.2,
+   "z": -2.4
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 6.5,
+   "z": -2.7
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 10.9,
+   "z": -0.7
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 15.3,
+   "z": -2.9
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 19.6,
+   "z": 0.6
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 24.0,
+   "z": -1.7
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_e02",
+   "x": -44,
+   "z": 0,
+   "target": "e02",
+   "label": "주황갓 숲(으)로",
+   "arrivalX": 0,
+   "arrivalY": 1.1,
+   "arrivalZ": 3,
+   "color": "#4FD0FF",
+   "flat": false
+  }
+ ],
+ "npcs": []
+}

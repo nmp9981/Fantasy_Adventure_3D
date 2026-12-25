@@ -47,7 +47,9 @@ namespace Fantasy.Tests
         static readonly (string id, int monsters)[] Maps = { ("forest", 0), ("plateau", 0), ("henesys", 0), ("kerning", 0), ("lith", 0),
             ("swamp", 11), ("sleepywood", 0), ("anthill", 12), ("temple", 1),
             ("s01", 10), ("s02", 12), ("s03", 12), ("s04", 12), ("s05", 11), ("s06", 12),
-            ("s07", 12), ("s08", 16), ("s09", 14), ("s10", 12), ("s11", 11), ("s12", 14) };
+            ("s07", 12), ("s08", 16), ("s09", 14), ("s10", 12), ("s11", 11), ("s12", 14),
+            ("e01", 12), ("e02", 12), ("e03", 12), ("e04", 12), ("e05", 12), ("e06", 12), ("e07", 12), ("e08", 12),
+            ("e09", 12), ("e10", 12), ("e11", 12), ("e12", 12), ("e13", 12), ("e14", 12), ("e15", 12), ("e16", 12) };
 
         [UnityTest]
         public IEnumerator Field_StartsInForest_ByDefault()
@@ -180,7 +182,7 @@ namespace Fantasy.Tests
             string dir = Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
             if (string.IsNullOrEmpty(dir)) Assert.Ignore("FANTASY_SHOT_DIR 이 없어 건너뜀");
             Directory.CreateDirectory(dir);
-            foreach (var id in new[] { "forest", "plateau", "henesys", "kerning", "lith", "swamp", "sleepywood", "anthill", "temple", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12" })
+            foreach (var id in new[] { "forest", "plateau", "henesys", "kerning", "lith", "swamp", "sleepywood", "anthill", "temple", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13", "e14", "e15", "e16" })
             {
                 yield return FieldHelper.Open(id);
                 var stats = FieldHelper.Stats; stats.StartNew("warrior");

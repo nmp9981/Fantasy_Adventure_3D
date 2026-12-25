@@ -2092,27 +2092,7 @@
  "etc": "etc_jelly_forest",
  "monsters": [],
  "portals": [
-  {
-   "name": "Portal_ToPlateau",
-   "x": 44,
-   "z": 0,
-   "target": "plateau",
-   "label": "페리온으로",
-   "arrivalX": -38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#86E7FF"
-  },
-  {
-   "name": "Portal_ToHenesys",
-   "x": -44,
-   "z": 0,
-   "target": "henesys",
-   "label": "헤네시스로",
-   "arrivalX": 38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#FFD36E"
-  }
- ]
+    {"name": "Portal_ToPlateau", "x": 44, "z": 0, "target": "plateau", "label": "페리온으로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#86E7FF"},
+    {"name": "Portal_To_e09", "x": -44, "z": 0, "target": "e09", "label": "엘리니아 남쪽 숲(으)로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FFD36E"}
+  ]
 }
