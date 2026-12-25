@@ -275,6 +275,31 @@ namespace Fantasy.World
         // ── 무작위 장식 ──
         static string Col(PropRule r, int i, string fallback) => r.colors != null && r.colors.Length > 0 ? r.colors[i % r.colors.Length] : fallback;
 
+        /// <summary>살짝 휜 줄기 위에 긴 잎이 늘어지는 야자나무.</summary>
+        static void Palm(Ctx c, PropRule r, int i, float x, float z, float s, float yaw)
+        {
+            float lean = (i % 2 == 0 ? 1f : -1f) * 0.14f * s;
+            var top = new Vector3(x, 0f, z);
+            for (int k = 0; k < 6; k++)
+            {
+                top = new Vector3(x + lean * k * k * 0.2f, 0.35f * s + k * 0.66f * s, z);
+                float w = (0.5f - k * 0.04f) * s;
+                Prim(c, PrimitiveType.Cylinder, "PalmTrunk", top, new Vector3(w, 0.36f * s, w), Toon(c, Col(r, 0, "#8A6A3C")), false);
+            }
+            top += Vector3.up * (0.45f * s);
+            for (int k = 0; k < 7; k++)
+            {
+                float a = (k * 360f / 7f + yaw);
+                var turn = Quaternion.Euler(0f, a, 0f) * Quaternion.Euler(0f, 0f, -24f);
+                var frond = Prim(c, PrimitiveType.Sphere, "PalmFrond", top + turn * new Vector3(1.05f * s, 0f, 0f),
+                                 new Vector3(2.3f * s, 0.2f * s, 0.62f * s), Toon(c, Col(r, 1 + k % 2, "#2E9440")), false);
+                frond.transform.rotation = turn;
+            }
+            for (int k = -1; k <= 1; k += 2)
+                Prim(c, PrimitiveType.Sphere, "Coconut", top + new Vector3(k * 0.2f * s, -0.22f * s, -0.2f * s), Vector3.one * 0.34f * s, Toon(c, "#6B4A28"), false);
+            if (!Occupied(c.data, x, z, 0.9f)) Solid(c, x, z, 0.5f * s, 2f);
+        }
+
         static void Scatter(Ctx c, PropRule r)
         {
             var rng = new System.Random(r.seed);
@@ -371,7 +396,25 @@ namespace Fantasy.World
                     case "vine":
                         float vx = n > 1 ? r.xMin + (r.xMax - r.xMin) * i / (n - 1) + R() * 3f : r.xMin;
                         float h = Mathf.Lerp(2.5f, 5f, R());
-                        Prim(c, PrimitiveType.Cylinder, "Vine", new Vector3(vx, r.y - h * 0.5f, r.zMin), new Vector3(0.08f, h * 0.5f, 0.08f), Toon(c, Col(r, 0, "#38994D")), false);
+                        float vz = r.zMin + (i % 3) * 0.5f;
+                        Prim(c, PrimitiveType.Cylinder, "Vine", new Vector3(vx, r.y - h * 0.5f, vz), new Vector3(0.08f, h * 0.5f, 0.08f), Toon(c, Col(r, 0, "#38994D")), false);
+                        for (int k = 0; k < 4; k++)
+                            Prim(c, PrimitiveType.Sphere, "VineLeaf", new Vector3(vx + (k % 2 == 0 ? -0.18f : 0.18f), r.y - h * (0.35f + k * 0.21f), vz - 0.05f),
+                                 new Vector3(0.38f, 0.16f, 0.12f), Toon(c, Col(r, 1, "#58B83A")), false).transform.rotation = Quaternion.Euler(0f, 0f, k % 2 == 0 ? 28f : -28f);
+                        break;
+                    case "palm":
+                        Palm(c, r, i, x, z, s, yaw);
+                        break;
+                    case "bigleaf":
+                        // 밑동에서 사방으로 뻗은 넓은 잎 다발
+                        for (int k = 0; k < 5; k++)
+                        {
+                            float spread = -70f + k * 35f;
+                            var dir = Quaternion.Euler(0f, 0f, spread) * Vector3.up;
+                            var leaf = Prim(c, PrimitiveType.Sphere, "BigLeaf", new Vector3(x, 0.05f, z + (k % 2) * 0.15f) + dir * (0.7f * s),
+                                            new Vector3(0.55f * s, 1.5f * s, 0.14f * s), Toon(c, Col(r, i + k % 2, "#2E9440")), false);
+                            leaf.transform.rotation = Quaternion.Euler(k % 2 == 0 ? 12f : -8f, 0f, spread);
+                        }
                         break;
                     default:
                         Debug.LogWarning($"알 수 없는 장식 종류: {r.kind}");
