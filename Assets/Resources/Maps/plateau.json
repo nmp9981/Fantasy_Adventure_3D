@@ -411,7 +411,7 @@
    "bottom": 0,
    "top": 2.4,
    "color": "#D1A973",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -471,7 +471,7 @@
    "sy": 2.0,
    "sz": 0.22,
    "color": "#744C2A",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -483,7 +483,7 @@
    "sy": 2.0,
    "sz": 0.22,
    "color": "#744C2A",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -495,7 +495,7 @@
    "bottom": 0,
    "top": 2.4,
    "color": "#D1A973",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -555,7 +555,7 @@
    "sy": 2.0,
    "sz": 0.22,
    "color": "#744C2A",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -567,7 +567,7 @@
    "sy": 2.0,
    "sz": 0.22,
    "color": "#744C2A",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -579,7 +579,7 @@
    "bottom": 0,
    "top": 2.4,
    "color": "#D1A973",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -639,7 +639,7 @@
    "sy": 2.0,
    "sz": 0.22,
    "color": "#744C2A",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -651,7 +651,7 @@
    "sy": 2.0,
    "sz": 0.22,
    "color": "#744C2A",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -663,7 +663,7 @@
    "sy": 2.0,
    "sz": 0.9,
    "color": "#9C6836",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -795,7 +795,7 @@
    "sy": 2.0,
    "sz": 0.9,
    "color": "#9C6836",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -927,7 +927,7 @@
    "sy": 2.0,
    "sz": 0.9,
    "color": "#9C6836",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -1087,7 +1087,7 @@
    "bottom": 0.7,
    "top": 0.85,
    "color": "#744C2A",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -1099,7 +1099,7 @@
    "sy": 1.0,
    "sz": 0.18,
    "color": "#9C6836",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -1167,11 +1167,11 @@
  "monsters": [
     { "kind": "red_snail", "x": -22, "z": 1.5 },
     { "kind": "stump", "x": -19, "z": -2 },
-    { "kind": "red_snail", "x": -16, "z": 3 },
+    { "kind": "red_snail", "x": -16, "z": 1.6 },
     { "kind": "stump", "x": 2, "z": -3 },
     { "kind": "red_snail", "x": 5, "z": 1 },
     { "kind": "stump", "x": 8, "z": -2 },
-    { "kind": "red_snail", "x": 10, "z": 3 },
+    { "kind": "red_snail", "x": 10, "z": 1.6 },
     { "kind": "stump", "x": 26, "z": 0 },
     { "kind": "red_snail", "x": 29, "z": -3 },
     { "kind": "stump", "x": 32, "z": 2 },

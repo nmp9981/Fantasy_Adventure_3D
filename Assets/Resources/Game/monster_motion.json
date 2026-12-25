@@ -11,5 +11,9 @@
   "wingSwing": 26,
   "deathHop": 0.1,
   "deathSeconds": 1.1,
-  "fadeSeconds": 0.3
+  "fadeSeconds": 0.3,
+  "wanderRadius": 3,
+  "wanderSpeed": 0.4,
+  "wanderPauseMin": 0.8,
+  "wanderPauseMax": 3
 }

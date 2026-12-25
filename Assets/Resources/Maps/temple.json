@@ -85,7 +85,7 @@
    "bottom": 0,
    "top": 0.7,
    "color": "#5C556C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -97,7 +97,7 @@
    "sy": 4.0,
    "sz": 1.6,
    "color": "#6E667E",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -121,7 +121,7 @@
    "bottom": 0,
    "top": 0.7,
    "color": "#5C556C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -133,7 +133,7 @@
    "sy": 2.3,
    "sz": 1.6,
    "color": "#6E667E",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -157,7 +157,7 @@
    "bottom": 0,
    "top": 0.7,
    "color": "#5C556C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -169,7 +169,7 @@
    "sy": 4.0,
    "sz": 1.6,
    "color": "#6E667E",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -193,7 +193,7 @@
    "bottom": 0,
    "top": 0.7,
    "color": "#5C556C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -205,7 +205,7 @@
    "sy": 2.3,
    "sz": 1.6,
    "color": "#6E667E",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -229,7 +229,7 @@
    "bottom": 0,
    "top": 0.7,
    "color": "#5C556C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -241,7 +241,7 @@
    "sy": 4.0,
    "sz": 1.6,
    "color": "#6E667E",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -265,7 +265,7 @@
    "bottom": 0,
    "top": 0.7,
    "color": "#5C556C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -277,7 +277,7 @@
    "sy": 2.3,
    "sz": 1.6,
    "color": "#6E667E",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -445,7 +445,7 @@
    "sy": 0.6,
    "sz": 0.45,
    "color": "#2E2839",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "sphere",
@@ -493,7 +493,7 @@
    "sy": 0.6,
    "sz": 0.45,
    "color": "#2E2839",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "sphere",
@@ -541,7 +541,7 @@
    "sy": 0.6,
    "sz": 0.45,
    "color": "#2E2839",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "sphere",
@@ -589,7 +589,7 @@
    "sy": 0.6,
    "sz": 0.45,
    "color": "#2E2839",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "sphere",
@@ -637,7 +637,7 @@
    "bottom": 0,
    "top": 7.5,
    "color": "#4A4258",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",

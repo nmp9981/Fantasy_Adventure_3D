@@ -678,7 +678,7 @@
    "bottom": 0,
    "top": 3.0,
    "color": "#F3E3C3",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -750,7 +750,7 @@
    "bottom": 0,
    "top": 3.0,
    "color": "#F3E3C3",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -822,7 +822,7 @@
    "bottom": 0,
    "top": 3.0,
    "color": "#F3E3C3",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -978,7 +978,7 @@
    "sy": 0.65,
    "sz": 0.95,
    "color": "#A0662F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -1002,7 +1002,7 @@
    "sy": 0.65,
    "sz": 0.95,
    "color": "#A0662F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -1026,7 +1026,7 @@
    "sy": 0.65,
    "sz": 0.95,
    "color": "#A0662F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -1050,7 +1050,7 @@
    "sy": 0.65,
    "sz": 0.95,
    "color": "#A0662F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -1074,7 +1074,7 @@
    "sy": 0.65,
    "sz": 0.95,
    "color": "#A0662F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -1098,7 +1098,7 @@
    "sy": 0.65,
    "sz": 0.95,
    "color": "#A0662F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -1122,7 +1122,7 @@
    "sy": 1.4,
    "sz": 0.18,
    "color": "#4A4F5C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "sphere",
@@ -1146,7 +1146,7 @@
    "sy": 1.4,
    "sz": 0.18,
    "color": "#4A4F5C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "sphere",
@@ -1170,7 +1170,7 @@
    "sy": 1.4,
    "sz": 0.18,
    "color": "#4A4F5C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "sphere",
@@ -1194,7 +1194,7 @@
    "sy": 1.4,
    "sz": 0.18,
    "color": "#4A4F5C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "sphere",

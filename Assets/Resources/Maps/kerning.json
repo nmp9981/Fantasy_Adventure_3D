@@ -2228,7 +2228,7 @@
    "bottom": 0,
    "top": 3.4,
    "color": "#8C7796",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -2348,7 +2348,7 @@
    "bottom": 0,
    "top": 3.4,
    "color": "#8C7796",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -2468,7 +2468,7 @@
    "bottom": 0,
    "top": 3.4,
    "color": "#8C7796",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -2588,7 +2588,7 @@
    "bottom": 0,
    "top": 3.4,
    "color": "#8C7796",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -2708,7 +2708,7 @@
    "bottom": 0,
    "top": 3.0,
    "color": "#577D8C",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -2756,7 +2756,7 @@
    "sy": 1.5,
    "sz": 0.25,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -2768,7 +2768,7 @@
    "sy": 1.5,
    "sz": 0.25,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -2843,7 +2843,7 @@
    "sy": 0.4,
    "sz": 0.2,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -2855,7 +2855,7 @@
    "sy": 2.6,
    "sz": 0.18,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -2867,7 +2867,7 @@
    "sy": 0.4,
    "sz": 0.2,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -2879,7 +2879,7 @@
    "sy": 2.6,
    "sz": 0.18,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -2891,7 +2891,7 @@
    "sy": 0.4,
    "sz": 0.2,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -2903,7 +2903,7 @@
    "sy": 2.6,
    "sz": 0.18,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -2939,7 +2939,7 @@
    "sy": 0.55,
    "sz": 0.95,
    "color": "#D04537",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -2963,7 +2963,7 @@
    "sy": 0.55,
    "sz": 0.95,
    "color": "#3B99C0",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -2987,7 +2987,7 @@
    "sy": 0.55,
    "sz": 0.95,
    "color": "#E8A93B",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -3011,7 +3011,7 @@
    "sy": 0.55,
    "sz": 0.95,
    "color": "#D04537",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -3035,7 +3035,7 @@
    "sy": 0.55,
    "sz": 0.95,
    "color": "#529D93",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "cylinder",
@@ -3083,7 +3083,7 @@
    "sy": 2.0,
    "sz": 0.18,
    "color": "#433F5F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -3119,7 +3119,7 @@
    "sy": 2.0,
    "sz": 0.18,
    "color": "#433F5F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -3155,7 +3155,7 @@
    "sy": 2.0,
    "sz": 0.18,
    "color": "#433F5F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -3191,7 +3191,7 @@
    "sy": 2.0,
    "sz": 0.18,
    "color": "#433F5F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -3227,7 +3227,7 @@
    "sy": 2.0,
    "sz": 0.18,
    "color": "#433F5F",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -3277,7 +3277,7 @@
    "bottom": 1.05,
    "top": 1.15,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",
@@ -3315,7 +3315,7 @@
    "sy": 1.0,
    "sz": 0.18,
    "color": "#A0A6B6",
-   "collider": false
+   "collider": true
   },
   {
    "kind": "box",

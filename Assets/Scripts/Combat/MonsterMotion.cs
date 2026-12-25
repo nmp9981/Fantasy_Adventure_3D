@@ -16,6 +16,7 @@ namespace Fantasy.Combat
         {
             public string[] flying = new string[0], crawling = new string[0];
             public float legSwing, legLift, stepsPerSecond, hopHeight, bodyRoll, hoverHeight, hoverBob, wingSwing, deathHop, deathSeconds, fadeSeconds;
+            public float wanderRadius, wanderSpeed, wanderPauseMin, wanderPauseMax;
         }
 
         static Settings _settings;

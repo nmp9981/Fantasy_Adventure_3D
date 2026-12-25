@@ -4,7 +4,7 @@ using Fantasy.Player;
 
 namespace Fantasy.Combat
 {
-    /// <summary>단순 적: 가까이 오면 추적하고 접촉하면 피해. 죽으면 경험치를 주고 메소를 떨어뜨리며 잠시 뒤 부활한다.</summary>
+    /// <summary>단순 적: 평소에는 처음 자리 주변을 돌아다니고, 가까이 오면 추적하고 접촉하면 피해. 죽으면 경험치를 주고 메소를 떨어뜨리며 잠시 뒤 부활한다.</summary>
     public class Enemy : MonoBehaviour
     {
         public static readonly List<Enemy> All = new List<Enemy>();
@@ -89,13 +89,18 @@ namespace Fantasy.Combat
             UpdateSquash();
             UpdateKnockback();
             if (Stunned) return;
-            if (_player == null || !_player.Ready || _player.Dead) return;
 
-            Vector3 to = _player.transform.position - transform.position; to.y = 0;
-            float d = to.magnitude;
-            if (d <= sightRange && d > attackRange)
+            Vector3 to = Vector3.zero;
+            float d = float.MaxValue;
+            if (_player != null && _player.Ready && !_player.Dead)
             {
-                transform.position += to.normalized * speed * Time.deltaTime;
+                to = _player.transform.position - transform.position; to.y = 0;
+                d = to.magnitude;
+            }
+            if (d > sightRange) Wander();
+            else if (d > attackRange)
+            {
+                Step(to.normalized * speed * Time.deltaTime);
                 transform.rotation = Quaternion.LookRotation(to);
             }
             else if (d <= attackRange && Time.time >= _nextAttack)
@@ -103,6 +108,43 @@ namespace Fantasy.Combat
                 _nextAttack = Time.time + attackCooldown;
                 _player.ReceiveAttack(touchDamage);
             }
+        }
+
+        Vector3 _wanderTarget; bool _wandering; float _wanderAt;
+
+        /// <summary>처음 자리 주변의 한 곳까지 천천히 걸어가고, 잠시 쉰 뒤 다시 고른다. 모습이 있는 몬스터만 움직인다.</summary>
+        void Wander()
+        {
+            if (_motion == null || speed <= 0f) return;
+            var v = MonsterMotion.Values;
+            if (!_wandering)
+            {
+                if (Time.time < _wanderAt) return;
+                float angle = Random.value * Mathf.PI * 2f, reach = v.wanderRadius * Random.Range(0.4f, 1f);
+                _wanderTarget = _home + new Vector3(Mathf.Cos(angle) * reach, 0f, Mathf.Sin(angle) * reach);
+                var loader = Fantasy.World.MapLoader.Instance;
+                if (loader != null && loader.Current != null)
+                {
+                    _wanderTarget.x = Mathf.Clamp(_wanderTarget.x, -loader.Current.halfWidth + 1f, loader.Current.halfWidth - 1f);
+                    _wanderTarget.z = Mathf.Clamp(_wanderTarget.z, -loader.Current.halfDepth + 1f, loader.Current.halfDepth - 1f);
+                }
+                _wandering = true;
+            }
+            Vector3 way = _wanderTarget - transform.position; way.y = 0;
+            float step = speed * v.wanderSpeed * Time.deltaTime;
+            if (way.magnitude <= step)
+            {
+                _wandering = false;
+                _wanderAt = Time.time + Random.Range(v.wanderPauseMin, v.wanderPauseMax);
+                return;
+            }
+            if (!Step(way.normalized * step))
+            {
+                _wandering = false;                              // 막혔으면 잠시 뒤 다른 곳으로
+                _wanderAt = Time.time + v.wanderPauseMin;
+                return;
+            }
+            transform.rotation = Quaternion.LookRotation(way);
         }
 
         /// <summary>조건에 맞는 살아 있는 몬스터 중 from 에서 가장 가까운 하나. 없으면 null. 한 마리만 맞히는 공격에 쓴다.</summary>
@@ -177,6 +219,35 @@ namespace Fantasy.Combat
             PotionDrop.Spawn(ground + new Vector3(0.7f, 0f, 0f), potions[pick]);
         }
 
+        static readonly Collider[] Hits = new Collider[16];
+
+        /// <summary>지형지물을 피해 delta 만큼 옮긴다. 비스듬히 막히면 한 축으로만 미끄러진다. 전혀 못 움직이면 false.</summary>
+        bool Step(Vector3 delta)
+        {
+            Vector3 from = transform.position;
+            foreach (var move in new[] { delta, new Vector3(delta.x, 0f, 0f), new Vector3(0f, 0f, delta.z) })
+            {
+                if (move.sqrMagnitude < 1e-10f || Blocked(from, from + move)) continue;
+                transform.position = from + move;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>to 에 서면 지형지물과 겹치는가. 이미 겹쳐 있는 것은 빠져나올 수 있게 무시한다.</summary>
+        bool Blocked(Vector3 from, Vector3 to)
+        {
+            // 큰 몬스터는 몸의 가운데 부분만 막힌다.
+            float half = Mathf.Clamp(Radius * 0.6f, 0.2f, 0.9f);
+            float y = _home.y - (_baseScale.y > 0f ? _baseScale.y : transform.localScale.y) * 0.5f + 0.7f;
+            var extents = new Vector3(half, 0.35f, half);
+            int n = Physics.OverlapBoxNonAlloc(new Vector3(to.x, y, to.z), extents, Hits, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+            var now = new Bounds(new Vector3(from.x, y, from.z), extents * 2f);
+            for (int i = 0; i < n; i++)
+                if (Hits[i].TryGetComponent<Fantasy.World.Obstacle>(out _) && !Hits[i].bounds.Intersects(now)) return true;
+            return false;
+        }
+
         /// <summary>때린 쪽 반대 방향으로 짧게 밀려난다(수평).</summary>
         void Knockback(Vector3 from, float distance, float seconds)
         {
@@ -196,7 +267,7 @@ namespace Fantasy.Combat
                 p.x = Mathf.Clamp(p.x, -loader.Current.halfWidth, loader.Current.halfWidth);
                 p.z = Mathf.Clamp(p.z, -loader.Current.halfDepth, loader.Current.halfDepth);
             }
-            transform.position = p;
+            Step(p - transform.position);
         }
 
         /// <summary>맞으면 납작해졌다가 돌아온다.</summary>
@@ -214,6 +285,7 @@ namespace Fantasy.Combat
             {
                 Hp = maxHp; transform.position = _home; transform.localScale = _baseScale;
                 _stunUntil = _squashUntil = _knockUntil = 0f;
+                _wandering = false;
                 if (_motion != null) _motion.SetDeadTime(-1f);
                 SetVisible(true);
                 return;

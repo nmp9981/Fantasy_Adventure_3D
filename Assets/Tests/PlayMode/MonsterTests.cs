@@ -144,6 +144,89 @@ namespace Fantasy.Tests
             Assert.Less(Vector3.Angle(look.up, Vector3.up), 10f, "되살아나면 바로 선다");
         }
 
+        [UnityTest]
+        public IEnumerator Monsters_WanderAroundHome_WhenThePlayerIsFar()
+        {
+            yield return FieldHelper.Open("henesys");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("warrior");
+            var v = MonsterMotion.Values;
+            float min = v.wanderPauseMin, max = v.wanderPauseMax;
+            v.wanderPauseMin = v.wanderPauseMax = 0f;
+            try
+            {
+                var pig = Spawn(MonsterDatabase.Load(), "pig", new Vector3(30f, 0f, 0f));
+                var enemy = pig.GetComponent<Enemy>();
+                enemy.speed = 2f; enemy.sightRange = 1f;
+                var home = pig.transform.position;
+                float farthest = 0f;
+                for (float end = Time.time + 3f; Time.time < end;)
+                {
+                    yield return null;
+                    farthest = Mathf.Max(farthest, Vector3.Distance(home, pig.transform.position));
+                }
+                Assert.Greater(farthest, 0.5f, "평소에도 돌아다녀야 한다");
+                Assert.LessOrEqual(farthest, v.wanderRadius + 0.1f, "처음 자리에서 멀리 벗어나지 않는다");
+            }
+            finally { v.wanderPauseMin = min; v.wanderPauseMax = max; }
+        }
+
+        [UnityTest]
+        public IEnumerator Monsters_CannotPassThroughObstacles()
+        {
+            yield return FieldHelper.Open("henesys");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("warrior");
+            foreach (var e in Enemy.All.ToArray()) Object.Destroy(e.gameObject);
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.position = new Vector3(20f, 1f, -2f);
+            wall.transform.localScale = new Vector3(1f, 2f, 3f);
+            wall.AddComponent<Fantasy.World.Obstacle>();
+            var pig = Spawn(MonsterDatabase.Load(), "pig", new Vector3(23f, 0f, -2f));
+            pig.GetComponent<Enemy>().speed = 4f;
+            yield return null;
+            FieldHelper.Teleport(stats, new Vector3(16f, 1.1f, -2f));
+            yield return new WaitForSeconds(2f);
+            Assert.Greater(pig.transform.position.x, 20.5f, "벽을 뚫고 지나가면 안 된다");
+            Assert.Less(pig.transform.position.x, 22f, "벽 앞까지는 다가온다");
+            Object.Destroy(wall);
+        }
+
+        /// <summary>시작 위치, 몬스터, NPC, 포탈과 도착 지점이 지형지물 속에 있으면 안 된다.</summary>
+        [UnityTest]
+        public IEnumerator Obstacles_DoNotCoverSpawnsOrPortals()
+        {
+            var bad = new System.Collections.Generic.List<string>();
+            foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning", "swamp", "sleepywood", "anthill", "temple" })
+            {
+                yield return FieldHelper.Open(id);
+                var map = Fantasy.World.MapLoader.Instance.Current;
+                var solids = Object.FindObjectsByType<Fantasy.World.Obstacle>(FindObjectsSortMode.None)
+                                   .Select(o => o.GetComponent<Collider>().bounds).ToArray();
+                void Check(string what, float x, float z)
+                {
+                    var area = new Bounds(new Vector3(x, 0.7f, z), new Vector3(0.8f, 0.7f, 0.8f));
+                    if (solids.Any(b => b.Intersects(area))) bad.Add($"{id} {what} ({x}, {z})");
+                }
+                Check("spawn", map.spawnX, map.spawnZ);
+                foreach (var m in map.monsters) Check("monster " + m.kind, m.x, m.z);
+                foreach (var n in map.npcs) Check("npc " + n.name, n.x, n.z);
+                foreach (var p in map.portals)
+                {
+                    Check("portal " + p.name, p.x, p.z);
+                    yield return FieldHelper.Open(p.target);
+                    var there = Object.FindObjectsByType<Fantasy.World.Obstacle>(FindObjectsSortMode.None)
+                                      .Select(o => o.GetComponent<Collider>().bounds);
+                    var arrive = new Bounds(new Vector3(p.arrivalX, 0.7f, p.arrivalZ), new Vector3(0.8f, 0.7f, 0.8f));
+                    if (there.Any(b => b.Intersects(arrive))) bad.Add($"{id}->{p.target} arrival ({p.arrivalX}, {p.arrivalZ})");
+                    yield return FieldHelper.Open(id);
+                    solids = Object.FindObjectsByType<Fantasy.World.Obstacle>(FindObjectsSortMode.None)
+                                   .Select(o => o.GetComponent<Collider>().bounds).ToArray();
+                }
+            }
+            Assert.IsEmpty(bad, string.Join("\n", bad));
+        }
+
         static readonly string[] Unplaced = { "octopus", "green_mushroom", "bubbling", "ribbon_pig", "blue_mushroom",
                                               "dark_stump", "stirge", "axe_stump", "horny_mushroom", "zombie_mushroom",
                                               "wild_boar", "evil_eye", "jr_necki", "dark_axe_stump", "ligator",

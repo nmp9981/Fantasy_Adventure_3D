@@ -215,7 +215,8 @@ namespace Fantasy.World
                 if (p.kind == "box")
                 {
                     float top = p.top + (i % 3) * p.topCycle + (float)rng.NextDouble() * p.topJitter;
-                    Box(c, name, x, z, sx, p.sz, p.bottom, top, mat, p.collider);
+                    var box = Box(c, name, x, z, sx, p.sz, p.bottom, top, mat, p.collider);
+                    if (p.collider) box.AddComponent<Obstacle>();
                     if (!string.IsNullOrEmpty(p.cap))
                         Box(c, name + "Cap", x, z, sx, p.sz, top, top + p.capHeight, Toon(c, p.cap), false);
                     if (p.decor == "bark") BarkDecor(c, x, z, sx, p.sz, hex, rng);
@@ -223,7 +224,13 @@ namespace Fantasy.World
                 else
                 {
                     var type = p.kind == "cylinder" ? PrimitiveType.Cylinder : PrimitiveType.Sphere;
-                    Prim(c, type, name, new Vector3(x, p.y, z), new Vector3(sx, p.sy, p.sz), mat, p.collider, p.rotY);
+                    var shape = Prim(c, type, name, new Vector3(x, p.y, z), new Vector3(sx, p.sy, p.sz), mat, false, p.rotY);
+                    if (p.collider)
+                    {
+                        // 원기둥·구도 충돌은 상자로 통일한다(원기둥 메시는 높이가 2 다).
+                        shape.AddComponent<BoxCollider>().size = new Vector3(1f, type == PrimitiveType.Cylinder ? 2f : 1f, 1f);
+                        shape.AddComponent<Obstacle>();
+                    }
                 }
             }
         }
@@ -244,6 +251,27 @@ namespace Fantasy.World
             Prim(c, PrimitiveType.Sphere, "TrunkMoss", new Vector3(x + (R() - 0.5f) * w * 0.6f, 1.8f + R() * 1.5f, front - 0.1f), new Vector3(1.8f, 1f, 0.5f), Toon(c, c.data.theme.ground), false);
         }
 
+        /// <summary>장식 하나를 막아 주는 보이지 않는 상자. 걷는 구역 밖에는 만들지 않는다.</summary>
+        static void Solid(Ctx c, float x, float z, float width, float height)
+        {
+            if (Mathf.Abs(z) - width * 0.5f > c.data.halfDepth) return;
+            var go = new GameObject("Solid");
+            go.transform.SetParent(c.root, false);
+            go.transform.position = new Vector3(x, height * 0.5f, z);
+            go.AddComponent<BoxCollider>().size = new Vector3(width, height, width);
+            go.AddComponent<Obstacle>();
+        }
+
+        static bool Occupied(MapData d, float x, float z, float reach)
+        {
+            bool Near(float px, float pz) => Mathf.Abs(px - x) < reach && Mathf.Abs(pz - z) < reach;
+            if (Near(d.spawnX, d.spawnZ)) return true;
+            foreach (var m in d.monsters) if (Near(m.x, m.z)) return true;
+            foreach (var n in d.npcs) if (Near(n.x, n.z)) return true;
+            foreach (var p in d.portals) if (Near(p.x, p.z)) return true;
+            return false;
+        }
+
         // ── 무작위 장식 ──
         static string Col(PropRule r, int i, string fallback) => r.colors != null && r.colors.Length > 0 ? r.colors[i % r.colors.Length] : fallback;
 
@@ -261,6 +289,10 @@ namespace Fantasy.World
                 if (r.skipX > 0f && Mathf.Abs(x) < r.skipX) continue;
                 if (r.avoidZ > 0f && Mathf.Abs(z) < r.avoidZ) continue;
 
+                // 막는 크기의 장식은 몬스터·NPC·포탈·시작 위치를 덮지 않게 뺀다.
+                float solid = r.kind == "boulder" && s >= 0.8f ? 1.1f * s : r.kind == "mushroom" && s >= 0.9f ? 0.6f * s : 0f;
+                if (solid > 0f && Occupied(c.data, x, z, solid * 0.5f + 0.8f)) continue;
+
                 switch (r.kind)
                 {
                     case "tree":
@@ -276,10 +308,12 @@ namespace Fantasy.World
                         Prim(c, PrimitiveType.Sphere, "TreeCrownTop", crown + new Vector3(-size.x * 0.1f, size.y * 0.3f, -size.z * 0.12f), size * 0.62f, Toon(c, top), false);
                         if (r.crown2)
                             Prim(c, PrimitiveType.Sphere, "TreeCrown2", crown + new Vector3(size.x * 0.28f, size.y * 0.26f, 0f), size * 0.5f, Toon(c, Col(r, 2, "#7BDB62")), false);
+                        Solid(c, x, z, r.trunkW * s, 2f);
                         break;
                     }
                     case "boulder":
                         Prim(c, PrimitiveType.Sphere, "Boulder", new Vector3(x, 0.25f * s, z), new Vector3(1.4f * s, 0.9f * s, 1.1f * s), Toon(c, Col(r, 0, "#ADB3BF")), false, yaw);
+                        if (solid > 0f) Solid(c, x, z, 1.1f * s, 0.7f * s);      // 작은 돌멩이는 밟고 지나간다
                         break;
                     case "flower":
                         // 꽃잎 다섯 장과 노란 꽃술
@@ -296,6 +330,7 @@ namespace Fantasy.World
                         Prim(c, PrimitiveType.Sphere, "MushCap", new Vector3(x, 0.55f * s, z), new Vector3(0.9f * s, 0.5f * s, 0.9f * s), Toon(c, Col(r, i, "#E64040")), false);
                         Prim(c, PrimitiveType.Sphere, "MushDot", new Vector3(x - 0.18f * s, 0.73f * s, z - 0.2f * s), new Vector3(0.24f, 0.12f, 0.2f) * s, Toon(c, "#FFF8E0"), false);
                         Prim(c, PrimitiveType.Sphere, "MushDot", new Vector3(x + 0.24f * s, 0.7f * s, z - 0.12f * s), new Vector3(0.16f, 0.1f, 0.14f) * s, Toon(c, "#FFF8E0"), false);
+                        if (solid > 0f) Solid(c, x, z, 0.6f * s, 0.8f * s);      // 작은 버섯은 그냥 장식
                         break;
                     case "fern":
                         Prim(c, PrimitiveType.Sphere, "Fern", new Vector3(x, 0.25f * s, z), new Vector3(1.3f * s, 0.5f * s, 0.9f * s), Toon(c, Col(r, i, "#38994D")), false, yaw);
