@@ -88,6 +88,62 @@ namespace Fantasy.Tests
             Assert.AreEqual(before, MesoDrop.All.Count);
         }
 
+        static GameObject Spawn(MonsterDatabase db, string kind, Vector3 ground)
+        {
+            var m = db.Find(kind);
+            var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            body.transform.position = ground + Vector3.up * (db.WorldHeight(m) * 0.5f);
+            body.transform.localScale = Vector3.one * db.WorldHeight(m);
+            Object.DestroyImmediate(body.GetComponent<SphereCollider>());
+            var enemy = body.AddComponent<Enemy>();
+            enemy.Apply(m, db, 6f);
+            enemy.speed = 0f; enemy.touchDamage = 0;
+            MonsterModel.Build(body, kind);
+            return body;
+        }
+
+        [UnityTest]
+        public IEnumerator Monsters_WalkOrFly_AndFallWhenKilled()
+        {
+            yield return FieldHelper.Open("henesys");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("warrior");
+            var db = MonsterDatabase.Load();
+            var pig = Spawn(db, "pig", new Vector3(30f, 0f, 0f));
+            var motion = pig.GetComponent<MonsterMotion>();
+            var bird = Spawn(db, "stirge", new Vector3(34f, 0f, 0f)).GetComponent<MonsterMotion>();
+            var slime = Spawn(db, "slime", new Vector3(38f, 0f, 0f)).GetComponent<MonsterMotion>();
+            Assert.AreEqual(4, motion.Limbs.Count, "네 다리");
+            Assert.IsTrue(bird.Flying);
+            Assert.AreEqual(2, bird.Limbs.Count(l => l.wing), "두 날개");
+            Assert.AreEqual(0, slime.Limbs.Count);
+
+            float widest = 0f;
+            for (float end = Time.time + 0.8f; Time.time < end;)
+            {
+                pig.transform.position += Vector3.right * (2f * Time.deltaTime);
+                yield return null;
+                widest = Mathf.Max(widest, Quaternion.Angle(Quaternion.identity, motion.Limbs[0].pivot.localRotation));
+            }
+            Assert.Greater(widest, 10f, "걸을 때 다리가 흔들려야 한다");
+            yield return new WaitForSeconds(0.5f);
+            Assert.Less(Quaternion.Angle(Quaternion.identity, motion.Limbs[0].pivot.localRotation), 1f, "멈추면 다리도 멈춘다");
+
+            var enemy = pig.GetComponent<Enemy>();
+            enemy.respawnDelay = 2f;
+            enemy.TakeDamage(100000, stats);
+            yield return new WaitForSeconds(0.6f);
+            var look = pig.transform.GetChild(0);
+            Assert.Greater(Vector3.Angle(look.up, Vector3.up), 70f, "옆으로 넘어져야 한다");
+            Assert.IsTrue(pig.GetComponentInChildren<MeshRenderer>().enabled, "넘어지는 동안은 보인다");
+            yield return new WaitForSeconds(0.8f);
+            Assert.IsFalse(pig.GetComponentInChildren<MeshRenderer>().enabled, "동작이 끝나면 사라진다");
+            yield return new WaitForSeconds(1f);
+            Assert.IsFalse(enemy.Dead);
+            Assert.IsTrue(pig.GetComponentInChildren<MeshRenderer>().enabled);
+            Assert.Less(Vector3.Angle(look.up, Vector3.up), 10f, "되살아나면 바로 선다");
+        }
+
         static readonly string[] Unplaced = { "octopus", "green_mushroom", "bubbling", "ribbon_pig", "blue_mushroom",
                                               "dark_stump", "stirge", "axe_stump", "horny_mushroom", "zombie_mushroom",
                                               "wild_boar", "evil_eye", "jr_necki", "dark_axe_stump", "ligator",

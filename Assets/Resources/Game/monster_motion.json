@@ -1,0 +1,15 @@
+{
+  "flying": ["stirge", "jr_wraith", "wraith", "melody", "jr_balrog"],
+  "crawling": ["snail", "blue_snail", "red_snail", "jr_necki"],
+  "legSwing": 32,
+  "legLift": 0.05,
+  "stepsPerSecond": 2.2,
+  "hopHeight": 0.16,
+  "bodyRoll": 5,
+  "hoverHeight": 0.14,
+  "hoverBob": 0.05,
+  "wingSwing": 26,
+  "deathHop": 0.1,
+  "deathSeconds": 1.1,
+  "fadeSeconds": 0.3
+}

@@ -38,6 +38,7 @@ namespace Fantasy.Combat
         Vector3 _home; float _nextAttack, _respawnAt;
         PlayerStats _player;
         Renderer[] _renderers = new Renderer[0];
+        MonsterMotion _motion;
 
         /// <summary>몬스터 종류의 능력치를 옮겨 담는다. 생성 직후(Start 전)에 부른다.</summary>
         public void Apply(Fantasy.Data.MonsterData m, Fantasy.Data.MonsterDatabase db, float playerSpeed)
@@ -74,6 +75,7 @@ namespace Fantasy.Combat
             _home = transform.position; Hp = maxHp;
             _player = FindFirstObjectByType<PlayerStats>();
             _renderers = GetComponentsInChildren<Renderer>();
+            _motion = GetComponent<MonsterMotion>();
         }
 
         void Update()
@@ -205,18 +207,27 @@ namespace Fantasy.Combat
             transform.localScale = Vector3.Scale(_baseScale, new Vector3(1f + 0.25f * s, 1f - 0.3f * s, 1f + 0.25f * s));
         }
 
-        /// <summary>쓰러지면 줄어들며 사라지고, 시간이 지나면 처음 자리에서 되살아난다.</summary>
+        /// <summary>쓰러지면 동작을 보인 뒤 사라지고(모습이 없으면 줄어들기만 한다), 시간이 지나면 처음 자리에서 되살아난다.</summary>
         void UpdateDeath()
         {
             if (Time.time >= _respawnAt)
             {
                 Hp = maxHp; transform.position = _home; transform.localScale = _baseScale;
                 _stunUntil = _squashUntil = _knockUntil = 0f;
+                if (_motion != null) _motion.SetDeadTime(-1f);
                 SetVisible(true);
                 return;
             }
-            float k = Mathf.Clamp01((Time.time - _diedAt) / DeathSeconds);
+            float t = Time.time - _diedAt;
             UpdateKnockback();
+            if (_motion != null)
+            {
+                transform.localScale = _baseScale;
+                _motion.SetDeadTime(t);
+                if (t >= MonsterMotion.Values.deathSeconds) SetVisible(false);
+                return;
+            }
+            float k = Mathf.Clamp01(t / DeathSeconds);
             transform.localScale = _baseScale * (1f - k);
             if (k >= 1f) SetVisible(false);
         }

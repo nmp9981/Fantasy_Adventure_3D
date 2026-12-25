@@ -16,8 +16,6 @@ namespace Fantasy.Combat
         static readonly Color Cream = new Color(1f, 0.93f, 0.76f);
         static readonly Color Blush = new Color(1f, 0.55f, 0.66f);
         static readonly Color Leaf = new Color(0.55f, 0.9f, 0.3f);
-        Transform _look;
-        float _phase;
 
         delegate void Shape(PrimitiveType type, string name, float x, float y, float z, float sx, float sy, float sz, Color c,
                             float tilt = 0f, float pitch = 0f);
@@ -31,7 +29,7 @@ namespace Fantasy.Combat
             DestroyImmediate(body.GetComponent<MeshFilter>());
             var look = new GameObject("Look_" + kind).transform;
             look.SetParent(body.transform, false);
-            body.AddComponent<MonsterModel>()._look = look;
+            body.AddComponent<MonsterModel>();
 
             void Add(PrimitiveType type, string name, float x, float y, float z, float sx, float sy, float sz, Color c,
                      float tilt, float pitch)
@@ -101,6 +99,7 @@ namespace Fantasy.Combat
             }
 
             // 긴 몸은 정면에서 보이지 않으므로 옆으로 튼다.
+            var rig = look;          // 부품이 실제로 달린 곳
             float turn = kind == "ligator" || kind == "croco" ? 62f
                        : kind == "evil_eye" || kind == "curse_eye" || kind == "cold_eye" ? 48f
                        : kind == "drake" || kind == "copper_drake" || kind == "red_drake" ? 50f
@@ -112,17 +111,107 @@ namespace Fantasy.Combat
                 side.SetParent(look, false);
                 for (int i = look.childCount - 2; i >= 0; i--) look.GetChild(i).SetParent(side, false);
                 side.localRotation = Quaternion.Euler(0f, turn, 0f);
+                rig = side;
             }
-            Merge(look, kind);
+            var limbs = Merge(rig, kind);
+            body.AddComponent<MonsterMotion>().Setup(kind, look, limbs, SurfacePoints(look));
         }
 
-        /// <summary>몬스터의 도형은 따로 움직이지 않으므로 재질별로 합친다. 같은 종류는 메시를 함께 쓴다.</summary>
-        static void Merge(Transform look, string kind)
+        static readonly string[] LegParts = { "Leg", "LegTip", "Curl", "Root", "Foot", "Toe", "Shin", "Thigh", "Hoof", "Paw", "Greave" };
+        static readonly string[] WingParts = { "Wing", "WingBone", "WingClaw", "Scallop", "Bone" };
+
+        /// <summary>
+        /// 도형을 재질별로 합친다. 다리와 날개는 따로 움직이도록 부위마다 관절을 만들어 그 아래에 합친다.
+        /// 같은 종류는 메시를 함께 쓴다.
+        /// </summary>
+        static List<MonsterMotion.Limb> Merge(Transform rig, string kind)
         {
-            var made = Fantasy.World.MeshCombiner.Combine(look, look.GetComponentsInChildren<MeshRenderer>(), 0f,
-                                                          cache: Meshes, cacheKey: kind);
-            for (int i = look.childCount - 1; i >= 0; i--)
-                if (!made.Contains(look.GetChild(i).gameObject)) DestroyImmediate(look.GetChild(i).gameObject);
+            var motion = MonsterMotion.Values;
+            bool flying = System.Array.IndexOf(motion.flying, kind) >= 0, crawling = System.Array.IndexOf(motion.crawling, kind) >= 0;
+            var body = new List<MeshRenderer>();
+            var legs = new List<MeshRenderer>();
+            var wings = new List<MeshRenderer>();
+            foreach (var r in rig.GetComponentsInChildren<MeshRenderer>())
+            {
+                string part = r.name;
+                if (System.Array.IndexOf(WingParts, part) >= 0 || (kind == "stirge" && part == "Claw")) wings.Add(r);
+                else if (!flying && !crawling && System.Array.IndexOf(LegParts, part) >= 0) legs.Add(r);
+                else body.Add(r);
+            }
+
+            var groups = new SortedDictionary<int, List<MeshRenderer>>();      // 0~3: 다리(왼쪽 1, 앞 2), 4~5: 날개
+            float minZ = float.MaxValue, maxZ = float.MinValue;
+            foreach (var r in legs)
+            {
+                float z = rig.InverseTransformPoint(r.transform.position).z;
+                minZ = Mathf.Min(minZ, z); maxZ = Mathf.Max(maxZ, z);
+            }
+            bool fourLegs = maxZ - minZ > 0.3f;
+            void Group(int key, MeshRenderer r)
+            {
+                if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<MeshRenderer>();
+                list.Add(r);
+            }
+            foreach (var r in legs)
+            {
+                var at = rig.InverseTransformPoint(r.transform.position);
+                Group((at.x < 0f ? 1 : 0) + (fourLegs && at.z > (minZ + maxZ) * 0.5f ? 2 : 0), r);
+            }
+            foreach (var r in wings) Group(rig.InverseTransformPoint(r.transform.position).x < 0f ? 5 : 4, r);
+
+            var limbs = new List<MonsterMotion.Limb>();
+            var keep = new HashSet<GameObject>();
+            foreach (var group in groups)
+            {
+                bool wing = group.Key >= 4;
+                float side = (group.Key & 1) != 0 ? -1f : 1f;
+                Vector3 sum = Vector3.zero;
+                float top = float.MinValue, inner = float.MaxValue;
+                foreach (var r in group.Value)
+                {
+                    var at = rig.InverseTransformPoint(r.transform.position);
+                    sum += at;
+                    top = Mathf.Max(top, at.y);
+                    inner = Mathf.Min(inner, Mathf.Abs(at.x));
+                }
+                var center = sum / group.Value.Count;
+                // 다리는 윗부분, 날개는 몸에 가까운 쪽을 축으로 삼는다.
+                var home = wing ? new Vector3(side * inner * 0.5f, center.y, center.z) : new Vector3(center.x, top + 0.04f, center.z);
+                var pivot = new GameObject(wing ? "Wing" : "Leg").transform;
+                pivot.SetParent(rig, false);
+                pivot.localPosition = home;
+                foreach (var r in group.Value) r.transform.SetParent(pivot, true);
+                var parts = Fantasy.World.MeshCombiner.Combine(pivot, group.Value, 0f, cache: Meshes, cacheKey: kind + "/" + group.Key);
+                Prune(pivot, parts);
+                keep.Add(pivot.gameObject);
+                bool front = (group.Key & 2) != 0, left = (group.Key & 1) != 0;
+                limbs.Add(new MonsterMotion.Limb { pivot = pivot, home = home, wing = wing, side = side, phase = front != left ? Mathf.PI : 0f });
+            }
+
+            var made = Fantasy.World.MeshCombiner.Combine(rig, body, 0f, cache: Meshes, cacheKey: kind);
+            keep.UnionWith(made);
+            Prune(rig, keep);
+            return limbs;
+        }
+
+        /// <summary>합치고 남은 빈 부품을 지운다.</summary>
+        static void Prune(Transform parent, ICollection<GameObject> keep)
+        {
+            for (int i = parent.childCount - 1; i >= 0; i--)
+                if (!keep.Contains(parent.GetChild(i).gameObject)) DestroyImmediate(parent.GetChild(i).gameObject);
+        }
+
+        /// <summary>look 좌표로 본 겉면의 점들(일부만 고른다). 넘어질 때 바닥에 맞추는 데 쓴다.</summary>
+        static Vector3[] SurfacePoints(Transform look)
+        {
+            var points = new List<Vector3>();
+            foreach (var filter in look.GetComponentsInChildren<MeshFilter>())
+            {
+                var toLook = look.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                var vertices = filter.sharedMesh.vertices;
+                for (int i = 0; i < vertices.Length; i += 23) points.Add(toLook.MultiplyPoint3x4(vertices[i]));
+            }
+            return points.ToArray();
         }
 
         const PrimitiveType Ball = PrimitiveType.Sphere, Pill = PrimitiveType.Capsule, Tube = PrimitiveType.Cylinder;
@@ -996,19 +1085,6 @@ namespace Fantasy.Combat
             m.SetColor("_ShadeColor", new Color(0.87f, 0.76f, 0.84f));
             m.SetFloat("_OutlineWidth", outline ? 0.024f : 0f);
             return Materials[key] = m;
-        }
-
-        void Start() => _phase = Random.value * Mathf.PI * 2f;
-
-        void LateUpdate()
-        {
-            if (_look == null) return;
-            _look.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, 180f, 0f), 0.55f);
-            // 말랑하게 숨 쉬듯 늘었다 줄었다 한다. 발(-0.5)은 바닥에 붙어 있다.
-            float k = Mathf.Sin(Time.time * 4.5f + _phase);
-            float tall = 1f + 0.045f * k, wide = 1f - 0.028f * k;
-            _look.localScale = new Vector3(wide, tall, wide);
-            _look.localPosition = new Vector3(0f, 0.5f * (tall - 1f), 0f);
         }
     }
 }

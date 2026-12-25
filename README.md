@@ -34,6 +34,7 @@
 - 메소와 물약 드롭, 사망 시 묘비와 유령
 - 빛 번짐, 색감 보정, 계단 현상 줄이기 같은 화면 후처리
 - 지형과 몬스터의 도형을 합쳐 그리기 명령 수를 줄임
+- 몬스터 이동 동작(걷기, 뛰기, 기기, 비행)과 사망 동작
 
 ## 맵
 
@@ -65,6 +66,6 @@
 | 경로 | 내용 |
 |---|---|
 | `Assets/Scripts` | 게임 코드(`Combat`, `Data`, `Player`, `UI`, `World`) |
-| `Assets/Resources/Game` | 직업, 아이템, 퀘스트, 경험치, 몬스터, 화면 효과(`graphics.json`) 데이터 |
+| `Assets/Resources/Game` | 직업, 아이템, 퀘스트, 경험치, 몬스터, 화면 효과(`graphics.json`), 몬스터 동작(`monster_motion.json`) 데이터 |
 | `Assets/Resources/Maps` | 맵 데이터(JSON) |
 | `Assets/Tests/PlayMode` | 플레이 모드 테스트 |
