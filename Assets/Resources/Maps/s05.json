@@ -1,0 +1,279 @@
+{
+ "id": "s05",
+ "name": "붉은 흙 언덕",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 40,
+  "ground": "#D99A62",
+  "patch": "#E8B07A",
+  "path": "#F2D3A0",
+  "patchCount": 28,
+  "patchSeed": 54,
+  "pathAmp": 1.4,
+  "pathFreq": 0.45,
+  "pathPhase": 3.6,
+  "pathW": 4.6,
+  "pathD": 3.4,
+  "sky": "#8FD9FF",
+  "fog": true,
+  "fogColor": "#CDEFFF",
+  "fogStart": 36,
+  "fogEnd": 100,
+  "sunColor": "#FFF7E0",
+  "sunIntensity": 1.1,
+  "sunPitch": 50,
+  "sunYaw": -30,
+  "shadeTint": "#6A86D8",
+  "shadeMix": 0.28
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "HillWall",
+   "x": -46,
+   "z": 12.5,
+   "sx": 9.2,
+   "sz": 5,
+   "bottom": 0,
+   "top": 2.6,
+   "color": "#B0704A",
+   "collider": true,
+   "colorAlt": "#B0704A",
+   "repeat": 12,
+   "stepX": 8.4,
+   "topCycle": 0.6,
+   "cap": "#CF9060",
+   "capHeight": 0.2
+  },
+  {
+   "kind": "box",
+   "name": "WallEndL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#B0704A",
+   "collider": true,
+   "cap": "#CF9060",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "WallEndR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#B0704A",
+   "collider": true,
+   "cap": "#CF9060",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -12.4,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#C98A4B",
+   "collider": true,
+   "cap": "#E8B46E",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 20.7,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#C98A4B",
+   "collider": true,
+   "cap": "#E8B46E",
+   "capHeight": 0.25
+  }
+ ],
+ "props": [
+  {
+   "kind": "bush",
+   "count": 14,
+   "seed": 240,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#4FC95E",
+    "#6FD85E"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 6,
+   "seed": 241,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 10.2,
+   "zMax": 11,
+   "minScale": 0.9,
+   "maxScale": 1.4,
+   "trunkW": 0.6,
+   "trunkH": 1.3,
+   "crownY": 3.4,
+   "crownW": 3,
+   "crownH": 3,
+   "colors": [
+    "#A8724F",
+    "#4FC95E",
+    "#6FD85E"
+   ]
+  },
+  {
+   "kind": "boulder",
+   "count": 18,
+   "seed": 242,
+   "avoidZ": 3.5,
+   "zMax": 9,
+   "minScale": 0.4,
+   "maxScale": 1.1,
+   "colors": [
+    "#B9A184"
+   ]
+  },
+  {
+   "kind": "flower",
+   "count": 30,
+   "seed": 243,
+   "zMax": 9,
+   "avoidZ": 2.4,
+   "colors": [
+    "#FF8FB1",
+    "#FFFFFF",
+    "#FFD23F",
+    "#B58CFF"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 40,
+   "seed": 245,
+   "zMax": 9.5,
+   "colors": [
+    "#7AD364",
+    "#4CC064"
+   ]
+  }
+ ],
+ "potionChance": 0,
+ "potions": [],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "stump",
+   "x": -26.0,
+   "z": 2.4
+  },
+  {
+   "kind": "stump",
+   "x": -23.4,
+   "z": 1.8
+  },
+  {
+   "kind": "red_snail",
+   "x": -20.8,
+   "z": -3.2
+  },
+  {
+   "kind": "red_snail",
+   "x": -18.2,
+   "z": -1.9
+  },
+  {
+   "kind": "stump",
+   "x": -15.6,
+   "z": 0.6
+  },
+  {
+   "kind": "red_snail",
+   "x": 13.0,
+   "z": -1.7
+  },
+  {
+   "kind": "red_snail",
+   "x": 15.2,
+   "z": -2.7
+  },
+  {
+   "kind": "stump",
+   "x": 17.3,
+   "z": 2.2
+  },
+  {
+   "kind": "stump",
+   "x": 19.5,
+   "z": -0.8
+  },
+  {
+   "kind": "red_snail",
+   "x": 21.7,
+   "z": -1.3
+  },
+  {
+   "kind": "red_snail",
+   "x": 23.8,
+   "z": 0.1
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_s04",
+   "x": -44,
+   "z": 0,
+   "target": "s04",
+   "label": "새싹 오솔길(으)로",
+   "arrivalX": 38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#4FD0FF",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_s06",
+   "x": 44,
+   "z": 0,
+   "target": "s06",
+   "label": "통나무 쉼터길(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#99FF99",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_s10",
+   "x": 0,
+   "z": 6,
+   "target": "s10",
+   "label": "버려진 과수원(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#FFE066",
+   "flat": true
+  }
+ ],
+ "npcs": []
+}

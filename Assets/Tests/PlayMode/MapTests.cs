@@ -44,8 +44,10 @@ namespace Fantasy.Tests
     /// <summary>JSON 맵 데이터로 지은 두 맵(숲, 고원)의 구조를 확인한다.</summary>
     public class MapTests
     {
-        static readonly (string id, int monsters)[] Maps = { ("forest", 12), ("plateau", 11), ("henesys", 16), ("kerning", 11), ("lith", 8),
-            ("swamp", 11), ("sleepywood", 0), ("anthill", 12), ("temple", 1) };
+        static readonly (string id, int monsters)[] Maps = { ("forest", 0), ("plateau", 0), ("henesys", 0), ("kerning", 0), ("lith", 0),
+            ("swamp", 11), ("sleepywood", 0), ("anthill", 12), ("temple", 1),
+            ("s01", 10), ("s02", 12), ("s03", 12), ("s04", 12), ("s05", 11), ("s06", 12),
+            ("s07", 12), ("s08", 16), ("s09", 14), ("s10", 12), ("s11", 11), ("s12", 14) };
 
         [UnityTest]
         public IEnumerator Field_StartsInForest_ByDefault()
@@ -72,13 +74,13 @@ namespace Fantasy.Tests
         [UnityTest]
         public IEnumerator SwitchingMaps_LeavesNothingBehind()
         {
-            yield return FieldHelper.Open("forest");
+            yield return FieldHelper.Open("s06");
             int forestEnemies = Enemy.All.Count;
-            FieldHelper.Loader.Load("plateau"); yield return null; yield return null;
+            FieldHelper.Loader.Load("swamp"); yield return null; yield return null;
             Assert.AreEqual(11, Enemy.All.Count, "이전 맵의 몬스터가 남으면 안 된다");
             Assert.IsNull(GameObject.Find("Map_forest"), "이전 맵 루트가 지워져야 한다");
             Assert.IsNull(GameObject.Find("Stump1"), "숲 지형이 남아 있으면 안 된다");
-            FieldHelper.Loader.Load("forest"); yield return null; yield return null;
+            FieldHelper.Loader.Load("s06"); yield return null; yield return null;
             Assert.AreEqual(forestEnemies, Enemy.All.Count);
             Assert.IsNull(GameObject.Find("PlatformL"), "고원 지형이 남아 있으면 안 된다");
         }
@@ -178,7 +180,7 @@ namespace Fantasy.Tests
             string dir = Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
             if (string.IsNullOrEmpty(dir)) Assert.Ignore("FANTASY_SHOT_DIR 이 없어 건너뜀");
             Directory.CreateDirectory(dir);
-            foreach (var id in new[] { "forest", "plateau", "henesys", "kerning", "lith", "swamp", "sleepywood", "anthill", "temple" })
+            foreach (var id in new[] { "forest", "plateau", "henesys", "kerning", "lith", "swamp", "sleepywood", "anthill", "temple", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12" })
             {
                 yield return FieldHelper.Open(id);
                 var stats = FieldHelper.Stats; stats.StartNew("warrior");

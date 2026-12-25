@@ -1164,19 +1164,7 @@
  "potions": ["potion_red", "potion_orange", "potion_blue"],
  "etcChance": 0.4,
  "etc": "etc_jelly_plateau",
- "monsters": [
-    { "kind": "red_snail", "x": -22, "z": 1.5 },
-    { "kind": "stump", "x": -19, "z": -2 },
-    { "kind": "red_snail", "x": -16, "z": 1.6 },
-    { "kind": "stump", "x": 2, "z": -3 },
-    { "kind": "red_snail", "x": 5, "z": 1 },
-    { "kind": "stump", "x": 8, "z": -2 },
-    { "kind": "red_snail", "x": 10, "z": 1.6 },
-    { "kind": "stump", "x": 26, "z": 0 },
-    { "kind": "red_snail", "x": 29, "z": -3 },
-    { "kind": "stump", "x": 32, "z": 2 },
-    { "kind": "red_snail", "x": 35, "z": -1 }
-  ],
+ "monsters": [],
  "portals": [
   {
    "name": "Portal_ToForest",

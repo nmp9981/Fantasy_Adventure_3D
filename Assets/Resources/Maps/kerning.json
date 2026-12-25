@@ -3371,19 +3371,7 @@
  "potions": ["potion_orange", "potion_white", "potion_blue", "potion_elixir"],
  "etcChance": 0.4,
  "etc": "etc_jelly_kerning",
- "monsters": [
-    { "kind": "orange_mushroom", "x": -24, "z": 1.5 },
-    { "kind": "orange_mushroom", "x": -17, "z": -2.5 },
-    { "kind": "orange_mushroom", "x": -13, "z": 2 },
-    { "kind": "orange_mushroom", "x": -6, "z": -1 },
-    { "kind": "orange_mushroom", "x": 4, "z": 1.5 },
-    { "kind": "orange_mushroom", "x": 9, "z": -3 },
-    { "kind": "orange_mushroom", "x": 13, "z": 0.5 },
-    { "kind": "orange_mushroom", "x": 19, "z": -1.5 },
-    { "kind": "orange_mushroom", "x": 27, "z": 2 },
-    { "kind": "orange_mushroom", "x": 30, "z": -2.5 },
-    { "kind": "orange_mushroom", "x": 34, "z": 0.5 }
-  ],
+ "monsters": [],
  "portals": [
   {"name": "Portal_ToSwamp", "x": -30, "z": -4, "target": "swamp", "label": "늪지대로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#9BE27A", "flat": true},
   {

@@ -124,7 +124,7 @@ namespace Fantasy.Tests
                 foreach (var goal in q.goals)
                 {
                     bool found = false;
-                    foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning" })
+                    foreach (var id in new[] { "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12" })
                         foreach (var spawn in JsonUtility.FromJson<MapData>(Resources.Load<TextAsset>("Maps/" + id).text).monsters)
                             found |= spawn.kind == goal.kind;
                     Assert.IsTrue(found, q.id + " " + goal.kind);

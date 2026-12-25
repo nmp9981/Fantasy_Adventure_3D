@@ -1,0 +1,334 @@
+{
+ "id": "s03",
+ "name": "바람개비 들판",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 120,
+  "ground": "#90E35A",
+  "patch": "#B6F276",
+  "path": "#FFE3A6",
+  "patchCount": 28,
+  "patchSeed": 52,
+  "pathAmp": 1.4,
+  "pathFreq": 0.45,
+  "pathPhase": 1.8,
+  "pathW": 4.6,
+  "pathD": 3.4,
+  "sky": "#8FD9FF",
+  "fog": true,
+  "fogColor": "#CDEFFF",
+  "fogStart": 36,
+  "fogEnd": 100,
+  "sunColor": "#FFF7E0",
+  "sunIntensity": 1.1,
+  "sunPitch": 50,
+  "sunYaw": -30,
+  "shadeTint": "#6A86D8",
+  "shadeMix": 0.28
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "HillWall",
+   "x": -46,
+   "z": 12.5,
+   "sx": 9.2,
+   "sz": 5,
+   "bottom": 0,
+   "top": 2.6,
+   "color": "#7FB85A",
+   "collider": true,
+   "colorAlt": "#7FB85A",
+   "repeat": 12,
+   "stepX": 8.4,
+   "topCycle": 0.6,
+   "cap": "#A8E06C",
+   "capHeight": 0.2
+  },
+  {
+   "kind": "box",
+   "name": "WallEndL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#7FB85A",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "WallEndR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#7FB85A",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -20.5,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#C98A4B",
+   "collider": true,
+   "cap": "#E8B46E",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 18.2,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#C98A4B",
+   "collider": true,
+   "cap": "#E8B46E",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "MillBody",
+   "x": -28,
+   "z": 9,
+   "sx": 2.6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 5,
+   "color": "#F2E6C8",
+   "collider": true,
+   "cap": "#C8553D",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "BladeH",
+   "x": -28,
+   "z": 7.6,
+   "sx": 6.4,
+   "sz": 0.2,
+   "bottom": 4.3,
+   "top": 4.7,
+   "color": "#FFFFFF",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "BladeV",
+   "x": -28,
+   "z": 7.55,
+   "sx": 0.5,
+   "sz": 0.2,
+   "bottom": 1.3,
+   "top": 7.7,
+   "color": "#FFFFFF",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "BladeHub",
+   "x": -28,
+   "y": 4.5,
+   "z": 7.4,
+   "sx": 0.8,
+   "sy": 0.8,
+   "sz": 0.5,
+   "color": "#C8553D"
+  }
+ ],
+ "props": [
+  {
+   "kind": "bush",
+   "count": 14,
+   "seed": 220,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#4FC95E",
+    "#6FD85E"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 9,
+   "seed": 221,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 10.2,
+   "zMax": 11,
+   "minScale": 0.9,
+   "maxScale": 1.4,
+   "trunkW": 0.6,
+   "trunkH": 1.3,
+   "crownY": 3.4,
+   "crownW": 3,
+   "crownH": 3,
+   "colors": [
+    "#A8724F",
+    "#4FC95E",
+    "#6FD85E"
+   ]
+  },
+  {
+   "kind": "flower",
+   "count": 100,
+   "seed": 223,
+   "zMax": 9,
+   "avoidZ": 2.4,
+   "colors": [
+    "#FF8FB1",
+    "#FFFFFF",
+    "#FFD23F",
+    "#B58CFF"
+   ]
+  },
+  {
+   "kind": "mushroom",
+   "count": 14,
+   "seed": 224,
+   "zMax": 9,
+   "avoidZ": 3.5,
+   "minScale": 0.5,
+   "maxScale": 1.0,
+   "colors": [
+    "#FF5A45",
+    "#FF9F45"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 40,
+   "seed": 225,
+   "zMax": 9.5,
+   "colors": [
+    "#7AD364",
+    "#4CC064"
+   ]
+  }
+ ],
+ "potionChance": 0,
+ "potions": [],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "blue_snail",
+   "x": -26.0,
+   "z": -1.5
+  },
+  {
+   "kind": "spore",
+   "x": -23.8,
+   "z": 2.3
+  },
+  {
+   "kind": "blue_snail",
+   "x": -21.7,
+   "z": -2.8
+  },
+  {
+   "kind": "blue_snail",
+   "x": -19.5,
+   "z": 0.4
+  },
+  {
+   "kind": "blue_snail",
+   "x": -17.3,
+   "z": -3.3
+  },
+  {
+   "kind": "blue_snail",
+   "x": -15.2,
+   "z": -2.2
+  },
+  {
+   "kind": "blue_snail",
+   "x": 13.0,
+   "z": -2.7
+  },
+  {
+   "kind": "spore",
+   "x": 15.2,
+   "z": 2.4
+  },
+  {
+   "kind": "spore",
+   "x": 17.3,
+   "z": 0.6
+  },
+  {
+   "kind": "spore",
+   "x": 19.5,
+   "z": -0.2
+  },
+  {
+   "kind": "spore",
+   "x": 21.7,
+   "z": 1.7
+  },
+  {
+   "kind": "spore",
+   "x": 23.8,
+   "z": 2.2
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_s02",
+   "x": -44,
+   "z": 0,
+   "target": "s02",
+   "label": "조개껍질 해안(으)로",
+   "arrivalX": 38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#4FD0FF",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_s04",
+   "x": 44,
+   "z": 0,
+   "target": "s04",
+   "label": "새싹 오솔길(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#99FF99",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_s09",
+   "x": 0,
+   "z": 6,
+   "target": "s09",
+   "label": "풍차 뒷밭(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#FFE066",
+   "flat": true
+  }
+ ],
+ "npcs": []
+}

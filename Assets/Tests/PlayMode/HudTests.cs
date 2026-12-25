@@ -523,7 +523,7 @@ namespace Fantasy.Tests
             maps.Load(before, here);
             s.ApplySave(keep);
 
-            foreach (var id in new[] { "forest", "plateau", "kerning" })
+            foreach (var id in new[] { "s06", "s05", "s08" })
             {
                 var map = JsonUtility.FromJson<Fantasy.World.MapData>(Resources.Load<TextAsset>("Maps/" + id).text);
                 var at = map.monsters[0];

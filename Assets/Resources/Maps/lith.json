@@ -1235,27 +1235,8 @@
    ]
   }
  ],
- "monsters": [
-    { "kind": "snail", "x": -16, "z": 1 },
-    { "kind": "snail", "x": -11, "z": -3 },
-    { "kind": "snail", "x": -6, "z": 3 },
-    { "kind": "snail", "x": -1, "z": -2 },
-    { "kind": "snail", "x": 4, "z": 2 },
-    { "kind": "snail", "x": 9, "z": -3 },
-    { "kind": "snail", "x": 13, "z": 1 },
-    { "kind": "snail", "x": 18, "z": -2 }
-  ],
+ "monsters": [],
  "portals": [
-  {
-   "name": "Portal_ToHenesys",
-   "x": 32,
-   "z": 3.5,
-   "target": "henesys",
-   "label": "헤네시스로",
-   "arrivalX": -23,
-   "arrivalY": 1.1,
-   "arrivalZ": -3,
-   "color": "#FFE066"
-  }
- ]
+    {"name": "Portal_To_s01", "x": 32, "z": 3.5, "target": "s01", "label": "갈매기 언덕길(으)로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FFE066"}
+  ]
 }

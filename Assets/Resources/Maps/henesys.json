@@ -969,59 +969,11 @@
    ]
   }
  ],
- "monsters": [
-    { "kind": "snail", "x": -13, "z": -3 },
-    { "kind": "snail", "x": -12, "z": 3 },
-    { "kind": "blue_snail", "x": -15, "z": 5 },
-    { "kind": "blue_snail", "x": -14, "z": -6 },
-    { "kind": "spore", "x": -17, "z": 1 },
-    { "kind": "spore", "x": -16, "z": -2 },
-    { "kind": "red_snail", "x": 18, "z": -3 },
-    { "kind": "red_snail", "x": 19, "z": 3 },
-    { "kind": "stump", "x": 20, "z": -6 },
-    { "kind": "stump", "x": 21, "z": 6 },
-    { "kind": "slime", "x": 22, "z": -1 },
-    { "kind": "slime", "x": 23, "z": 3 },
-    { "kind": "pig", "x": 24, "z": -6 },
-    { "kind": "pig", "x": 25, "z": 1 },
-    { "kind": "orange_mushroom", "x": 24, "z": 7 },
-    { "kind": "orange_mushroom", "x": 26, "z": -3 }
-  ],
+ "monsters": [],
  "npcs": [{"name": "잡화점 상인", "x": 0, "z": 2.5}, {"name": "교관 도담", "x": 6, "z": 2.5, "kind": "quest"}],
  "portals": [
-  {
-   "name": "Portal_ToLith",
-   "flat": true,
-   "x": -28,
-   "z": -3,
-   "target": "lith",
-   "label": "리스항구로",
-   "arrivalX": 26,
-   "arrivalY": 1.1,
-   "arrivalZ": 1,
-   "color": "#4FD0FF"
-  },
-  {
-   "name": "Portal_ToForest",
-   "x": 44,
-   "z": 0,
-   "target": "forest",
-   "label": "엘리니아로",
-   "arrivalX": -40,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#99FF99"
-  },
-  {
-   "name": "Portal_ToKerning",
-   "x": -44,
-   "z": 0,
-   "target": "kerning",
-   "label": "커닝시티로",
-   "arrivalX": 38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#C58BFF"
-  }
- ]
+    {"name": "Portal_To_s08", "flat": true, "x": -28, "z": -3, "target": "s08", "label": "헤네시스 서쪽 들판(으)로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#4FD0FF"},
+    {"name": "Portal_ToForest", "x": 44, "z": 0, "target": "forest", "label": "엘리니아로", "arrivalX": -40, "arrivalY": 1.1, "arrivalZ": 0, "color": "#99FF99"},
+    {"name": "Portal_ToKerning", "x": -44, "z": 0, "target": "kerning", "label": "커닝시티로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#C58BFF"}
+  ]
 }

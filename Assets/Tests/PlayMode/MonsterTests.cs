@@ -52,11 +52,16 @@ namespace Fantasy.Tests
         {
             var expected = new (string map, string[] kinds)[]
             {
-                ("lith", new[] { "snail" }),
-                ("henesys", new[] { "snail", "blue_snail", "spore", "red_snail", "stump", "slime", "pig", "orange_mushroom" }),
-                ("forest", new[] { "slime", "stump" }),
-                ("plateau", new[] { "red_snail", "stump" }),
-                ("kerning", new[] { "orange_mushroom" }),
+                ("lith", new string[0]),
+                ("henesys", new string[0]),
+                ("forest", new string[0]),
+                ("plateau", new string[0]),
+                ("kerning", new string[0]),
+                ("s01", new[] { "snail" }),
+                ("s02", new[] { "snail", "blue_snail" }),
+                ("s05", new[] { "red_snail", "stump" }),
+                ("s08", new[] { "slime", "pig", "orange_mushroom" }),
+                ("s11", new[] { "ribbon_pig" }),
                 ("swamp", new[] { "jr_necki" }),
                 ("sleepywood", new string[0]),
                 ("anthill", new[] { "horny_mushroom", "zombie_mushroom" }),
@@ -72,7 +77,7 @@ namespace Fantasy.Tests
         [UnityTest]
         public IEnumerator Defense_ReducesDamage_AndMesoDropsByChance()
         {
-            yield return FieldHelper.Open("plateau");
+            yield return FieldHelper.Open("s05");
             var stats = FieldHelper.Stats;
             stats.StartNew("warrior");
             var red = Enemy.All.First(e => e.kind == "red_snail");
@@ -197,7 +202,7 @@ namespace Fantasy.Tests
         public IEnumerator Obstacles_DoNotCoverSpawnsOrPortals()
         {
             var bad = new System.Collections.Generic.List<string>();
-            foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning", "swamp", "sleepywood", "anthill", "temple" })
+            foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning", "swamp", "sleepywood", "anthill", "temple", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12" })
             {
                 yield return FieldHelper.Open(id);
                 var map = Fantasy.World.MapLoader.Instance.Current;
@@ -312,7 +317,7 @@ namespace Fantasy.Tests
         {
             var dir = Environment.GetEnvironmentVariable("FANTASY_HUD_SHOT_DIR");
             if (string.IsNullOrEmpty(dir)) Assert.Ignore("캡처 폴더가 없다");
-            yield return FieldHelper.Open("henesys");
+            yield return FieldHelper.Open("s08");
             var stats = FieldHelper.Stats;
             stats.StartNew("warrior");
             yield return null;

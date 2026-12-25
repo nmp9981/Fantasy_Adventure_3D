@@ -2090,20 +2090,7 @@
  "potions": ["potion_red", "potion_blue"],
  "etcChance": 0.4,
  "etc": "etc_jelly_forest",
- "monsters": [
-    { "kind": "slime", "x": -22, "z": 1.5 },
-    { "kind": "stump", "x": -19, "z": -2 },
-    { "kind": "slime", "x": -16, "z": 3 },
-    { "kind": "stump", "x": -6, "z": -3 },
-    { "kind": "slime", "x": -3, "z": 1 },
-    { "kind": "stump", "x": 4, "z": -2 },
-    { "kind": "slime", "x": 7, "z": 3 },
-    { "kind": "stump", "x": 24, "z": 0 },
-    { "kind": "slime", "x": 27, "z": -3 },
-    { "kind": "stump", "x": 31, "z": 2 },
-    { "kind": "slime", "x": 35, "z": -1 },
-    { "kind": "stump", "x": 32, "z": 2.5 }
-  ],
+ "monsters": [],
  "portals": [
   {
    "name": "Portal_ToPlateau",

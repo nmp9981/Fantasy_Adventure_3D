@@ -185,7 +185,7 @@ namespace Fantasy.Tests
         {
             var dir = System.Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
             if (string.IsNullOrEmpty(dir)) Assert.Ignore("FANTASY_SHOT_DIR 이 없으면 건너뜀");
-            yield return FieldHelper.Open("forest");
+            yield return FieldHelper.Open("s06");
             yield return new WaitForSeconds(0.5f);
             var p = FieldHelper.Stats.transform.position;
             DamageText.Show(p + new Vector3(2f, 1.3f, 0f), 1234567890, DamageKind.Normal);

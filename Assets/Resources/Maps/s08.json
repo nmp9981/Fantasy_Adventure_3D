@@ -1,0 +1,293 @@
+{
+ "id": "s08",
+ "name": "헤네시스 서쪽 들판",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 120,
+  "ground": "#90E35A",
+  "patch": "#B6F276",
+  "path": "#FFE3A6",
+  "patchCount": 28,
+  "patchSeed": 57,
+  "pathAmp": 1.4,
+  "pathFreq": 0.45,
+  "pathPhase": 6.3,
+  "pathW": 4.6,
+  "pathD": 3.4,
+  "sky": "#8FD9FF",
+  "fog": true,
+  "fogColor": "#CDEFFF",
+  "fogStart": 36,
+  "fogEnd": 100,
+  "sunColor": "#FFF7E0",
+  "sunIntensity": 1.1,
+  "sunPitch": 50,
+  "sunYaw": -30,
+  "shadeTint": "#6A86D8",
+  "shadeMix": 0.28
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "HillWall",
+   "x": -46,
+   "z": 12.5,
+   "sx": 9.2,
+   "sz": 5,
+   "bottom": 0,
+   "top": 2.6,
+   "color": "#7FB85A",
+   "collider": true,
+   "colorAlt": "#7FB85A",
+   "repeat": 12,
+   "stepX": 8.4,
+   "topCycle": 0.6,
+   "cap": "#A8E06C",
+   "capHeight": 0.2
+  },
+  {
+   "kind": "box",
+   "name": "WallEndL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#7FB85A",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "WallEndR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#7FB85A",
+   "collider": true,
+   "cap": "#A8E06C",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -19.5,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#C98A4B",
+   "collider": true,
+   "cap": "#E8B46E",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 17.8,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#C98A4B",
+   "collider": true,
+   "cap": "#E8B46E",
+   "capHeight": 0.25
+  }
+ ],
+ "props": [
+  {
+   "kind": "bush",
+   "count": 14,
+   "seed": 270,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#4FC95E",
+    "#6FD85E"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 9,
+   "seed": 271,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 10.2,
+   "zMax": 11,
+   "minScale": 0.9,
+   "maxScale": 1.4,
+   "trunkW": 0.6,
+   "trunkH": 1.3,
+   "crownY": 3.4,
+   "crownW": 3,
+   "crownH": 3,
+   "colors": [
+    "#A8724F",
+    "#4FC95E",
+    "#6FD85E"
+   ]
+  },
+  {
+   "kind": "flower",
+   "count": 100,
+   "seed": 273,
+   "zMax": 9,
+   "avoidZ": 2.4,
+   "colors": [
+    "#FF8FB1",
+    "#FFFFFF",
+    "#FFD23F",
+    "#B58CFF"
+   ]
+  },
+  {
+   "kind": "mushroom",
+   "count": 14,
+   "seed": 274,
+   "zMax": 9,
+   "avoidZ": 3.5,
+   "minScale": 0.5,
+   "maxScale": 1.0,
+   "colors": [
+    "#FF5A45",
+    "#FF9F45"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 40,
+   "seed": 275,
+   "zMax": 9.5,
+   "colors": [
+    "#7AD364",
+    "#4CC064"
+   ]
+  }
+ ],
+ "potionChance": 0,
+ "potions": [],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "orange_mushroom",
+   "x": -24.0,
+   "z": 0.5
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": -20.8,
+   "z": -0.8
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": -17.6,
+   "z": -1.7
+  },
+  {
+   "kind": "slime",
+   "x": -14.4,
+   "z": -1.2
+  },
+  {
+   "kind": "slime",
+   "x": -11.2,
+   "z": 1.7
+  },
+  {
+   "kind": "slime",
+   "x": -8.0,
+   "z": 0.6
+  },
+  {
+   "kind": "pig",
+   "x": -4.8,
+   "z": 1.5
+  },
+  {
+   "kind": "slime",
+   "x": -1.6,
+   "z": -2.7
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 1.6,
+   "z": 0.5
+  },
+  {
+   "kind": "pig",
+   "x": 4.8,
+   "z": -0.2
+  },
+  {
+   "kind": "pig",
+   "x": 8.0,
+   "z": -2.4
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 11.2,
+   "z": -2.5
+  },
+  {
+   "kind": "pig",
+   "x": 14.4,
+   "z": -3.1
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 17.6,
+   "z": -2.5
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 20.8,
+   "z": -0.8
+  },
+  {
+   "kind": "orange_mushroom",
+   "x": 24.0,
+   "z": 1.3
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_s07",
+   "x": -44,
+   "z": 0,
+   "target": "s07",
+   "label": "돼지 방목장(으)로",
+   "arrivalX": 38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#4FD0FF",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_henesys",
+   "x": 44,
+   "z": 0,
+   "target": "henesys",
+   "label": "헤네시스(으)로",
+   "arrivalX": -23,
+   "arrivalY": 1.1,
+   "arrivalZ": -3,
+   "color": "#99FF99",
+   "flat": false
+  }
+ ],
+ "npcs": []
+}

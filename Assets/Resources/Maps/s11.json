@@ -1,0 +1,321 @@
+{
+ "id": "s11",
+ "name": "리본 농장",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 120,
+  "ground": "#A9DE66",
+  "patch": "#C4EC84",
+  "path": "#E9C88E",
+  "patchCount": 28,
+  "patchSeed": 60,
+  "pathAmp": 1.4,
+  "pathFreq": 0.45,
+  "pathPhase": 9.0,
+  "pathW": 4.6,
+  "pathD": 3.4,
+  "sky": "#8FD9FF",
+  "fog": true,
+  "fogColor": "#CDEFFF",
+  "fogStart": 36,
+  "fogEnd": 100,
+  "sunColor": "#FFF7E0",
+  "sunIntensity": 1.1,
+  "sunPitch": 50,
+  "sunYaw": -30,
+  "shadeTint": "#6A86D8",
+  "shadeMix": 0.28
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "HillWall",
+   "x": -46,
+   "z": 12.5,
+   "sx": 9.2,
+   "sz": 5,
+   "bottom": 0,
+   "top": 2.6,
+   "color": "#8CB862",
+   "collider": true,
+   "colorAlt": "#8CB862",
+   "repeat": 12,
+   "stepX": 8.4,
+   "topCycle": 0.6,
+   "cap": "#B2DA78",
+   "capHeight": 0.2
+  },
+  {
+   "kind": "box",
+   "name": "WallEndL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#8CB862",
+   "collider": true,
+   "cap": "#B2DA78",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "WallEndR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 8,
+   "color": "#8CB862",
+   "collider": true,
+   "cap": "#B2DA78",
+   "capHeight": 0.4
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -12.7,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#C98A4B",
+   "collider": true,
+   "cap": "#E8B46E",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 15.9,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#C98A4B",
+   "collider": true,
+   "cap": "#E8B46E",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "FenceRail0",
+   "x": -22,
+   "z": -7.5,
+   "sx": 20,
+   "sz": 0.12,
+   "bottom": 0.55,
+   "top": 0.75,
+   "color": "#F2D9A0",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "FencePost0_",
+   "x": -32,
+   "z": -7.5,
+   "sx": 0.22,
+   "sz": 0.22,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#E5C384",
+   "collider": false,
+   "repeat": 11,
+   "stepX": 2
+  },
+  {
+   "kind": "box",
+   "name": "FenceRail1",
+   "x": 22,
+   "z": -7.5,
+   "sx": 20,
+   "sz": 0.12,
+   "bottom": 0.55,
+   "top": 0.75,
+   "color": "#F2D9A0",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "FencePost1_",
+   "x": 12,
+   "z": -7.5,
+   "sx": 0.22,
+   "sz": 0.22,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#E5C384",
+   "collider": false,
+   "repeat": 11,
+   "stepX": 2
+  },
+  {
+   "kind": "box",
+   "name": "Barn",
+   "x": 26,
+   "z": 9.2,
+   "sx": 6,
+   "sz": 2.5,
+   "bottom": 0,
+   "top": 3.2,
+   "color": "#C8553D",
+   "collider": true,
+   "cap": "#8E3B2C",
+   "capHeight": 0.25
+  }
+ ],
+ "props": [
+  {
+   "kind": "bush",
+   "count": 14,
+   "seed": 300,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": -10.2,
+   "colors": [
+    "#4FC95E",
+    "#6FD85E"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 7,
+   "seed": 301,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 10.2,
+   "zMax": 11,
+   "minScale": 0.9,
+   "maxScale": 1.4,
+   "trunkW": 0.6,
+   "trunkH": 1.3,
+   "crownY": 3.4,
+   "crownW": 3,
+   "crownH": 3,
+   "colors": [
+    "#A8724F",
+    "#4FC95E",
+    "#6FD85E"
+   ]
+  },
+  {
+   "kind": "flower",
+   "count": 100,
+   "seed": 303,
+   "zMax": 9,
+   "avoidZ": 2.4,
+   "colors": [
+    "#FF8FB1",
+    "#FFFFFF",
+    "#FFD23F",
+    "#B58CFF"
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 40,
+   "seed": 305,
+   "zMax": 9.5,
+   "colors": [
+    "#7AD364",
+    "#4CC064"
+   ]
+  }
+ ],
+ "potionChance": 0,
+ "potions": [],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "ribbon_pig",
+   "x": -24.0,
+   "z": -1.0
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": -19.2,
+   "z": 1.0
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": -14.4,
+   "z": 1.6
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": -9.6,
+   "z": -2.5
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": -4.8,
+   "z": -1.7
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": 0.0,
+   "z": -2.7
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": 4.8,
+   "z": -2.2
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": 9.6,
+   "z": 0.3
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": 14.4,
+   "z": -2.5
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": 19.2,
+   "z": 0.7
+  },
+  {
+   "kind": "ribbon_pig",
+   "x": 24.0,
+   "z": 1.5
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_s07",
+   "x": -44,
+   "z": 0,
+   "target": "s07",
+   "label": "돼지 방목장(으)로",
+   "arrivalX": 0,
+   "arrivalY": 1.1,
+   "arrivalZ": 3,
+   "color": "#4FD0FF",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_s12",
+   "x": 44,
+   "z": 0,
+   "target": "s12",
+   "label": "리본 농장 깊은 곳(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#99FF99",
+   "flat": false
+  }
+ ],
+ "npcs": []
+}
