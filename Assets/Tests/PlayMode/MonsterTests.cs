@@ -63,6 +63,9 @@ namespace Fantasy.Tests
                 ("s08", new[] { "slime", "pig", "orange_mushroom" }),
                 ("s11", new[] { "ribbon_pig" }),
                 ("e01", new[] { "orange_mushroom" }),
+                ("n02", new[] { "blue_mushroom" }),
+                ("n07", new[] { "wild_boar", "evil_eye" }),
+                ("n17", new[] { "cold_eye", "stone_golem" }),
                 ("e05", new[] { "green_mushroom" }),
                 ("e15", new[] { "axe_stump", "dark_axe_stump" }),
                 ("swamp", new[] { "jr_necki" }),
@@ -205,7 +208,7 @@ namespace Fantasy.Tests
         public IEnumerator Obstacles_DoNotCoverSpawnsOrPortals()
         {
             var bad = new System.Collections.Generic.List<string>();
-            foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning", "swamp", "sleepywood", "anthill", "temple", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13", "e14", "e15", "e16" })
+            foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning", "swamp", "sleepywood", "anthill", "temple", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "n01", "n02", "n03", "n04", "n05", "n06", "n07", "n08", "n09", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19" })
             {
                 yield return FieldHelper.Open(id);
                 var map = Fantasy.World.MapLoader.Instance.Current;

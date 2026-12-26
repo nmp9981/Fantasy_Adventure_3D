@@ -1,0 +1,517 @@
+{
+ "id": "n01",
+ "name": "정글 오르막",
+ "halfWidth": 46,
+ "halfDepth": 10,
+ "spawnX": -38,
+ "spawnZ": 0,
+ "backWall": true,
+ "theme": {
+  "tufts": 220,
+  "ground": "#4E9A3A",
+  "patch": "#63B048",
+  "path": "#A8804E",
+  "patchCount": 28,
+  "patchSeed": 90,
+  "pathAmp": 1.2,
+  "pathFreq": 0.45,
+  "pathPhase": 0.0,
+  "pathW": 4.6,
+  "pathD": 3.4,
+  "sky": "",
+  "fog": false,
+  "fogColor": "#CDEFFF",
+  "fogStart": 36,
+  "fogEnd": 100,
+  "sunColor": "#FFF0CC",
+  "sunIntensity": 1.1,
+  "sunPitch": 50,
+  "sunYaw": -30,
+  "shadeTint": "#6A86D8",
+  "shadeMix": 0.28,
+  "clouds": 7
+ },
+ "pieces": [
+  {
+   "kind": "box",
+   "name": "TrunkWall",
+   "x": -46,
+   "z": 12,
+   "sx": 4.2,
+   "sz": 4.5,
+   "bottom": 0,
+   "top": 22,
+   "color": "#7A5234",
+   "collider": true,
+   "colorAlt": "#65432B",
+   "repeat": 16,
+   "stepX": 6.2,
+   "zAlt": 2,
+   "sxCycle": 0.8,
+   "decor": "bark",
+   "seed": 33
+  },
+  {
+   "kind": "sphere",
+   "name": "Canopy",
+   "x": -46,
+   "y": 18,
+   "z": 10,
+   "sx": 9,
+   "sy": 6,
+   "sz": 6,
+   "color": "#1F7A2E",
+   "collider": false,
+   "colorAlt": "#3E9B35",
+   "repeat": 16,
+   "stepX": 6.2,
+   "zAlt": 2
+  },
+  {
+   "kind": "box",
+   "name": "GiantTrunkL",
+   "x": -49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 24,
+   "color": "#7A5234",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "GiantTrunkR",
+   "x": 49,
+   "z": 0,
+   "sx": 6,
+   "sz": 30,
+   "bottom": 0,
+   "top": 24,
+   "color": "#7A5234",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "GiantCanopyL",
+   "x": -46,
+   "y": 20,
+   "z": 0,
+   "sx": 9,
+   "sy": 8,
+   "sz": 26,
+   "color": "#1F7A2E",
+   "collider": false
+  },
+  {
+   "kind": "sphere",
+   "name": "GiantCanopyR",
+   "x": 46,
+   "y": 20,
+   "z": 0,
+   "sx": 9,
+   "sy": 8,
+   "sz": 26,
+   "color": "#1F7A2E",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Deck0",
+   "x": -21.7,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.9,
+   "color": "#8F6436",
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "Deck1",
+   "x": 16.5,
+   "z": 5.8,
+   "sx": 6,
+   "sz": 2.6,
+   "bottom": 0,
+   "top": 0.7,
+   "color": "#8F6436",
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "SideRock0",
+   "x": -33,
+   "y": 0.561,
+   "z": 8.8,
+   "sx": 2.618,
+   "sy": 1.87,
+   "sz": 1.87,
+   "color": null,
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "SideRock1",
+   "x": -28,
+   "y": 0.606,
+   "z": 8.8,
+   "sx": 2.828,
+   "sy": 2.02,
+   "sz": 2.02,
+   "color": null,
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "SideRock2",
+   "x": 29,
+   "y": 0.534,
+   "z": 8.8,
+   "sx": 2.492,
+   "sy": 1.78,
+   "sz": 1.78,
+   "color": null,
+   "collider": true
+  },
+  {
+   "kind": "sphere",
+   "name": "SideRock3",
+   "x": 34,
+   "y": 0.438,
+   "z": 8.8,
+   "sx": 2.044,
+   "sy": 1.46,
+   "sz": 1.46,
+   "color": null,
+   "collider": true
+  },
+  {
+   "kind": "box",
+   "name": "Stair0",
+   "x": -5.0,
+   "z": 8.6,
+   "sx": 1.9,
+   "sz": 2.0,
+   "bottom": 0.0,
+   "top": 0.6,
+   "color": "#A8804E",
+   "collider": true,
+   "cap": "#C9A066",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "StairPost0",
+   "x": -5.0,
+   "z": 9.4,
+   "sx": 0.3,
+   "sz": 0.3,
+   "bottom": 0,
+   "top": 0.1,
+   "color": "#6B4A2E",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Stair1",
+   "x": -3.0,
+   "z": 8.6,
+   "sx": 1.9,
+   "sz": 2.0,
+   "bottom": 0.7,
+   "top": 1.2999999999999998,
+   "color": "#A8804E",
+   "collider": true,
+   "cap": "#C9A066",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "StairPost1",
+   "x": -3.0,
+   "z": 9.4,
+   "sx": 0.3,
+   "sz": 0.3,
+   "bottom": 0,
+   "top": 0.7999999999999999,
+   "color": "#6B4A2E",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Stair2",
+   "x": -1.0,
+   "z": 8.6,
+   "sx": 1.9,
+   "sz": 2.0,
+   "bottom": 1.4,
+   "top": 2.0,
+   "color": "#A8804E",
+   "collider": false,
+   "cap": "#C9A066",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "StairPost2",
+   "x": -1.0,
+   "z": 9.4,
+   "sx": 0.3,
+   "sz": 0.3,
+   "bottom": 0,
+   "top": 1.5,
+   "color": "#6B4A2E",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Stair3",
+   "x": 1.0,
+   "z": 8.6,
+   "sx": 1.9,
+   "sz": 2.0,
+   "bottom": 2.0999999999999996,
+   "top": 2.6999999999999997,
+   "color": "#A8804E",
+   "collider": false,
+   "cap": "#C9A066",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "StairPost3",
+   "x": 1.0,
+   "z": 9.4,
+   "sx": 0.3,
+   "sz": 0.3,
+   "bottom": 0,
+   "top": 2.1999999999999997,
+   "color": "#6B4A2E",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Stair4",
+   "x": 3.0,
+   "z": 8.6,
+   "sx": 1.9,
+   "sz": 2.0,
+   "bottom": 2.8,
+   "top": 3.4,
+   "color": "#A8804E",
+   "collider": false,
+   "cap": "#C9A066",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "StairPost4",
+   "x": 3.0,
+   "z": 9.4,
+   "sx": 0.3,
+   "sz": 0.3,
+   "bottom": 0,
+   "top": 2.9,
+   "color": "#6B4A2E",
+   "collider": false
+  },
+  {
+   "kind": "box",
+   "name": "Stair5",
+   "x": 5.0,
+   "z": 8.6,
+   "sx": 1.9,
+   "sz": 2.0,
+   "bottom": 3.5,
+   "top": 4.1,
+   "color": "#A8804E",
+   "collider": false,
+   "cap": "#C9A066",
+   "capHeight": 0.25
+  },
+  {
+   "kind": "box",
+   "name": "StairPost5",
+   "x": 5.0,
+   "z": 9.4,
+   "sx": 0.3,
+   "sz": 0.3,
+   "bottom": 0,
+   "top": 3.6,
+   "color": "#6B4A2E",
+   "collider": false
+  }
+ ],
+ "props": [
+  {
+   "kind": "boulder",
+   "count": 8,
+   "seed": 800,
+   "zMax": 9.6,
+   "avoidZ": 3.5,
+   "minScale": 0.35,
+   "maxScale": 0.75,
+   "colors": [
+    null
+   ]
+  },
+  {
+   "kind": "grass",
+   "count": 80,
+   "seed": 801,
+   "zMax": 9.5,
+   "colors": [
+    "#63B048",
+    "#4E9A3A"
+   ]
+  },
+  {
+   "kind": "tree",
+   "count": 10,
+   "seed": 802,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 9.8,
+   "zMax": 10.8,
+   "skipX": 8,
+   "minScale": 0.9,
+   "maxScale": 1.5,
+   "trunkW": 0.65,
+   "trunkH": 1.4,
+   "crownY": 3.6,
+   "crownW": 3.2,
+   "crownH": 3.3,
+   "crown2": true,
+   "colors": [
+    "#7A5234",
+    "#2E7A34",
+    "#3E9B45",
+    "#8BCB3E"
+   ]
+  },
+  {
+   "kind": "fern",
+   "count": 30,
+   "seed": 803,
+   "zMax": 9.5,
+   "avoidZ": 2.6,
+   "minScale": 0.6,
+   "maxScale": 1.2,
+   "colors": [
+    "#2E7A34",
+    "#4FA84A"
+   ]
+  },
+  {
+   "kind": "vine",
+   "count": 24,
+   "seed": 804,
+   "xMin": -44,
+   "xMax": 44,
+   "zMin": 8.0,
+   "y": 11,
+   "colors": [
+    "#2F7D2A",
+    "#58B83A"
+   ]
+  }
+ ],
+ "potionChance": 0.2,
+ "potions": [
+  "potion_red",
+  "potion_blue"
+ ],
+ "etcChance": 0,
+ "etc": "",
+ "monsters": [
+  {
+   "kind": "green_mushroom",
+   "x": -24.0,
+   "z": -2.3
+  },
+  {
+   "kind": "green_mushroom",
+   "x": -19.6,
+   "z": -1.2
+  },
+  {
+   "kind": "green_mushroom",
+   "x": -15.3,
+   "z": -2.0
+  },
+  {
+   "kind": "green_mushroom",
+   "x": -10.9,
+   "z": -1.4
+  },
+  {
+   "kind": "green_mushroom",
+   "x": -6.5,
+   "z": -2.2
+  },
+  {
+   "kind": "stirge",
+   "x": -2.2,
+   "z": -2.9
+  },
+  {
+   "kind": "stirge",
+   "x": 2.2,
+   "z": -0.6
+  },
+  {
+   "kind": "green_mushroom",
+   "x": 6.5,
+   "z": -0.3
+  },
+  {
+   "kind": "stirge",
+   "x": 10.9,
+   "z": -3.2
+  },
+  {
+   "kind": "stirge",
+   "x": 15.3,
+   "z": 0.2
+  },
+  {
+   "kind": "stirge",
+   "x": 19.6,
+   "z": -3.1
+  },
+  {
+   "kind": "stirge",
+   "x": 24.0,
+   "z": -0.7
+  }
+ ],
+ "portals": [
+  {
+   "name": "Portal_To_n02",
+   "x": 44,
+   "z": 0,
+   "target": "n02",
+   "label": "푸른갓 비탈(으)로",
+   "arrivalX": -38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#99FF99",
+   "flat": false
+  },
+  {
+   "name": "Portal_To_forest",
+   "x": -44,
+   "z": 0,
+   "target": "forest",
+   "label": "엘리니아(으)로",
+   "arrivalX": 38,
+   "arrivalY": 1.1,
+   "arrivalZ": 0,
+   "color": "#4FD0FF",
+   "flat": false
+  }
+ ],
+ "npcs": []
+}
