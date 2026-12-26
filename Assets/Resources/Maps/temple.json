@@ -796,16 +796,6 @@
   }
  ],
  "portals": [
-  {
-   "name": "Portal_ToAnthill",
-   "x": -44,
-   "z": 0,
-   "target": "anthill",
-   "label": "개미굴로",
-   "arrivalX": 38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#FFB35C"
-  }
- ]
+    {"name": "Portal_To_m09", "x": -44, "z": 0, "target": "m09", "label": "신전 입구(으)로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FFB35C"}
+  ]
 }

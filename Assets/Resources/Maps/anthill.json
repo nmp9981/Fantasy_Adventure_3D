@@ -697,27 +697,7 @@
   }
  ],
  "portals": [
-  {
-   "name": "Portal_ToSleepywood",
-   "x": -44,
-   "z": 0,
-   "target": "sleepywood",
-   "label": "슬리피우드로",
-   "arrivalX": 38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#7FB8FF"
-  },
-  {
-   "name": "Portal_ToTemple",
-   "x": 44,
-   "z": 0,
-   "target": "temple",
-   "label": "저주받은 신전으로",
-   "arrivalX": -38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#FF5C7A"
-  }
- ]
+    {"name": "Portal_To_m04", "x": -44, "z": 0, "target": "m04", "label": "던전 내려가는 길(으)로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#7FB8FF"},
+    {"name": "Portal_To_m05", "x": 44, "z": 0, "target": "m05", "label": "개미굴 깊은 곳(으)로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FF5C7A"}
+  ]
 }

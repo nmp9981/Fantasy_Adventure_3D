@@ -1163,27 +1163,7 @@
   }
  ],
  "portals": [
-  {
-   "name": "Portal_ToKerning",
-   "x": -44,
-   "z": 0,
-   "target": "kerning",
-   "label": "커닝시티로",
-   "arrivalX": -30,
-   "arrivalY": 1.1,
-   "arrivalZ": 1,
-   "color": "#C58BFF"
-  },
-  {
-   "name": "Portal_ToSleepywood",
-   "x": 44,
-   "z": 0,
-   "target": "sleepywood",
-   "label": "슬리피우드로",
-   "arrivalX": -38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#7FB8FF"
-  }
- ]
+    {"name": "Portal_ToKerning", "x": -44, "z": 0, "target": "kerning", "label": "커닝시티로", "arrivalX": -30, "arrivalY": 1.1, "arrivalZ": 1, "color": "#C58BFF"},
+    {"name": "Portal_To_m01", "x": 44, "z": 0, "target": "m01", "label": "악어 물길(으)로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#7FB8FF"}
+  ]
 }

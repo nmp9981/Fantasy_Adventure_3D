@@ -130,14 +130,17 @@ namespace Fantasy.Tests
             Assert.AreEqual(to, FieldHelper.Loader.CurrentId, "도착하자마자 되돌아가면 안 된다");
         }
 
-        /// <summary>커닝시티에서 늪지대·슬리피우드·개미굴·저주받은 신전까지 갔다가 되돌아온다.</summary>
+        /// <summary>커닝시티에서 늪·던전을 지나 저주받은 신전까지 갈림길을 들르며 갔다가 되돌아온다.</summary>
         [UnityTest]
         public IEnumerator Kerning_LeadsToTheCursedTemple_AndBack()
         {
             yield return FieldHelper.Open("kerning");
             var s = Stats; s.StartNew("warrior"); s.Level = 90;
-            foreach (var next in new[] { "swamp", "sleepywood", "anthill", "temple", "anthill", "sleepywood", "swamp", "kerning" })
+            foreach (var next in new[] { "swamp", "m01", "m10", "m01", "m02", "m11", "m12", "m11", "m02", "m03", "sleepywood", "m04", "m13", "m04", "anthill",
+                                         "m05", "m14", "m05", "m06", "m15", "m06", "m07", "m08", "m09", "m16", "m09", "temple",
+                                         "m09", "m08", "m07", "m06", "m05", "anthill", "m04", "sleepywood", "m03", "m02", "m01", "swamp", "kerning" })
             {
+                s.Hp = s.MaxHp;
                 foreach (var e in Fantasy.Combat.Enemy.All) { e.speed = 0f; e.touchDamage = 0; }
                 yield return new WaitForSeconds(1.1f);
                 string from = FieldHelper.Loader.CurrentId;

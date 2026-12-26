@@ -907,29 +907,9 @@
  "etc": "",
  "monsters": [],
  "portals": [
-  {
-   "name": "Portal_ToSwamp",
-   "x": -44,
-   "z": 0,
-   "target": "swamp",
-   "label": "늪지대로",
-   "arrivalX": 38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#9BE27A"
-  },
-  {
-   "name": "Portal_ToAnthill",
-   "x": 44,
-   "z": 0,
-   "target": "anthill",
-   "label": "개미굴로",
-   "arrivalX": -38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#FFB35C"
-  }
- ],
+    {"name": "Portal_To_m03", "x": -44, "z": 0, "target": "m03", "label": "슬리피우드 숲 어귀(으)로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#9BE27A"},
+    {"name": "Portal_To_m04", "x": 44, "z": 0, "target": "m04", "label": "던전 내려가는 길(으)로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FFB35C"}
+  ],
  "npcs": [
   {
    "name": "잡화점 상인",

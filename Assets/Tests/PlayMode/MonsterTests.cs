@@ -77,6 +77,10 @@ namespace Fantasy.Tests
                 ("sleepywood", new string[0]),
                 ("anthill", new[] { "horny_mushroom", "zombie_mushroom" }),
                 ("temple", new[] { "jr_balrog" }),
+                ("m08", new[] { "mushmom" }),
+                ("m09", new[] { "taurospear", "tauromacis" }),
+                ("m10", new[] { "croco", "ligator" }),
+                ("m15", new[] { "wraith", "jr_wraith" }),
             };
             foreach (var (map, kinds) in expected)
             {
@@ -209,11 +213,11 @@ namespace Fantasy.Tests
         }
 
         /// <summary>시작 위치, 몬스터, NPC, 포탈과 도착 지점이 지형지물 속에 있으면 안 된다.</summary>
-        [UnityTest]
+        [UnityTest, Timeout(900000)]
         public IEnumerator Obstacles_DoNotCoverSpawnsOrPortals()
         {
             var bad = new System.Collections.Generic.List<string>();
-            foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning", "swamp", "sleepywood", "anthill", "temple", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "n01", "n02", "n03", "n04", "n05", "n06", "n07", "n08", "n09", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "w01", "w02", "w03", "w04", "w05", "w06", "w07", "w08", "w09", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "r01", "r02", "r03", "r04", "r05", "r06", "r07", "r08", "r09", "r10", "r11" })
+            foreach (var id in new[] { "lith", "henesys", "forest", "plateau", "kerning", "swamp", "sleepywood", "anthill", "temple", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11", "s12", "e01", "e02", "e03", "e04", "e05", "e06", "e07", "e08", "e09", "e10", "e11", "e12", "e13", "e14", "e15", "e16", "n01", "n02", "n03", "n04", "n05", "n06", "n07", "n08", "n09", "n10", "n11", "n12", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "w01", "w02", "w03", "w04", "w05", "w06", "w07", "w08", "w09", "w10", "w11", "w12", "w13", "w14", "w15", "w16", "w17", "r01", "r02", "r03", "r04", "r05", "r06", "r07", "r08", "r09", "r10", "r11", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "m15", "m16" })
             {
                 yield return FieldHelper.Open(id);
                 var map = Fantasy.World.MapLoader.Instance.Current;
