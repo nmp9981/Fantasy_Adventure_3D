@@ -292,7 +292,7 @@ namespace Fantasy.Tests
                 foreach (var other in rects) Assert.IsFalse(r.Overlaps(other), slot.label);
                 rects.Add(r);
             }
-            foreach (var kind in new[] { "sword", "wand", "bow", "claw" }) Assert.IsNotNull(ItemUi.Icon("weapon_" + kind), kind);
+            foreach (var kind in Fantasy.Player.WeaponModel.Kinds) Assert.IsNotNull(ItemUi.Icon("weapon_" + kind), kind);
             Assert.IsFalse(panel.Overlaps(new Rect(10, 10, 450 * 1024f / 1080f, 330 * 1024f / 1080f)), "미니맵을 가리면 안 된다");
         }
 

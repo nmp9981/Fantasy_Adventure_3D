@@ -28,7 +28,7 @@ namespace Fantasy.Player
 
         /// <summary>지금 오른손에 든 무기. 없으면 null.</summary>
         public Transform Weapon { get; private set; }
-        /// <summary>지금 든 무기 종류(sword, wand, bow, claw). 없으면 null.</summary>
+        /// <summary>지금 든 무기 종류(WeaponModel.Kinds). 없으면 null.</summary>
         public string WeaponKind { get; private set; }
 
         static readonly Vector3 HandPos = new Vector3(0, -0.43f, 0);
@@ -48,7 +48,7 @@ namespace Fantasy.Player
             {
                 Weapon.localPosition = HandPos;
                 // 검·완드는 끝을 살짝 아래로 내려 든다. 활은 눕혀 들고, 아대는 팔을 감싸므로 돌리지 않는다.
-                if (kind != "bow" && kind != "claw") Weapon.localRotation = Quaternion.Euler(15f, 0f, 0f);
+                if (kind != "bow" && kind != "claw" && kind != "crossbow") Weapon.localRotation = Quaternion.Euler(15f, 0f, 0f);
             }
             RefreshRenderers();
         }
@@ -263,7 +263,7 @@ namespace Fantasy.Player
             if (_attackT < 1f)
             {
                 _attackT += Time.deltaTime / 0.25f;
-                if (WeaponKind == "bow")
+                if (WeaponKind == "bow" || WeaponKind == "crossbow")
                 {
                     // 두 팔을 앞으로 뻗어 활을 세워 겨눈다.
                     armR = -90f;
@@ -271,7 +271,7 @@ namespace Fantasy.Player
                 }
                 else armR = Mathf.Lerp(-150f, 20f, Mathf.Clamp01(_attackT));   // 위로 든 팔이 앞으로 내려옴
             }
-            bool aiming = _attackT < 1f && WeaponKind == "bow";
+            bool aiming = _attackT < 1f && (WeaponKind == "bow" || WeaponKind == "crossbow");
             _armR.localRotation = Quaternion.Euler(armR, 0, aiming ? 0f : ArmSpread);
 
             // 옆에서 볼 때는 플레이어를 카메라 쪽으로 조금 돌려 얼굴이 보이게 한다.

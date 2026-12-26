@@ -108,6 +108,66 @@ namespace Fantasy.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator FourteenWeaponTypes_HaveAnItem_Model_AndIcon()
+        {
+            yield return FieldHelper.Open("forest");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("warrior");
+            yield return null;
+            Assert.AreEqual(14, WeaponModel.Kinds.Count);
+            var model = stats.GetComponent<HumanoidModel>();
+            foreach (var kind in WeaponModel.Kinds)
+            {
+                Assert.IsTrue(stats.Items.items.Exists(i => i.slot == "WEAPON" && i.weaponKind == kind), kind);
+                model.Equip(kind);
+                Assert.AreEqual(kind, model.WeaponKind);
+                Assert.Greater(model.Weapon.GetComponentsInChildren<Renderer>().Length, 0, kind);
+                Assert.IsNotNull(Fantasy.UI.ItemUi.Icon("weapon_" + kind), kind);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BoughtWeapon_ChangesShape_DaggerCuts_CrossbowShoots()
+        {
+            yield return FieldHelper.Open("forest");
+            var stats = FieldHelper.Stats;
+            foreach (var (cls, id, kind, shots) in new[] { ("thief", "dagger_short", "dagger", 0), ("archer", "crossbow_oak", "crossbow", 1) })
+            {
+                stats.StartNew(cls);
+                stats.AddMeso(10000);
+                Assert.IsTrue(stats.Buy(id, out var why), why);
+                int index = 0;
+                while (stats.Bag[index].id != id) index++;
+                Assert.IsTrue(stats.Equip(index));
+                Assert.AreEqual(kind, stats.GetComponent<HumanoidModel>().WeaponKind);
+                foreach (var old in Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None)) Object.DestroyImmediate(old.gameObject);
+                yield return new WaitForSeconds(0.6f);
+                Assert.IsTrue(stats.GetComponent<PlayerCombat>().TryAttack());
+                Assert.AreEqual(shots, Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None).Length, id);
+                if (cls == "thief") Assert.IsFalse(stats.GetComponent<PlayerSkills>().TryCast(0), "럭키세븐은 아대가 있어야 한다");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Screenshot_AllTypes()
+        {
+            var dir = System.Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
+            if (string.IsNullOrEmpty(dir)) Assert.Ignore("FANTASY_SHOT_DIR 이 없으면 건너뜀");
+            Directory.CreateDirectory(dir);
+            yield return FieldHelper.Open("forest");
+            var stats = FieldHelper.Stats;
+            stats.StartNew("warrior");
+            stats.transform.rotation = Quaternion.Euler(0, 90f, 0);
+            var model = stats.GetComponent<HumanoidModel>();
+            foreach (var kind in WeaponModel.Kinds)
+            {
+                model.Equip(kind);
+                for (int i = 0; i < 20; i++) yield return null;
+                Shoot(Camera.main, stats.transform, Path.Combine(dir, "type_" + kind + ".png"));
+            }
+        }
+
         static int CountWeapons(Transform root)
         {
             int n = 0;

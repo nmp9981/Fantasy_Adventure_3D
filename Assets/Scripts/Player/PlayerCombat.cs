@@ -42,12 +42,13 @@ namespace Fantasy.Player
             Color col = Fx.Parse(a.fxColor);
             string weapon = _s.WeaponKind;
             if (weapon == null) { Strike(CombatRules.Values.unarmedRange, a.hitHeight, col); return true; }
+            if (weapon == "dagger") { Strike(CombatRules.Values.daggerRange, a.hitHeight, col); return true; }
             if (a.closeRange > 0f && SwingAtClose(a, col)) return true;   // 붙은 적은 던지지 않고 휘둘러 친다
             if (a.ranged)
             {
                 Vector3 muzzle = transform.position + transform.forward * 0.9f;
-                // 활은 화살, 아대는 표창을 한 발 던진다. 나머지는 빛 구슬.
-                var shape = weapon == "bow" ? Projectile.Shape.Arrow : weapon == "claw" ? Projectile.Shape.Shuriken : Projectile.Shape.Orb;
+                // 활·석궁은 화살, 아대는 표창을 한 발 던진다. 나머지는 빛 구슬.
+                var shape = weapon == "bow" || weapon == "crossbow" ? Projectile.Shape.Arrow : weapon == "claw" ? Projectile.Shape.Shuriken : Projectile.Shape.Orb;
                 if (shape == Projectile.Shape.Orb) Fx.Burst(muzzle, col, 1.2f);
                 else muzzle += Vector3.up * 0.2f;
                 Projectile.Spawn(muzzle, transform.forward, a.range, _s.AttackDamage(), _s, col, false, shape);

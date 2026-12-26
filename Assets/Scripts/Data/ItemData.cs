@@ -9,6 +9,8 @@ namespace Fantasy.Data
     public class ItemData
     {
         public string id, name, slot;
+        /// <summary>무기 모양(sword1h, sword, axe1h … staff). 무기가 아니면 빈 값.</summary>
+        public string weaponKind = "";
         /// <summary>착용할 수 있는 직업 id. 비어 있으면 누구나.</summary>
         public string classId = "";
         /// <summary>Resources/UI 의 아이콘 파일 이름.</summary>

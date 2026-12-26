@@ -43,7 +43,7 @@ namespace Fantasy.Player
         public bool TryCast(int i)
         {
             var sk = Get(i);
-            if (sk == null || _s.Dead || _s.WeaponKind == null || !IsUnlocked(i) || Time.time < _readyAt[i]) return false;
+            if (sk == null || _s.Dead || _s.WeaponKind == null || (!string.IsNullOrEmpty(sk.needWeapon) && sk.needWeapon != _s.WeaponKind) || !IsUnlocked(i) || Time.time < _readyAt[i]) return false;
             if (!_s.SpendMp(sk.mpCost)) return false;
             _readyAt[i] = Time.time + sk.cooldown;
 

@@ -20,7 +20,7 @@ namespace Fantasy.Data
     [Serializable]
     public class WeaponData
     {
-        public string kind;   // sword, wand, bow, claw
+        public string kind;   // 시작 무기 모양. 착용 중인 모양은 ItemData.weaponKind 를 따른다
         public string name;
     }
 
@@ -60,6 +60,8 @@ namespace Fantasy.Data
         public int shots = 1;
         /// <summary>"shuriken" 이면 표창 모양, 비우면 빛 구슬.</summary>
         public string shape = "";
+        /// <summary>이 무기를 들어야만 쓸 수 있다(예: claw). 비우면 아무 무기나.</summary>
+        public string needWeapon = "";
         /// <summary>"lucky" 면 럭키세븐 피해 식을 쓰고 power 를 퍼데미지로 본다. 비우면 기본 공격 피해 × power.</summary>
         public string formula = "";
         public string fxColor = "#ffffff";

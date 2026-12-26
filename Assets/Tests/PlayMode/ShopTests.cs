@@ -33,9 +33,10 @@ namespace Fantasy.Tests
                 if (c.id == _s.Db.startClass) continue;      // 초보자용 무기는 팔지 않는다
                 _s.StartNew(c.id);
                 var stock = _s.ShopStock();
-                Assert.AreEqual(11, stock.Count, c.id);
+                int weapons = c.id == "warrior" ? 8 : 2;          // 직업이 다루는 무기 종류 수
+                Assert.AreEqual(10 + weapons, stock.Count, c.id);
                 Assert.IsTrue(stock.TrueForAll(g => g.price > 0 && !string.IsNullOrEmpty(g.icon)), c.id);
-                Assert.AreEqual(1, stock.FindAll(g => _s.Items.Find(g.id)?.slot == "WEAPON").Count, c.id);
+                Assert.AreEqual(weapons, stock.FindAll(g => _s.Items.Find(g.id)?.slot == "WEAPON").Count, c.id);
             }
         }
 

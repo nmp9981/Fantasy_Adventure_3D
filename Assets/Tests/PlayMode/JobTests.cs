@@ -37,7 +37,7 @@ namespace Fantasy.Tests
         {
             Assert.AreEqual("초보자", _s.JobName);
             Assert.AreEqual(0, _s.Class.skills.Count);
-            Assert.AreEqual("sword", _s.WeaponKind);
+            Assert.AreEqual("sword1h", _s.WeaponKind);
             _s.Level = 2;
             Assert.IsFalse(_s.CanAdvance);
             Assert.IsFalse(_s.AdvanceFirst("warrior"));

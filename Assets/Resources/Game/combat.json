@@ -13,6 +13,7 @@
   "damagePerDefense": 0.08,
   "unarmedRange": 1.6,
   "unarmedPower": 0.5,
+  "daggerRange": 2.2,
   "clawConstant": 36,
   "shurikenAttack": 15,
   "luckyMin": 2.5,

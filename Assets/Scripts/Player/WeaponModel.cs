@@ -4,17 +4,22 @@ using UnityEngine;
 namespace Fantasy.Player
 {
     /// <summary>
-    /// 직업 무기 모양을 도형과 납작한 다각형 메시로 만든다(sword, wand, bow, claw).
+    /// 무기 14종의 모양을 도형과 납작한 다각형 메시로 만든다.
     /// 손잡이가 원점이고 날 끝이 +Z, 납작한 면이 X 축을 향한다. 활은 날개가 ±Z, 시위가 +Y 쪽이다.
+    /// 석궁은 겨눌 때 앞을 보도록 몸통이 -Y, 날개가 ±X 쪽이다.
     /// </summary>
     public static class WeaponModel
     {
         static readonly Color Outline = new Color(0.1f, 0.08f, 0.1f);
 
+        /// <summary>만들 수 있는 무기 종류: 두손검(sword), 한손검, 한손도끼, 한손둔기, 두손도끼, 두손둔기, 창, 폴암, 활, 석궁, 아대, 단검, 완드, 스태프.</summary>
+        public static readonly IReadOnlyList<string> Kinds = new[]
+            { "sword", "sword1h", "axe1h", "mace1h", "axe2h", "mace2h", "spear", "polearm", "bow", "crossbow", "claw", "dagger", "wand", "staff" };
+
         /// <summary>kind 에 해당하는 무기를 parent 아래에 만든다. 모르는 종류면 null.</summary>
         public static Transform Build(string kind, Transform parent, Material mat)
         {
-            if (kind != "sword" && kind != "wand" && kind != "bow" && kind != "claw") return null;
+            if (System.Array.IndexOf((string[])Kinds, kind) < 0) return null;
             var root = new GameObject("Weapon_" + kind).transform;
             root.SetParent(parent, false);
             switch (kind)
@@ -22,6 +27,16 @@ namespace Fantasy.Player
                 case "sword": Sword(root, mat); break;
                 case "wand": Wand(root, mat); break;
                 case "bow": Bow(root, mat); break;
+                case "sword1h": LongSword(root, mat); break;
+                case "axe1h": HandAxe(root, mat); break;
+                case "mace1h": Mace(root, mat); break;
+                case "axe2h": GreatAxe(root, mat); break;
+                case "mace2h": Hammer(root, mat); break;
+                case "spear": Spear(root, mat); break;
+                case "polearm": Polearm(root, mat); break;
+                case "crossbow": Crossbow(root, mat); break;
+                case "dagger": Dagger(root, mat); break;
+                case "staff": Staff(root, mat); break;
                 default: Claw(root, mat); break;
             }
             return root;
@@ -90,6 +105,89 @@ namespace Fantasy.Player
             Box(t, m, "Strap", new Vector3(0, 0.06f, 0), new Vector3(0.25f, 0.045f, 0.25f), Hex("#5a3416"));
             for (int i = -1; i <= 1; i++)
                 Ball(t, m, "Stud" + (i + 1), new Vector3(i * 0.06f, 0.1f, 0.15f), Vector3.one * 0.04f, Hex("#ffffff"));
+        }
+
+        static void Handle(Transform t, Material m, float back, float front, string wood = "#8a5a2b") =>
+            Box(t, m, "Shaft", new Vector3(0, 0, (front + back) / 2f), new Vector3(0.065f, 0.065f, front - back), Hex(wood));
+
+        static void LongSword(Transform t, Material m)
+        {
+            Plate(t, m, "Blade", 0.045f, Hex("#dfe3ea"), P(0.1f, -0.05f), P(0.1f, 0.05f), P(0.66f, 0.05f), P(0.78f, 0f), P(0.66f, -0.05f));
+            Box(t, m, "Guard", new Vector3(0, 0, 0.08f), new Vector3(0.08f, 0.22f, 0.045f), Hex("#d8a93c"));
+            Box(t, m, "Grip", new Vector3(0, 0, -0.04f), new Vector3(0.065f, 0.07f, 0.2f), Hex("#5a3416"));
+            Ball(t, m, "Pommel", new Vector3(0, 0, -0.17f), Vector3.one * 0.085f, Hex("#d8a93c"));
+        }
+
+        static void HandAxe(Transform t, Material m)
+        {
+            Handle(t, m, -0.14f, 0.62f);
+            Plate(t, m, "Head", 0.06f, Hex("#b9bfcc"), P(0.42f, 0.03f), P(0.36f, 0.26f), P(0.64f, 0.26f), P(0.58f, 0.03f));
+            Plate(t, m, "Edge", 0.07f, Hex("#ffffff"), P(0.36f, 0.22f), P(0.36f, 0.26f), P(0.64f, 0.26f), P(0.64f, 0.22f));
+        }
+
+        static void GreatAxe(Transform t, Material m)
+        {
+            Handle(t, m, -0.3f, 1.05f, "#6b3f1c");
+            for (int s = -1; s <= 1; s += 2)
+                Plate(t, m, s < 0 ? "Head_Lower" : "Head_Upper", 0.065f, Hex("#aab0bd"), s < 0
+                    ? new[] { P(0.92f, -0.03f), P(1.04f, -0.34f), P(0.64f, -0.34f), P(0.76f, -0.03f) }
+                    : new[] { P(0.76f, 0.03f), P(0.64f, 0.34f), P(1.04f, 0.34f), P(0.92f, 0.03f) });
+            Ball(t, m, "Boss", new Vector3(0, 0, 0.84f), Vector3.one * 0.13f, Hex("#c23b3b"));
+        }
+
+        static void Mace(Transform t, Material m)
+        {
+            Handle(t, m, -0.14f, 0.55f);
+            Ball(t, m, "Head", new Vector3(0, 0, 0.62f), Vector3.one * 0.24f, Hex("#6f747f"));
+            foreach (var d in new[] { Vector3.up, Vector3.down, Vector3.left, Vector3.right, Vector3.forward })
+                Ball(t, m, "Spike", new Vector3(0, 0, 0.62f) + d * 0.13f, Vector3.one * 0.07f, Hex("#dfe3ea"));
+        }
+
+        static void Hammer(Transform t, Material m)
+        {
+            Handle(t, m, -0.3f, 0.98f, "#6b3f1c");
+            Box(t, m, "Head", new Vector3(0, 0, 0.94f), new Vector3(0.26f, 0.52f, 0.28f), Hex("#8d8478"));
+            Box(t, m, "Band", new Vector3(0, 0, 0.94f), new Vector3(0.28f, 0.1f, 0.3f), Hex("#4a4540"));
+        }
+
+        static void Spear(Transform t, Material m)
+        {
+            Handle(t, m, -0.55f, 1.2f);
+            Plate(t, m, "Tip", 0.05f, Hex("#d9b36a"), P(1.18f, -0.035f), P(1.26f, -0.1f), P(1.55f, 0f), P(1.26f, 0.1f), P(1.18f, 0.035f));
+            Box(t, m, "Tassel", new Vector3(0, 0, 1.14f), new Vector3(0.11f, 0.11f, 0.09f), Hex("#c23b3b"));
+        }
+
+        static void Polearm(Transform t, Material m)
+        {
+            Handle(t, m, -0.55f, 1.12f, "#7a2a2a");
+            Plate(t, m, "Blade", 0.055f, Hex("#c9d2e0"), P(0.94f, 0.02f), P(1.02f, 0.2f), P(1.3f, 0.26f), P(1.56f, 0.16f), P(1.18f, -0.03f));
+            Box(t, m, "Collar", new Vector3(0, 0, 1.06f), new Vector3(0.11f, 0.11f, 0.1f), Hex("#d8a93c"));
+            Ball(t, m, "Butt", new Vector3(0, 0, -0.56f), Vector3.one * 0.1f, Hex("#d8a93c"));
+        }
+
+        static void Crossbow(Transform t, Material m)
+        {
+            Box(t, m, "Stock", new Vector3(0, -0.24f, 0), new Vector3(0.1f, 0.62f, 0.1f), Hex("#8a5a2b"));
+            Box(t, m, "Limb", new Vector3(0, -0.5f, 0), new Vector3(0.62f, 0.07f, 0.08f), Hex("#3f6b4a"));
+            for (int s = -1; s <= 1; s += 2)
+                Box(t, m, s < 0 ? "Tip_Left" : "Tip_Right", new Vector3(0.31f * s, -0.45f, 0), new Vector3(0.07f, 0.11f, 0.08f), Hex("#d8a93c"));
+            Box(t, m, "String", new Vector3(0, -0.4f, 0), new Vector3(0.6f, 0.015f, 0.015f), Outline);
+            Box(t, m, "Bolt", new Vector3(0, -0.45f, 0.065f), new Vector3(0.03f, 0.34f, 0.03f), Hex("#e8ebf2"));
+        }
+
+        static void Dagger(Transform t, Material m)
+        {
+            Plate(t, m, "Blade", 0.04f, Hex("#aeb6c8"), P(0.08f, -0.045f), P(0.08f, 0.055f), P(0.3f, 0.06f), P(0.46f, -0.02f), P(0.28f, -0.045f));
+            Box(t, m, "Guard", new Vector3(0, 0, 0.065f), new Vector3(0.08f, 0.15f, 0.035f), Hex("#4a3a6b"));
+            Box(t, m, "Grip", new Vector3(0, 0, -0.03f), new Vector3(0.06f, 0.065f, 0.16f), Hex("#2b2b30"));
+        }
+
+        static void Staff(Transform t, Material m)
+        {
+            Handle(t, m, -0.45f, 0.95f, "#6b4a2b");
+            for (int s = -1; s <= 1; s += 2)
+                Bar(t, m, s < 0 ? "Prong_Lower" : "Prong_Upper", P(0.92f, 0.02f * s), P(1.12f, 0.12f * s), 0.05f, Hex("#d8a93c"));
+            Ball(t, m, "Crystal", new Vector3(0, 0, 1.12f), Vector3.one * 0.19f, Hex("#5fd0e8"));
         }
 
         /// <summary>날아가는 표창을 parent 아래에 만든다. 납작한 면이 X 축을 향한다.</summary>

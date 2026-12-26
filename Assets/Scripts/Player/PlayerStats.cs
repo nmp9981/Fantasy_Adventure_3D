@@ -41,7 +41,7 @@ namespace Fantasy.Player
         /// <summary>slot("WEAPON", "CAP" …)에 착용 중인 장비. 없으면 null.</summary>
         public ItemData Equipped(string slot) => _equipped.TryGetValue(slot, out var item) ? item : null;
         /// <summary>착용 중인 무기의 모양. 무기를 벗었으면 null.</summary>
-        public string WeaponKind => Equipped("WEAPON") != null ? Class.weapon?.kind : null;
+        public string WeaponKind => Equipped("WEAPON")?.weaponKind;
 
         /// <summary>조건이 모자라 착용하지 못한 장비. 안내창을 닫으면 null.</summary>
         public ItemData Refused { get; private set; }

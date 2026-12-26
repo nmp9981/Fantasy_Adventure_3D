@@ -30,6 +30,8 @@ namespace Fantasy.Combat
             /// <summary>무기를 벗었을 때 주먹 공격의 사거리(m)와 위력 배율.</summary>
             public float unarmedRange = 1.6f;
             public float unarmedPower = 0.5f;
+            /// <summary>단검의 근접 사거리(m). 단검을 든 도적은 던지지 않고 벤다.</summary>
+            public float daggerRange = 2.2f;
             /// <summary>아대의 무기 상수. 스탯 공격력의 LUK 에 상수/10 을 곱한다.</summary>
             public float clawConstant = 36f;
             /// <summary>표창의 공격력.</summary>
