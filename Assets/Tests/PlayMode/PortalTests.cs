@@ -46,6 +46,20 @@ namespace Fantasy.Tests
                 yield return Walk(s, next);
         }
 
+        /// <summary>커닝시티에서 서부 길을 지나 리스항구까지 갔다가, 갈림길까지 들르며 돌아온다.</summary>
+        [UnityTest]
+        public IEnumerator WestRoad_ConnectsKerningAndLith()
+        {
+            yield return FieldHelper.Open("kerning");
+            var s = Stats; s.StartNew("warrior"); s.Level = 90;
+            foreach (var next in new[] { "r01", "r02", "r09", "r02", "r03", "r10", "r03", "r04", "r05", "r06", "r11", "r06", "r07", "r08", "lith",
+                                         "r08", "r07", "r06", "r05", "r04", "r03", "r02", "r01", "kerning" })
+            {
+                s.Hp = s.MaxHp;
+                yield return Walk(s, next);
+            }
+        }
+
         /// <summary>페리온에서 북서 고원을 지나 커닝시티까지 갔다가, 갈림길까지 들르며 돌아온다.</summary>
         [UnityTest]
         public IEnumerator NorthwestFields_ConnectPerionAndKerning()

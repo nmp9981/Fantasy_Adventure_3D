@@ -1237,6 +1237,7 @@
  ],
  "monsters": [],
  "portals": [
-    {"name": "Portal_To_s01", "x": 32, "z": 3.5, "target": "s01", "label": "갈매기 언덕길(으)로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FFE066"}
+    {"name": "Portal_To_s01", "x": 32, "z": 3.5, "target": "s01", "label": "갈매기 언덕길(으)로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FFE066"},
+    {"name": "Portal_To_r08", "x": -16, "z": -4, "target": "r08", "label": "리스항구 북쪽 길(으)로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#4FE0C0", "flat": true}
   ]
 }
