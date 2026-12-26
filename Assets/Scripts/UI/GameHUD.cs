@@ -27,6 +27,9 @@ namespace Fantasy.UI
         /// <summary>미니맵이 켜져 있는가.</summary>
         public bool MiniMapOpen { get; private set; } = true;
 
+        /// <summary>월드맵 창이 열려 있는가.</summary>
+        public bool WorldMapOpen { get; private set; }
+
         /// <summary>열려 있는 상점 창. 닫혀 있으면 null.</summary>
         public ShopWindow Shop { get; private set; }
 
@@ -90,6 +93,9 @@ namespace Fantasy.UI
             if (kb == null || player == null) return;
             UpdateIme(kb);
             if (!player.Ready) return;
+            // 월드맵이 떠 있으면 Esc 는 월드맵만 닫는다. 쓰러지면 닫아 부활 창이 보이게 한다.
+            if (WorldMapOpen && (kb.escapeKey.wasPressedThisFrame || kb.nKey.wasPressedThisFrame || player.Dead)) { WorldMapOpen = false; return; }
+            if (kb.nKey.wasPressedThisFrame && !player.Dead && Shop == null && Talk == null) WorldMapOpen = true;
             // 맵을 옮겨 상인이 사라졌거나, 쓰러졌거나, Esc 를 누르면 상점을 닫는다.
             // 확인창이 떠 있으면 Esc 는 확인창만 닫는다.
             if (Shop != null && (Shop.Npc == null || player.Dead)) CloseShop();
@@ -143,9 +149,9 @@ namespace Fantasy.UI
 
             DrawStatusBar(W);
 
-            GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / Q 퀘스트 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / F5 저장 / F9 불러오기", RightAligned());
+            GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / Q 퀘스트 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / N 월드맵 / F5 저장 / F9 불러오기", RightAligned());
             DrawSkillBar(W);
-            if (MiniMapOpen) MiniMap.Draw(player);
+            if (MiniMapOpen && !WorldMapOpen) MiniMap.Draw(player);
             if (Shop != null)
             {
                 if (!Shop.Draw(player, W)) CloseShop();
@@ -157,6 +163,14 @@ namespace Fantasy.UI
             if (Talk != null)
             {
                 if (!Talk.Draw(player.Quests, W)) CloseTalk();
+                DrawFeed(W);
+                return;
+            }
+            // 월드맵은 다른 창을 가리고 그린다(뒤의 창이 클릭을 가져가지 않도록 먼저 돌아간다).
+            if (WorldMapOpen)
+            {
+                var map = MapLoader.Instance;
+                if (!WorldMapWindow.Draw(map != null ? map.CurrentId : null, W)) WorldMapOpen = false;
                 DrawFeed(W);
                 return;
             }

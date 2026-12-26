@@ -1,0 +1,1420 @@
+{
+ "width": 32.0,
+ "height": 21.0,
+ "regions": [
+  "남부 초원",
+  "동남 숲",
+  "동북 산길",
+  "북서 고원",
+  "중앙 늪·던전",
+  "서부 길"
+ ],
+ "maps": [
+  {
+   "id": "lith",
+   "name": "리스항구",
+   "x": 4,
+   "y": 18,
+   "region": 0,
+   "town": true,
+   "level": "",
+   "monsters": ""
+  },
+  {
+   "id": "henesys",
+   "name": "헤네시스",
+   "x": 16,
+   "y": 17,
+   "region": 0,
+   "town": true,
+   "level": "",
+   "monsters": ""
+  },
+  {
+   "id": "forest",
+   "name": "엘리니아",
+   "x": 29,
+   "y": 9,
+   "region": 1,
+   "town": true,
+   "level": "",
+   "monsters": ""
+  },
+  {
+   "id": "plateau",
+   "name": "페리온",
+   "x": 16,
+   "y": 2,
+   "region": 2,
+   "town": true,
+   "level": "",
+   "monsters": ""
+  },
+  {
+   "id": "kerning",
+   "name": "커닝시티",
+   "x": 4,
+   "y": 9,
+   "region": 3,
+   "town": true,
+   "level": "",
+   "monsters": ""
+  },
+  {
+   "id": "sleepywood",
+   "name": "슬리피우드",
+   "x": 15,
+   "y": 10,
+   "region": 4,
+   "town": true,
+   "level": "",
+   "monsters": ""
+  },
+  {
+   "id": "s01",
+   "name": "갈매기 언덕길",
+   "x": 5.31,
+   "y": 18.7,
+   "region": 0,
+   "town": false,
+   "level": "1",
+   "monsters": "달팽이"
+  },
+  {
+   "id": "s02",
+   "name": "조개껍질 해안",
+   "x": 6.62,
+   "y": 19.4,
+   "region": 0,
+   "town": false,
+   "level": "1~2",
+   "monsters": "달팽이, 파란 달팽이"
+  },
+  {
+   "id": "s03",
+   "name": "바람개비 들판",
+   "x": 8.06,
+   "y": 19.6,
+   "region": 0,
+   "town": false,
+   "level": "2",
+   "monsters": "파란 달팽이, 스포아"
+  },
+  {
+   "id": "s04",
+   "name": "새싹 오솔길",
+   "x": 9.54,
+   "y": 19.6,
+   "region": 0,
+   "town": false,
+   "level": "2~4",
+   "monsters": "스포아, 빨간 달팽이"
+  },
+  {
+   "id": "s05",
+   "name": "붉은 흙 언덕",
+   "x": 11.03,
+   "y": 19.6,
+   "region": 0,
+   "town": false,
+   "level": "4",
+   "monsters": "빨간 달팽이, 스텀프"
+  },
+  {
+   "id": "s06",
+   "name": "통나무 쉼터길",
+   "x": 12.51,
+   "y": 19.6,
+   "region": 0,
+   "town": false,
+   "level": "4~6",
+   "monsters": "스텀프, 슬라임"
+  },
+  {
+   "id": "s07",
+   "name": "돼지 방목장",
+   "x": 13.75,
+   "y": 18.95,
+   "region": 0,
+   "town": false,
+   "level": "7",
+   "monsters": "돼지"
+  },
+  {
+   "id": "s08",
+   "name": "헤네시스 서쪽 들판",
+   "x": 14.88,
+   "y": 17.97,
+   "region": 0,
+   "town": false,
+   "level": "6~8",
+   "monsters": "슬라임, 돼지, 주황버섯"
+  },
+  {
+   "id": "s09",
+   "name": "풍차 뒷밭",
+   "x": 8.06,
+   "y": 17.6,
+   "region": 0,
+   "town": false,
+   "level": "2",
+   "monsters": "파란 달팽이, 스포아"
+  },
+  {
+   "id": "s10",
+   "name": "버려진 과수원",
+   "x": 11.03,
+   "y": 17.6,
+   "region": 0,
+   "town": false,
+   "level": "4",
+   "monsters": "스텀프"
+  },
+  {
+   "id": "s11",
+   "name": "리본 농장",
+   "x": 13.75,
+   "y": 16.95,
+   "region": 0,
+   "town": false,
+   "level": "10",
+   "monsters": "리본돼지"
+  },
+  {
+   "id": "s12",
+   "name": "리본 농장 깊은 곳",
+   "x": 11.75,
+   "y": 16.35,
+   "region": 0,
+   "town": false,
+   "level": "10",
+   "monsters": "리본돼지"
+  },
+  {
+   "id": "e01",
+   "name": "동쪽 버섯 길",
+   "x": 17.91,
+   "y": 17.64,
+   "region": 1,
+   "town": false,
+   "level": "8",
+   "monsters": "주황버섯"
+  },
+  {
+   "id": "e02",
+   "name": "주황갓 숲",
+   "x": 19.81,
+   "y": 18.27,
+   "region": 1,
+   "town": false,
+   "level": "8~10",
+   "monsters": "주황버섯, 리본돼지"
+  },
+  {
+   "id": "e03",
+   "name": "물방울 냇가",
+   "x": 21.72,
+   "y": 18.91,
+   "region": 1,
+   "town": false,
+   "level": "6",
+   "monsters": "슬라임"
+  },
+  {
+   "id": "e04",
+   "name": "푸른 이끼 길",
+   "x": 23.54,
+   "y": 18.23,
+   "region": 1,
+   "town": false,
+   "level": "12",
+   "monsters": "옥토퍼스"
+  },
+  {
+   "id": "e05",
+   "name": "초록갓 골짜기",
+   "x": 25.33,
+   "y": 17.33,
+   "region": 1,
+   "town": false,
+   "level": "15",
+   "monsters": "초록버섯"
+  },
+  {
+   "id": "e06",
+   "name": "방울 늪가",
+   "x": 27.13,
+   "y": 16.43,
+   "region": 1,
+   "town": false,
+   "level": "15",
+   "monsters": "버블링"
+  },
+  {
+   "id": "e07",
+   "name": "덩굴 다리",
+   "x": 28.15,
+   "y": 14.97,
+   "region": 1,
+   "town": false,
+   "level": "15",
+   "monsters": "초록버섯, 버블링"
+  },
+  {
+   "id": "e08",
+   "name": "큰 나무 아랫길",
+   "x": 28.43,
+   "y": 12.98,
+   "region": 1,
+   "town": false,
+   "level": "20",
+   "monsters": "다크스텀프"
+  },
+  {
+   "id": "e09",
+   "name": "엘리니아 남쪽 숲",
+   "x": 28.72,
+   "y": 10.99,
+   "region": 1,
+   "town": false,
+   "level": "6~20",
+   "monsters": "슬라임, 다크스텀프"
+  },
+  {
+   "id": "e10",
+   "name": "버섯 둥지",
+   "x": 19.81,
+   "y": 16.27,
+   "region": 1,
+   "town": false,
+   "level": "8",
+   "monsters": "주황버섯"
+  },
+  {
+   "id": "e11",
+   "name": "개울 바위터",
+   "x": 23.14,
+   "y": 16.23,
+   "region": 1,
+   "town": false,
+   "level": "12",
+   "monsters": "옥토퍼스"
+  },
+  {
+   "id": "e12",
+   "name": "개울 상류",
+   "x": 21.14,
+   "y": 15.83,
+   "region": 1,
+   "town": false,
+   "level": "12~15",
+   "monsters": "옥토퍼스, 버블링"
+  },
+  {
+   "id": "e13",
+   "name": "안개 웅덩이",
+   "x": 25.33,
+   "y": 15.23,
+   "region": 1,
+   "town": false,
+   "level": "15",
+   "monsters": "버블링"
+  },
+  {
+   "id": "e14",
+   "name": "야자 언덕",
+   "x": 26.43,
+   "y": 12.38,
+   "region": 1,
+   "town": false,
+   "level": "20~21",
+   "monsters": "다크스텀프, 엑스텀프"
+  },
+  {
+   "id": "e15",
+   "name": "정글 유적 터",
+   "x": 24.63,
+   "y": 11.38,
+   "region": 1,
+   "town": false,
+   "level": "21~22",
+   "monsters": "엑스텀프, 다크 엑스텀프"
+  },
+  {
+   "id": "e16",
+   "name": "나무 위 둥지길",
+   "x": 26.52,
+   "y": 10.99,
+   "region": 1,
+   "town": false,
+   "level": "20",
+   "monsters": "스티지"
+  },
+  {
+   "id": "n01",
+   "name": "정글 오르막",
+   "x": 29.3,
+   "y": 7.5,
+   "region": 2,
+   "town": false,
+   "level": "15~20",
+   "monsters": "초록버섯, 스티지"
+  },
+  {
+   "id": "n02",
+   "name": "푸른갓 비탈",
+   "x": 29.6,
+   "y": 6.0,
+   "region": 2,
+   "town": false,
+   "level": "20",
+   "monsters": "파란버섯"
+  },
+  {
+   "id": "n03",
+   "name": "뿌리 계단",
+   "x": 29.9,
+   "y": 4.5,
+   "region": 2,
+   "town": false,
+   "level": "20~21",
+   "monsters": "다크스텀프, 엑스텀프"
+  },
+  {
+   "id": "n04",
+   "name": "돌무더기 길",
+   "x": 29.12,
+   "y": 3.5,
+   "region": 2,
+   "town": false,
+   "level": "22",
+   "monsters": "다크 엑스텀프"
+  },
+  {
+   "id": "n05",
+   "name": "멧돼지 황야",
+   "x": 27.78,
+   "y": 2.76,
+   "region": 2,
+   "town": false,
+   "level": "25",
+   "monsters": "와일드보어"
+  },
+  {
+   "id": "n06",
+   "name": "붉은 눈 협곡",
+   "x": 26.45,
+   "y": 2.01,
+   "region": 2,
+   "town": false,
+   "level": "27",
+   "monsters": "이블아이"
+  },
+  {
+   "id": "n07",
+   "name": "바위 그늘길",
+   "x": 25.12,
+   "y": 1.27,
+   "region": 2,
+   "town": false,
+   "level": "25~27",
+   "monsters": "와일드보어, 이블아이"
+  },
+  {
+   "id": "n08",
+   "name": "불꽃 갈기 언덕",
+   "x": 23.61,
+   "y": 1.32,
+   "region": 2,
+   "town": false,
+   "level": "32",
+   "monsters": "파이어보어"
+  },
+  {
+   "id": "n09",
+   "name": "모래바람 고개",
+   "x": 22.09,
+   "y": 1.46,
+   "region": 2,
+   "town": false,
+   "level": "27~32",
+   "monsters": "이블아이, 파이어보어"
+  },
+  {
+   "id": "n10",
+   "name": "토템 언덕길",
+   "x": 20.57,
+   "y": 1.59,
+   "region": 2,
+   "town": false,
+   "level": "42",
+   "monsters": "아이언호그"
+  },
+  {
+   "id": "n11",
+   "name": "무너진 발굴지",
+   "x": 19.04,
+   "y": 1.73,
+   "region": 2,
+   "town": false,
+   "level": "40",
+   "monsters": "콜드아이"
+  },
+  {
+   "id": "n12",
+   "name": "페리온 동쪽 절벽",
+   "x": 17.52,
+   "y": 1.86,
+   "region": 2,
+   "town": false,
+   "level": "32~42",
+   "monsters": "파이어보어, 아이언호그"
+  },
+  {
+   "id": "n13",
+   "name": "푸른갓 동굴",
+   "x": 28.0,
+   "y": 7.4,
+   "region": 2,
+   "town": false,
+   "level": "20",
+   "monsters": "파란버섯"
+  },
+  {
+   "id": "n14",
+   "name": "멧돼지 우리터",
+   "x": 25.78,
+   "y": 3.56,
+   "region": 2,
+   "town": false,
+   "level": "25",
+   "monsters": "와일드보어"
+  },
+  {
+   "id": "n15",
+   "name": "강철 멧돼지 평원",
+   "x": 24.38,
+   "y": 2.36,
+   "region": 2,
+   "town": false,
+   "level": "42",
+   "monsters": "아이언호그"
+  },
+  {
+   "id": "n16",
+   "name": "잿빛 분지",
+   "x": 22.41,
+   "y": 3.12,
+   "region": 2,
+   "town": false,
+   "level": "32~35",
+   "monsters": "파이어보어, 커즈아이"
+  },
+  {
+   "id": "n17",
+   "name": "발굴지 지하층",
+   "x": 19.04,
+   "y": 3.73,
+   "region": 2,
+   "town": false,
+   "level": "40~55",
+   "monsters": "콜드아이, 스톤골렘"
+  },
+  {
+   "id": "n18",
+   "name": "돌거인 채석장",
+   "x": 21.04,
+   "y": 3.93,
+   "region": 2,
+   "town": false,
+   "level": "55",
+   "monsters": "스톤골렘"
+  },
+  {
+   "id": "n19",
+   "name": "검은 돌 채석장",
+   "x": 23.04,
+   "y": 4.13,
+   "region": 2,
+   "town": false,
+   "level": "58",
+   "monsters": "다크 스톤골렘"
+  },
+  {
+   "id": "w01",
+   "name": "페리온 서쪽 벼랑",
+   "x": 14.55,
+   "y": 1.83,
+   "region": 3,
+   "town": false,
+   "level": "27~35",
+   "monsters": "이블아이, 커즈아이"
+  },
+  {
+   "id": "w02",
+   "name": "마른 뿔 평원",
+   "x": 13.1,
+   "y": 1.67,
+   "region": 3,
+   "town": false,
+   "level": "35",
+   "monsters": "커즈아이"
+  },
+  {
+   "id": "w03",
+   "name": "타는 바위 지대",
+   "x": 11.65,
+   "y": 1.5,
+   "region": 3,
+   "town": false,
+   "level": "40",
+   "monsters": "콜드아이"
+  },
+  {
+   "id": "w04",
+   "name": "카파 등성이",
+   "x": 10.2,
+   "y": 1.34,
+   "region": 3,
+   "town": false,
+   "level": "45",
+   "monsters": "카파 드레이크"
+  },
+  {
+   "id": "w05",
+   "name": "용의 발자국",
+   "x": 8.77,
+   "y": 1.3,
+   "region": 3,
+   "town": false,
+   "level": "50",
+   "monsters": "드레이크"
+  },
+  {
+   "id": "w06",
+   "name": "붉은 비늘 골짜기",
+   "x": 7.44,
+   "y": 1.9,
+   "region": 3,
+   "town": false,
+   "level": "60",
+   "monsters": "레드 드레이크"
+  },
+  {
+   "id": "w07",
+   "name": "녹슨 철길",
+   "x": 6.11,
+   "y": 2.5,
+   "region": 3,
+   "town": false,
+   "level": "40",
+   "monsters": "콜드아이, 좀비루팡"
+  },
+  {
+   "id": "w08",
+   "name": "폐자재 언덕",
+   "x": 4.96,
+   "y": 3.24,
+   "region": 3,
+   "town": false,
+   "level": "40",
+   "monsters": "좀비루팡"
+  },
+  {
+   "id": "w09",
+   "name": "공사장 외곽",
+   "x": 4.72,
+   "y": 4.68,
+   "region": 3,
+   "town": false,
+   "level": "37~40",
+   "monsters": "루팡, 좀비루팡"
+  },
+  {
+   "id": "w10",
+   "name": "원숭이 비계촌",
+   "x": 4.48,
+   "y": 6.12,
+   "region": 3,
+   "town": false,
+   "level": "37",
+   "monsters": "루팡"
+  },
+  {
+   "id": "w11",
+   "name": "커닝시티 북쪽 입구",
+   "x": 4.24,
+   "y": 7.56,
+   "region": 3,
+   "town": false,
+   "level": "20~37",
+   "monsters": "스티지, 루팡"
+  },
+  {
+   "id": "w12",
+   "name": "저주의 눈 둥지",
+   "x": 12.9,
+   "y": 3.47,
+   "region": 3,
+   "town": false,
+   "level": "35",
+   "monsters": "커즈아이"
+  },
+  {
+   "id": "w13",
+   "name": "드레이크 협곡",
+   "x": 9.37,
+   "y": 3.3,
+   "region": 3,
+   "town": false,
+   "level": "45~50",
+   "monsters": "드레이크, 카파 드레이크"
+  },
+  {
+   "id": "w14",
+   "name": "황소 전사의 터",
+   "x": 9.57,
+   "y": 5.3,
+   "region": 3,
+   "town": false,
+   "level": "70",
+   "monsters": "타우로마시스"
+  },
+  {
+   "id": "w15",
+   "name": "창잡이 황소 고원",
+   "x": 11.47,
+   "y": 5.9,
+   "region": 3,
+   "town": false,
+   "level": "75",
+   "monsters": "타우로스피어"
+  },
+  {
+   "id": "w16",
+   "name": "카고의 사냥터",
+   "x": 7.64,
+   "y": 5.3,
+   "region": 3,
+   "town": false,
+   "level": "62",
+   "monsters": "와일드카고"
+  },
+  {
+   "id": "w17",
+   "name": "바나나 창고 지붕",
+   "x": 6.48,
+   "y": 6.12,
+   "region": 3,
+   "town": false,
+   "level": "37",
+   "monsters": "루팡"
+  },
+  {
+   "id": "r01",
+   "name": "커닝시티 서쪽 골목",
+   "x": 2.82,
+   "y": 9.79,
+   "region": 5,
+   "town": false,
+   "level": "8~12",
+   "monsters": "주황버섯, 옥토퍼스"
+  },
+  {
+   "id": "r02",
+   "name": "배수로 길",
+   "x": 1.64,
+   "y": 10.57,
+   "region": 5,
+   "town": false,
+   "level": "12",
+   "monsters": "옥토퍼스"
+  },
+  {
+   "id": "r03",
+   "name": "낡은 선로변",
+   "x": 1.0,
+   "y": 11.65,
+   "region": 5,
+   "town": false,
+   "level": "20",
+   "monsters": "스티지"
+  },
+  {
+   "id": "r04",
+   "name": "박쥐 터널",
+   "x": 1.0,
+   "y": 13.07,
+   "region": 5,
+   "town": false,
+   "level": "20",
+   "monsters": "스티지, 파란버섯"
+  },
+  {
+   "id": "r05",
+   "name": "해안 절벽길",
+   "x": 1.0,
+   "y": 14.49,
+   "region": 5,
+   "town": false,
+   "level": "20",
+   "monsters": "파란버섯"
+  },
+  {
+   "id": "r06",
+   "name": "갯바위 길",
+   "x": 1.0,
+   "y": 15.91,
+   "region": 5,
+   "town": false,
+   "level": "12~15",
+   "monsters": "버블링, 옥토퍼스"
+  },
+  {
+   "id": "r07",
+   "name": "파도 언덕",
+   "x": 1.31,
+   "y": 17.1,
+   "region": 5,
+   "town": false,
+   "level": "10~15",
+   "monsters": "초록버섯, 리본돼지"
+  },
+  {
+   "id": "r08",
+   "name": "리스항구 북쪽 길",
+   "x": 2.65,
+   "y": 17.55,
+   "region": 5,
+   "town": false,
+   "level": "7~8",
+   "monsters": "주황버섯, 돼지"
+  },
+  {
+   "id": "r09",
+   "name": "하수도 웅덩이",
+   "x": 3.84,
+   "y": 10.77,
+   "region": 5,
+   "town": false,
+   "level": "12~15",
+   "monsters": "옥토퍼스, 버블링"
+  },
+  {
+   "id": "r10",
+   "name": "폐열차 차고",
+   "x": 3.2,
+   "y": 11.65,
+   "region": 5,
+   "town": false,
+   "level": "20~21",
+   "monsters": "스티지, 엑스텀프"
+  },
+  {
+   "id": "r11",
+   "name": "물거품 동굴",
+   "x": 3.2,
+   "y": 15.91,
+   "region": 5,
+   "town": false,
+   "level": "15",
+   "monsters": "버블링"
+  },
+  {
+   "id": "swamp",
+   "name": "늪지대",
+   "x": 6.2,
+   "y": 9.2,
+   "region": 4,
+   "town": false,
+   "level": "21",
+   "monsters": "주니어 네키"
+  },
+  {
+   "id": "m01",
+   "name": "악어 물길",
+   "x": 8.4,
+   "y": 9.4,
+   "region": 4,
+   "town": false,
+   "level": "32",
+   "monsters": "리게이터"
+  },
+  {
+   "id": "m02",
+   "name": "썩은 통나무 늪",
+   "x": 10.6,
+   "y": 9.6,
+   "region": 4,
+   "town": false,
+   "level": "21~32",
+   "monsters": "주니어 네키, 리게이터"
+  },
+  {
+   "id": "m03",
+   "name": "슬리피우드 숲 어귀",
+   "x": 12.8,
+   "y": 9.8,
+   "region": 4,
+   "town": false,
+   "level": "22~24",
+   "monsters": "뿔버섯, 좀비버섯"
+  },
+  {
+   "id": "m10",
+   "name": "악어 소굴",
+   "x": 8.1,
+   "y": 7.4,
+   "region": 4,
+   "town": false,
+   "level": "32~52",
+   "monsters": "크로코, 리게이터"
+  },
+  {
+   "id": "m11",
+   "name": "주니어 유령의 늪",
+   "x": 10.6,
+   "y": 11.8,
+   "region": 4,
+   "town": false,
+   "level": "35",
+   "monsters": "주니어 레이스"
+  },
+  {
+   "id": "m12",
+   "name": "가라앉은 폐허",
+   "x": 12.6,
+   "y": 12.0,
+   "region": 4,
+   "town": false,
+   "level": "32~35",
+   "monsters": "주니어 레이스, 리게이터"
+  },
+  {
+   "id": "m04",
+   "name": "던전 내려가는 길",
+   "x": 17.16,
+   "y": 12.45,
+   "region": 4,
+   "town": false,
+   "level": "22",
+   "monsters": "뿔버섯"
+  },
+  {
+   "id": "anthill",
+   "name": "개미굴",
+   "x": 19.97,
+   "y": 13.08,
+   "region": 4,
+   "town": false,
+   "level": "22~24",
+   "monsters": "뿔버섯, 좀비버섯"
+  },
+  {
+   "id": "m05",
+   "name": "개미굴 깊은 곳",
+   "x": 23.02,
+   "y": 12.41,
+   "region": 4,
+   "town": false,
+   "level": "24~35",
+   "monsters": "좀비버섯, 주니어 레이스"
+  },
+  {
+   "id": "m06",
+   "name": "유령 회랑",
+   "x": 23.37,
+   "y": 9.16,
+   "region": 4,
+   "town": false,
+   "level": "48",
+   "monsters": "레이스"
+  },
+  {
+   "id": "m07",
+   "name": "마녀의 서재",
+   "x": 22.57,
+   "y": 6.64,
+   "region": 4,
+   "town": false,
+   "level": "55",
+   "monsters": "멜러디"
+  },
+  {
+   "id": "m08",
+   "name": "거대 버섯 왕의 방",
+   "x": 19.49,
+   "y": 5.57,
+   "region": 4,
+   "town": false,
+   "level": "60",
+   "monsters": "머쉬맘"
+  },
+  {
+   "id": "m09",
+   "name": "신전 입구",
+   "x": 16.26,
+   "y": 5.58,
+   "region": 4,
+   "town": false,
+   "level": "70~75",
+   "monsters": "타우로스피어, 타우로마시스"
+  },
+  {
+   "id": "temple",
+   "name": "저주받은 신전",
+   "x": 13,
+   "y": 5.8,
+   "region": 4,
+   "town": false,
+   "level": "80",
+   "monsters": "주니어 발록"
+  },
+  {
+   "id": "m13",
+   "name": "뿔버섯 굴",
+   "x": 15.96,
+   "y": 14.45,
+   "region": 4,
+   "town": false,
+   "level": "22",
+   "monsters": "뿔버섯"
+  },
+  {
+   "id": "m14",
+   "name": "좀비버섯 무덤",
+   "x": 24.92,
+   "y": 13.21,
+   "region": 4,
+   "town": false,
+   "level": "24",
+   "monsters": "좀비버섯"
+  },
+  {
+   "id": "m15",
+   "name": "레이스의 감옥",
+   "x": 25.37,
+   "y": 8.76,
+   "region": 4,
+   "town": false,
+   "level": "35~48",
+   "monsters": "레이스, 주니어 레이스"
+  },
+  {
+   "id": "m16",
+   "name": "푸른 석상 복도",
+   "x": 15.86,
+   "y": 3.58,
+   "region": 4,
+   "town": false,
+   "level": "48~58",
+   "monsters": "다크 스톤골렘, 레이스"
+  }
+ ],
+ "links": [
+  {
+   "a": "anthill",
+   "b": "m04"
+  },
+  {
+   "a": "anthill",
+   "b": "m05"
+  },
+  {
+   "a": "e01",
+   "b": "e02"
+  },
+  {
+   "a": "e01",
+   "b": "henesys"
+  },
+  {
+   "a": "e02",
+   "b": "e03"
+  },
+  {
+   "a": "e02",
+   "b": "e10"
+  },
+  {
+   "a": "e03",
+   "b": "e04"
+  },
+  {
+   "a": "e04",
+   "b": "e05"
+  },
+  {
+   "a": "e04",
+   "b": "e11"
+  },
+  {
+   "a": "e05",
+   "b": "e06"
+  },
+  {
+   "a": "e06",
+   "b": "e07"
+  },
+  {
+   "a": "e06",
+   "b": "e13"
+  },
+  {
+   "a": "e07",
+   "b": "e08"
+  },
+  {
+   "a": "e08",
+   "b": "e09"
+  },
+  {
+   "a": "e08",
+   "b": "e14"
+  },
+  {
+   "a": "e09",
+   "b": "e16"
+  },
+  {
+   "a": "e09",
+   "b": "forest"
+  },
+  {
+   "a": "e11",
+   "b": "e12"
+  },
+  {
+   "a": "e14",
+   "b": "e15"
+  },
+  {
+   "a": "forest",
+   "b": "n01"
+  },
+  {
+   "a": "henesys",
+   "b": "kerning"
+  },
+  {
+   "a": "henesys",
+   "b": "s08"
+  },
+  {
+   "a": "kerning",
+   "b": "r01"
+  },
+  {
+   "a": "kerning",
+   "b": "swamp"
+  },
+  {
+   "a": "kerning",
+   "b": "w11"
+  },
+  {
+   "a": "lith",
+   "b": "r08"
+  },
+  {
+   "a": "lith",
+   "b": "s01"
+  },
+  {
+   "a": "m01",
+   "b": "m02"
+  },
+  {
+   "a": "m01",
+   "b": "m10"
+  },
+  {
+   "a": "m01",
+   "b": "swamp"
+  },
+  {
+   "a": "m02",
+   "b": "m03"
+  },
+  {
+   "a": "m02",
+   "b": "m11"
+  },
+  {
+   "a": "m03",
+   "b": "sleepywood"
+  },
+  {
+   "a": "m04",
+   "b": "m13"
+  },
+  {
+   "a": "m04",
+   "b": "sleepywood"
+  },
+  {
+   "a": "m05",
+   "b": "m06"
+  },
+  {
+   "a": "m05",
+   "b": "m14"
+  },
+  {
+   "a": "m06",
+   "b": "m07"
+  },
+  {
+   "a": "m06",
+   "b": "m15"
+  },
+  {
+   "a": "m07",
+   "b": "m08"
+  },
+  {
+   "a": "m08",
+   "b": "m09"
+  },
+  {
+   "a": "m09",
+   "b": "m16"
+  },
+  {
+   "a": "m09",
+   "b": "temple"
+  },
+  {
+   "a": "m11",
+   "b": "m12"
+  },
+  {
+   "a": "n01",
+   "b": "n02"
+  },
+  {
+   "a": "n02",
+   "b": "n03"
+  },
+  {
+   "a": "n02",
+   "b": "n13"
+  },
+  {
+   "a": "n03",
+   "b": "n04"
+  },
+  {
+   "a": "n04",
+   "b": "n05"
+  },
+  {
+   "a": "n05",
+   "b": "n06"
+  },
+  {
+   "a": "n05",
+   "b": "n14"
+  },
+  {
+   "a": "n06",
+   "b": "n07"
+  },
+  {
+   "a": "n07",
+   "b": "n08"
+  },
+  {
+   "a": "n08",
+   "b": "n09"
+  },
+  {
+   "a": "n08",
+   "b": "n16"
+  },
+  {
+   "a": "n09",
+   "b": "n10"
+  },
+  {
+   "a": "n10",
+   "b": "n11"
+  },
+  {
+   "a": "n11",
+   "b": "n12"
+  },
+  {
+   "a": "n11",
+   "b": "n17"
+  },
+  {
+   "a": "n12",
+   "b": "plateau"
+  },
+  {
+   "a": "n14",
+   "b": "n15"
+  },
+  {
+   "a": "n17",
+   "b": "n18"
+  },
+  {
+   "a": "n18",
+   "b": "n19"
+  },
+  {
+   "a": "plateau",
+   "b": "w01"
+  },
+  {
+   "a": "r01",
+   "b": "r02"
+  },
+  {
+   "a": "r02",
+   "b": "r03"
+  },
+  {
+   "a": "r02",
+   "b": "r09"
+  },
+  {
+   "a": "r03",
+   "b": "r04"
+  },
+  {
+   "a": "r03",
+   "b": "r10"
+  },
+  {
+   "a": "r04",
+   "b": "r05"
+  },
+  {
+   "a": "r05",
+   "b": "r06"
+  },
+  {
+   "a": "r06",
+   "b": "r07"
+  },
+  {
+   "a": "r06",
+   "b": "r11"
+  },
+  {
+   "a": "r07",
+   "b": "r08"
+  },
+  {
+   "a": "s01",
+   "b": "s02"
+  },
+  {
+   "a": "s02",
+   "b": "s03"
+  },
+  {
+   "a": "s03",
+   "b": "s04"
+  },
+  {
+   "a": "s03",
+   "b": "s09"
+  },
+  {
+   "a": "s04",
+   "b": "s05"
+  },
+  {
+   "a": "s05",
+   "b": "s06"
+  },
+  {
+   "a": "s05",
+   "b": "s10"
+  },
+  {
+   "a": "s06",
+   "b": "s07"
+  },
+  {
+   "a": "s07",
+   "b": "s08"
+  },
+  {
+   "a": "s07",
+   "b": "s11"
+  },
+  {
+   "a": "s11",
+   "b": "s12"
+  },
+  {
+   "a": "w01",
+   "b": "w02"
+  },
+  {
+   "a": "w02",
+   "b": "w03"
+  },
+  {
+   "a": "w02",
+   "b": "w12"
+  },
+  {
+   "a": "w03",
+   "b": "w04"
+  },
+  {
+   "a": "w04",
+   "b": "w05"
+  },
+  {
+   "a": "w05",
+   "b": "w06"
+  },
+  {
+   "a": "w05",
+   "b": "w13"
+  },
+  {
+   "a": "w06",
+   "b": "w07"
+  },
+  {
+   "a": "w06",
+   "b": "w16"
+  },
+  {
+   "a": "w07",
+   "b": "w08"
+  },
+  {
+   "a": "w08",
+   "b": "w09"
+  },
+  {
+   "a": "w09",
+   "b": "w10"
+  },
+  {
+   "a": "w10",
+   "b": "w11"
+  },
+  {
+   "a": "w10",
+   "b": "w17"
+  },
+  {
+   "a": "w13",
+   "b": "w14"
+  },
+  {
+   "a": "w14",
+   "b": "w15"
+  }
+ ]
+}

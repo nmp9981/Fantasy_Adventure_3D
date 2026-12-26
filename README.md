@@ -17,6 +17,7 @@
 | Z, X, C, V | 스킬 |
 | K / I / E / S / Q | 스킬창 / 아이템창 / 장비창 / 능력치창 / 퀘스트창 |
 | M | 미니맵 |
+| N | 월드맵(100개 맵의 연결과 현재 위치, 점에 마우스를 올리면 레벨과 몬스터) |
 | 마우스 휠 | 카메라 거리 |
 | F5 / F9 | 저장 / 불러오기 |
 
@@ -166,7 +167,7 @@
 | 경로 | 내용 |
 |---|---|
 | `Assets/Scripts` | 게임 코드(`Combat`, `Data`, `Player`, `UI`, `World`) |
-| `Assets/Resources/Game` | 직업, 아이템, 퀘스트, 경험치, 몬스터, 화면 효과(`graphics.json`), 몬스터 동작(`monster_motion.json`) 데이터 |
+| `Assets/Resources/Game` | 직업, 아이템, 퀘스트, 경험치, 몬스터, 화면 효과(`graphics.json`), 몬스터 동작(`monster_motion.json`), 월드맵(`world_map.json`) 데이터 |
 | `Assets/Resources/Maps` | 맵 데이터(JSON) |
 | `Assets/Tests/PlayMode` | 플레이 모드 테스트 |
-| `Design` | 맵 연결표(`world_maps.csv`)와 남부 초원·동남 숲·동북 산길·북서 고원·서부 길·중앙 늪·던전 생성 도구 |
+| `Design` | 맵 연결표(`world_maps.csv`)와 남부 초원·동남 숲·동북 산길·북서 고원·서부 길·중앙 늪·던전 생성 도구, 월드맵 데이터 생성 도구(`gen_worldmap.py`) |
