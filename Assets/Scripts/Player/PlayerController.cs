@@ -76,7 +76,8 @@ namespace Fantasy.Player
                 _vy = Mathf.Sqrt(jumpHeight * -2f * gravity);
             _vy += gravity * Time.deltaTime;
 
-            _cc.Move((move * moveSpeed + Vector3.up * _vy) * Time.deltaTime);
+            float speed = moveSpeed * (1f + (stats != null ? stats.SpeedBonus : 0) / 100f);
+            _cc.Move((move * speed + Vector3.up * _vy) * Time.deltaTime);
         }
     }
 }

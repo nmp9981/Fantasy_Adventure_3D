@@ -52,7 +52,12 @@ namespace Fantasy.UI
         {
             var body = "";
             if (potion.hp > 0) body = $"HP를 {potion.hp} 회복시킨다.";
+            if (potion.hpPercent > 0) body = $"HP를 최대치의 {potion.hpPercent}% 회복시킨다.";
             if (potion.mp > 0) body += (body.Length > 0 ? "\n" : "") + $"MP를 {potion.mp} 회복시킨다.";
+            void Line(string text) => body += (body.Length > 0 ? "\n" : "") + text;
+            if (potion.mpPercent > 0) Line($"MP를 최대치의 {potion.mpPercent}% 회복시킨다.");
+            foreach (var (stat, value) in potion.Buffs()) Line($"{potion.seconds / 60f:0.#}분 동안 {stat} +{value}{(stat == "이동속도" ? "%" : "")}");
+            if (potion.returnTown) Line("가장 가까운 마을로 돌아간다.");
             return new Tooltip { Title = potion.name, Icon = ItemUi.Icon(potion.icon), Body = body };
         }
 

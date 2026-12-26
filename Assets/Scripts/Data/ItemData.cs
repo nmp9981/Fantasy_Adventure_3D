@@ -34,6 +34,26 @@ namespace Fantasy.Data
     {
         public string id, name, icon;
         public int hp, mp;
+        /// <summary>최대치의 몇 %를 채우는가(0~100).</summary>
+        public int hpPercent, mpPercent;
+        /// <summary>마시면 seconds 초 동안 오르는 능력. speed 는 이동속도 %.</summary>
+        public int attack, magicAttack, accuracy, evasion, speed, defense, magicDefense;
+        public float seconds;
+        /// <summary>가까운 마을로 돌아가는 주문서.</summary>
+        public bool returnTown;
+
+        public bool Heals => hp > 0 || mp > 0 || hpPercent > 0 || mpPercent > 0;
+        /// <summary>오르는 능력의 (이름, 값). 없으면 비어 있다.</summary>
+        public IEnumerable<(string stat, int value)> Buffs()
+        {
+            if (attack != 0) yield return ("공격력", attack);
+            if (magicAttack != 0) yield return ("마력", magicAttack);
+            if (accuracy != 0) yield return ("명중률", accuracy);
+            if (evasion != 0) yield return ("회피율", evasion);
+            if (speed != 0) yield return ("이동속도", speed);
+            if (defense != 0) yield return ("물리방어력", defense);
+            if (magicDefense != 0) yield return ("마법방어력", magicDefense);
+        }
         /// <summary>상점에서 살 때의 값(메소).</summary>
         public int price;
         /// <summary>3D 모양의 액체 색. ribbon 이 있으면 그 색의 끈을 두른다.</summary>

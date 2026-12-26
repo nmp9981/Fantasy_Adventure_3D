@@ -37,6 +37,27 @@ namespace Fantasy.Data
         }
 
         /// <summary>id 의 맵. 없으면 null.</summary>
+        /// <summary>id 맵에서 포탈을 가장 적게 지나는 마을의 id. id 가 마을이면 자기 자신, 모르면 null.</summary>
+        public string NearestTown(string id)
+        {
+            var queue = new System.Collections.Generic.Queue<string>();
+            var seen = new System.Collections.Generic.HashSet<string> { id };
+            queue.Enqueue(id);
+            while (queue.Count > 0)
+            {
+                var at = queue.Dequeue();
+                var node = Find(at);
+                if (node == null) continue;
+                if (node.town) return at;
+                foreach (var l in links)
+                {
+                    var next = l.a == at ? l.b : l.b == at ? l.a : null;
+                    if (next != null && seen.Add(next)) queue.Enqueue(next);
+                }
+            }
+            return null;
+        }
+
         public WorldMapNode Find(string id)
         {
             foreach (var n in maps) if (n.id == id) return n;

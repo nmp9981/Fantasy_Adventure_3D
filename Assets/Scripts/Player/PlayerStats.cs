@@ -54,19 +54,19 @@ namespace Fantasy.Player
             && Stats.intel >= item.reqInt && Stats.luk >= item.reqLuk;
 
         /// <summary>물리방어력: (3×STR + DEX) / 9 + 장비 물리방어력. 능력치는 장비를 더한 총합이다.</summary>
-        public int Defense => (Ready ? (3 * Stats.str + Stats.dex) / 9 : 0) + Sum(i => i.defense);
+        public int Defense => (Ready ? (3 * Stats.str + Stats.dex) / 9 : 0) + Sum(i => i.defense) + Buff(p => p.defense);
         /// <summary>마법방어력: INT + 장비 마법방어력.</summary>
-        public int MagicDefense => (Ready ? Stats.intel : 0) + Sum(i => i.magicDefense);
+        public int MagicDefense => (Ready ? Stats.intel : 0) + Sum(i => i.magicDefense) + Buff(p => p.magicDefense);
         /// <summary>마력: INT + 장비 마력.</summary>
-        public int MagicPower => Stats.intel + EquipMagicAttack;
+        public int MagicPower => Stats.intel + EquipMagicAttack + Buff(p => p.magicAttack);
         /// <summary>명중률: (8×DEX + 5×LUK) / 10.</summary>
-        public float Accuracy => (8 * Stats.dex + 5 * Stats.luk) / 10f;
+        public float Accuracy => (8 * Stats.dex + 5 * Stats.luk) / 10f + Buff(p => p.accuracy);
         /// <summary>회피율: 5×LUK / 10.</summary>
-        public float Evasion => 5 * Stats.luk / 10f;
+        public float Evasion => 5 * Stats.luk / 10f + Buff(p => p.evasion);
         /// <summary>손재주: 네 능력치 합 / 4.</summary>
         public int Handicraft => (Stats.str + Stats.dex + Stats.intel + Stats.luk) / 4;
         /// <summary>총 공격력: 장비(무기·장갑) 공격력에, 아대를 끼면 표창 공격력을 더한다.</summary>
-        public int TotalAttack => EquipAttack + (WeaponKind == "claw" ? Fantasy.Combat.CombatRules.Values.shurikenAttack : 0);
+        public int TotalAttack => EquipAttack + Buff(p => p.attack) + (WeaponKind == "claw" ? Fantasy.Combat.CombatRules.Values.shurikenAttack : 0);
         /// <summary>아대의 스탯 공격력: (LUK × 무기 상수 / 10 + DEX + STR) × 총 공격력 / 100.</summary>
         public float ClawStatAttack =>
             (Stats.luk * Fantasy.Combat.CombatRules.Values.clawConstant / 10f + Stats.dex + Stats.str) * TotalAttack / 100f;
@@ -152,20 +152,80 @@ namespace Fantasy.Player
         /// <summary>가방의 물약. 다 마신 칸은 없어진다.</summary>
         public IReadOnlyList<PotionStack> Potions => _potions;
 
-        /// <summary>index 번째 물약을 하나 마신다. 채울 것이 없으면(가득 참) 마시지 않는다.</summary>
+        /// <summary>index 번째 소비 아이템을 하나 쓴다. 효과가 없을 상황(가득 참, 마을에서 귀환)이면 쓰지 않는다.</summary>
         public bool UsePotion(int index)
         {
             if (!Ready || Dead || index < 0 || index >= _potions.Count) return false;
             var stack = _potions[index];
-            bool needHp = stack.data.hp > 0 && Hp < MaxHp, needMp = stack.data.mp > 0 && Mp < MaxMp;
-            if (!needHp && !needMp) return false;
-            Hp = Mathf.Min(MaxHp, Hp + stack.data.hp);
-            Mp = Mathf.Min(MaxMp, Mp + stack.data.mp);
-            if (--stack.count <= 0) _potions.RemoveAt(index);
-            Fantasy.Combat.Fx.Burst(transform.position + Vector3.up * 0.4f,
-                needHp ? new Color(1f, 0.45f, 0.45f) : new Color(0.45f, 0.65f, 1f), 1.4f);
+            var data = stack.data;
+            if (data.returnTown)
+            {
+                if (!ReturnToTown()) return false;
+            }
+            else
+            {
+                int hp = data.hp + MaxHp * data.hpPercent / 100, mp = data.mp + MaxMp * data.mpPercent / 100;
+                bool needHp = hp > 0 && Hp < MaxHp, needMp = mp > 0 && Mp < MaxMp;
+                bool buff = false;
+                foreach (var _ in data.Buffs()) buff = true;
+                if (!needHp && !needMp && !buff) return false;
+                Hp = Mathf.Min(MaxHp, Hp + hp);
+                Mp = Mathf.Min(MaxMp, Mp + mp);
+                if (buff) AddBuff(data);
+                Fantasy.Combat.Fx.Burst(transform.position + Vector3.up * 0.4f,
+                    buff ? new Color(1f, 0.85f, 0.35f) : needHp ? new Color(1f, 0.45f, 0.45f) : new Color(0.45f, 0.65f, 1f), 1.4f);
+            }
+            if (--stack.count <= 0) _potions.Remove(stack);
             return true;
         }
+
+        bool ReturnToTown()
+        {
+            var loader = Fantasy.World.MapLoader.Instance;
+            var world = WorldMapData.Load();
+            if (loader == null || world == null) return false;
+            var town = world.NearestTown(loader.CurrentId);
+            if (town == null || town == loader.CurrentId) return false;
+            loader.Go(town);
+            return true;
+        }
+
+        /// <summary>걸려 있는 버프 하나.</summary>
+        public class ActiveBuff
+        {
+            public PotionData data;
+            public float until;
+        }
+
+        readonly List<ActiveBuff> _buffs = new List<ActiveBuff>();
+        /// <summary>남은 시간이 있는 버프.</summary>
+        public IReadOnlyList<ActiveBuff> Buffs => _buffs;
+
+        // 같은 능력을 올리는 버프는 겹치지 않고 새것으로 바뀐다.
+        void AddBuff(PotionData data)
+        {
+            var stats = new HashSet<string>();
+            foreach (var (stat, _) in data.Buffs()) stats.Add(stat);
+            _buffs.RemoveAll(k => { foreach (var (stat, _) in k.data.Buffs()) if (stats.Contains(stat)) return true; return false; });
+            _buffs.Add(new ActiveBuff { data = data, until = Time.time + data.seconds });
+        }
+
+        /// <summary>시간이 지난 버프를 없앤다. 죽으면 모두 사라진다.</summary>
+        public void ExpireBuffs(float now)
+        {
+            if (Dead) _buffs.Clear();
+            else _buffs.RemoveAll(k => now >= k.until);
+        }
+
+        int Buff(System.Func<PotionData, int> value)
+        {
+            int total = 0;
+            foreach (var k in _buffs) if (Time.time < k.until) total += value(k.data);
+            return total;
+        }
+
+        /// <summary>버프로 오른 이동속도(%).</summary>
+        public int SpeedBonus => Buff(p => p.speed);
 
         /// <summary>화면에 띄울 획득 알림.</summary>
         public LootFeed Feed { get; } = new LootFeed();
@@ -395,6 +455,7 @@ namespace Fantasy.Player
             Meso = 0;
             GiveStartItems();
             GiveStartPotions();
+            _buffs.Clear();
             _etcs.Clear();
             Quests.Clear();
             Feed.Clear();
@@ -435,6 +496,7 @@ namespace Fantasy.Player
             }
             LoadItems(s);
             LoadPotions(s);
+            _buffs.Clear();
             LoadEtcs(s);
             Quests.Load(s.quests);
             Recalc(true);
@@ -566,6 +628,7 @@ namespace Fantasy.Player
 
         void Update()
         {
+            ExpireBuffs(Time.time);
             // MP 자연 회복: 초당 최대 MP 의 2%(최소 1)
             if (!Ready || Dead) return;
             _mpAcc += Mathf.Max(1f, MaxMp * 0.02f) * Time.deltaTime;
@@ -649,7 +712,7 @@ namespace Fantasy.Player
         int DamageAt(float roll)
         {
             if (WeaponKind == "claw") return Mathf.Max(1, Mathf.RoundToInt(ClawStatAttack * roll));
-            int bonus = Class.attack.mainStat == "intel" ? EquipMagicAttack : EquipAttack;
+            int bonus = Class.attack.mainStat == "intel" ? EquipMagicAttack + Buff(p => p.magicAttack) : EquipAttack + Buff(p => p.attack);
             float power = WeaponKind != null ? Class.attack.power : Fantasy.Combat.CombatRules.Values.unarmedPower;
             return Mathf.Max(1, Mathf.RoundToInt((Class.MainStat(Stats) + bonus) * power * roll));
         }

@@ -148,6 +148,7 @@ namespace Fantasy.UI
             if (!player.Ready) { DrawSelect(W); return; }
 
             DrawStatusBar(W);
+            DrawBuffs(W);
 
             GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / Q 퀘스트 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / N 월드맵 / F5 저장 / F9 불러오기", RightAligned());
             DrawSkillBar(W);
@@ -286,6 +287,22 @@ namespace Fantasy.UI
         GUIStyle RightAligned() => _help ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight };
 
         /// <summary>화면 아래 가운데의 스킬 슬롯. 잠김·MP 부족·쿨다운을 어둡게/막대로 표시한다.</summary>
+        // 오른쪽 위에 걸려 있는 버프의 아이콘과 남은 시간(초).
+        void DrawBuffs(float W)
+        {
+            float x = W - 52f;
+            foreach (var buff in player.Buffs)
+            {
+                var r = new Rect(x, 44f, 42f, 42f);
+                GUI.color = new Color(0f, 0f, 0f, 0.6f); GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white;
+                var icon = ItemUi.Icon(buff.data.icon);
+                if (icon != null) GUI.DrawTexture(new Rect(r.x + 5, r.y + 5, 32, 32), icon);
+                GUI.Label(new Rect(r.x - 4, r.yMax, 52, 22), Mathf.CeilToInt(Mathf.Max(0f, buff.until - Time.time)) + "초");
+                ItemUi.Hover(r, () => Tooltip.Of(buff.data));
+                x -= 48f;
+            }
+        }
+
         void DrawSkillBar(float W)
         {
             var skills = player.GetComponent<PlayerSkills>();

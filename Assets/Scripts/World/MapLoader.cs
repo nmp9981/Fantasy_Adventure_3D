@@ -56,7 +56,7 @@ namespace Fantasy.World
         }
 
         /// <summary>포탈로 이동: 화면이 검어진 뒤 맵을 바꾸고 다시 밝아진다.</summary>
-        public void Go(string id, Vector3 arrival)
+        public void Go(string id, Vector3? arrival = null)
         {
             if (_switching || !Exists(id)) return;
             _switching = true;

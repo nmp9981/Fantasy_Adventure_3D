@@ -39,7 +39,7 @@ namespace Fantasy.UI
         public static Row[] DetailRows(PlayerStats p)
         {
             var move = p.GetComponent<PlayerController>();
-            float speed = move != null ? move.moveSpeed / BaseMoveSpeed : 1f;
+            float speed = (move != null ? move.moveSpeed / BaseMoveSpeed : 1f) * (1f + p.SpeedBonus / 100f);
             float jump = move != null ? move.jumpHeight / BaseJumpHeight : 1f;
             p.AttackRange(out int min, out int max);
             string Number(float v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
