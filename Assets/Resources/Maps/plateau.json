@@ -1167,6 +1167,6 @@
  "monsters": [],
  "portals": [
     {"name": "Portal_To_n12", "x": -44, "z": 0, "target": "n12", "label": "페리온 동쪽 절벽(으)로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#9EFF9E"},
-    {"name": "Portal_ToKerning", "x": 44, "z": 0, "target": "kerning", "label": "커닝시티로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#C891FF"}
+    {"name": "Portal_To_w01", "x": 44, "z": 0, "target": "w01", "label": "페리온 서쪽 벼랑(으)로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#C891FF"}
   ]
 }

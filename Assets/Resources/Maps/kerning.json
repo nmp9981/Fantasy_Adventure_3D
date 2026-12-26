@@ -3373,28 +3373,8 @@
  "etc": "etc_jelly_kerning",
  "monsters": [],
  "portals": [
-  {"name": "Portal_ToSwamp", "x": -30, "z": -4, "target": "swamp", "label": "늪지대로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#9BE27A", "flat": true},
-  {
-   "name": "Portal_ToPerion",
-   "x": -44,
-   "z": 0,
-   "target": "plateau",
-   "label": "페리온으로",
-   "arrivalX": 40,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#FFA472"
-  },
-  {
-   "name": "Portal_ToHenesys",
-   "x": 44,
-   "z": 0,
-   "target": "henesys",
-   "label": "헤네시스로",
-   "arrivalX": -38,
-   "arrivalY": 1.1,
-   "arrivalZ": 0,
-   "color": "#FFD36E"
-  }
- ]
+    {"name": "Portal_ToSwamp", "x": -30, "z": -4, "target": "swamp", "label": "늪지대로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#9BE27A", "flat": true},
+    {"name": "Portal_To_w11", "x": -44, "z": 0, "target": "w11", "label": "커닝시티 북쪽 입구(으)로", "arrivalX": 38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FFA472"},
+    {"name": "Portal_ToHenesys", "x": 44, "z": 0, "target": "henesys", "label": "헤네시스로", "arrivalX": -38, "arrivalY": 1.1, "arrivalZ": 0, "color": "#FFD36E"}
+  ]
 }
