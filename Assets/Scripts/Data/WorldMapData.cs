@@ -15,7 +15,7 @@ namespace Fantasy.Data
 
     /// <summary>포탈로 이어진 두 맵.</summary>
     [Serializable]
-    public class WorldMapLink { public string a, b; }
+    public class WorldMapLink { public string a, b; public bool hidden; }
 
     /// <summary>Resources/Game/world_map.json (Design/gen_worldmap.py 가 만든다).</summary>
     [Serializable]

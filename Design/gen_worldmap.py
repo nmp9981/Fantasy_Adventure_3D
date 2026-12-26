@@ -5,23 +5,27 @@ import os, csv, json, math
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAPS = os.path.join(ROOT, 'Assets', 'Resources', 'Maps')
 OUT = os.path.join(ROOT, 'Assets', 'Resources', 'Game', 'world_map.json')
-WIDTH, HEIGHT = 32.0, 21.0                 # 배치 좌표의 크기(왼쪽 위가 0,0)
-MIN_GAP = 46.0                             # 1680×820 화면에서 두 점 사이의 최소 거리(픽셀)
+WIDTH, HEIGHT = 500.0, 429.0              # 배경 그림(Resources/Game/world_map_bg.png)의 크기. 자리는 그림의 픽셀 좌표
+SCALE = 788.0 / HEIGHT                    # 화면에서 그림이 커지는 비율(지도 영역 높이 788)
+MIN_GAP = 34.0                            # 화면에서 두 점 사이의 최소 거리(픽셀)
+BRANCH_UNIT = 17.0                        # 갈림길 거리 1칸의 그림 픽셀
+LAND = (28.0, 40.0, 466.0, 392.0)         # 점을 둘 수 있는 섬의 범위(왼, 위, 오른, 아래)
 
-TOWNS = {'perion': None}
-TOWN_POS = {'plateau': (16, 2), 'kerning': (4, 9), 'henesys': (16, 17), 'forest': (29, 9), 'lith': (4, 18), 'sleepywood': (15, 10)}
+TOWN_POS = {'plateau': (185, 63), 'kerning': (100, 160), 'henesys': (250, 345), 'forest': (400, 180), 'lith': (92, 332), 'sleepywood': (248, 191)}
+# 포탈은 있지만 지도를 가로질러서 선은 그리지 않는 연결
+HIDDEN = {('henesys', 'kerning')}
 
 def seq(prefix, first, last): return ['%s%02d' % (prefix, i) for i in range(first, last + 1)]
 
-# 본길: (차례대로의 맵, 꺾이는 점). 마을은 정해진 자리에 두고, 사이의 맵은 길 위에 고르게 놓는다.
+# 본길: (차례대로의 맵, 그림의 길을 따라 꺾이는 점). 마을은 정해진 자리에 두고, 사이의 맵은 길 위에 고르게 놓는다.
 PATHS = [
-    (['lith'] + seq('s', 1, 8) + ['henesys'], [(4, 18), (7, 19.6), (13, 19.6), (16, 17)]),
-    (['henesys'] + seq('e', 1, 9) + ['forest'], [(16, 17), (22, 19), (28, 16), (29, 9)]),
-    (['forest'] + seq('n', 1, 12) + ['plateau'], [(29, 9), (30, 4), (25, 1.2), (16, 2)]),
-    (['plateau'] + seq('w', 1, 11) + ['kerning'], [(16, 2), (9, 1.2), (5, 3), (4, 9)]),
-    (['kerning'] + seq('r', 1, 8) + ['lith'], [(4, 9), (1, 11), (1, 17), (4, 18)]),
-    (['kerning', 'swamp'] + seq('m', 1, 3) + ['sleepywood'], [(4, 9), (15, 10)]),
-    (['sleepywood', 'm04', 'anthill'] + seq('m', 5, 9) + ['temple'], [(15, 10), (18, 13.4), (23, 12.6), (23.6, 7), (19, 5.4), (13, 5.8)]),
+    (['lith'] + seq('s', 1, 8) + ['henesys'], [(92, 332), (112, 305), (165, 296), (196, 312), (204, 332), (250, 345)]),
+    (['henesys'] + seq('e', 1, 9) + ['forest'], [(250, 345), (298, 338), (352, 305), (354, 262), (330, 235), (362, 215), (400, 180)]),
+    (['forest'] + seq('n', 1, 12) + ['plateau'], [(400, 180), (375, 168), (335, 157), (310, 140), (270, 123), (245, 92), (215, 74), (185, 63)]),
+    (['plateau'] + seq('w', 1, 11) + ['kerning'], [(185, 63), (168, 98), (135, 108), (125, 135), (148, 155), (125, 174), (100, 160)]),
+    (['kerning'] + seq('r', 1, 8) + ['lith'], [(100, 160), (135, 178), (150, 215), (145, 250), (122, 278), (92, 332)]),
+    (['kerning', 'swamp'] + seq('m', 1, 3) + ['sleepywood'], [(100, 160), (150, 182), (190, 197), (248, 191)]),
+    (['sleepywood', 'm04', 'anthill'] + seq('m', 5, 9) + ['temple'], [(248, 191), (288, 200), (302, 240), (272, 275), (225, 280), (192, 255), (200, 222)]),
 ]
 # 갈림길: 맵 -> (붙어 있는 맵에서의 거리)
 BRANCHES = {
@@ -55,10 +59,33 @@ for ids, points in PATHS:
             pos[mid] = along(points, k / (len(ids) - 1))
 for mid, (dx, dy) in BRANCHES.items():          # 위에 적은 차례대로(먼 갈림길은 가까운 것 뒤)
     parent = next(t for t in portals[mid] if t in pos)
-    pos[mid] = (pos[parent][0] + dx, pos[parent][1] + dy)
+    pos[mid] = (pos[parent][0] + dx * BRANCH_UNIT, pos[parent][1] + dy * BRANCH_UNIT)
+
+# 겹치는 점은 서로 밀어낸다. 마을은 그림의 마을 표시 위에 그대로 둔다.
+want = (MIN_GAP + 1.5) / SCALE
+order = sorted(pos)
+for _ in range(3000):
+    moved = False
+    for i, a in enumerate(order):
+        for b in order[i + 1:]:
+            dx, dy = pos[b][0] - pos[a][0], pos[b][1] - pos[a][1]
+            d = math.hypot(dx, dy)
+            if d >= want or (a in TOWN_POS and b in TOWN_POS):
+                continue
+            ux, uy = (dx / d, dy / d) if d > 1e-6 else (1.0, 0.0)
+            push = (want - d) * 0.5
+            wa, wb = (0, 2) if a in TOWN_POS else (2, 0) if b in TOWN_POS else (1, 1)
+            pos[a] = (pos[a][0] - ux * push * wa, pos[a][1] - uy * push * wa)
+            pos[b] = (pos[b][0] + ux * push * wb, pos[b][1] + uy * push * wb)
+            moved = True
+    for mid in order:
+        if mid not in TOWN_POS:
+            pos[mid] = (min(max(pos[mid][0], LAND[0]), LAND[2]), min(max(pos[mid][1], LAND[1]), LAND[3]))
+    if not moved:
+        break
 
 assert set(pos) == set(table), set(table) ^ set(pos)
-pixel = lambda p: (p[0] / WIDTH * 1680, p[1] / HEIGHT * 820)
+pixel = lambda p: (p[0] * SCALE, p[1] * SCALE)
 ids = sorted(pos)
 close = [(a, b, round(math.dist(pixel(pos[a]), pixel(pos[b])))) for i, a in enumerate(ids) for b in ids[i + 1:] if math.dist(pixel(pos[a]), pixel(pos[b])) < MIN_GAP]
 outside = [i for i in ids if not (0 <= pos[i][0] <= WIDTH and 0 <= pos[i][1] <= HEIGHT)]
@@ -68,6 +95,6 @@ if close or outside:
 regions = list(dict.fromkeys(r[1] for r in rows))
 maps = [dict(id=r[8], name=r[2], x=round(pos[r[8]][0], 2), y=round(pos[r[8]][1], 2), region=regions.index(r[1]), town=r[3] == '마을',
              level='' if r[4] == '-' else r[4], monsters=r[5]) for r in rows]
-body = json.dumps(dict(width=WIDTH, height=HEIGHT, regions=regions, maps=maps, links=[dict(a=a, b=b) for a, b in links]), ensure_ascii=False, indent=1)
+body = json.dumps(dict(width=WIDTH, height=HEIGHT, regions=regions, maps=maps, links=[dict(a=a, b=b, hidden=(a, b) in HIDDEN) for a, b in links]), ensure_ascii=False, indent=1)
 open(OUT, 'w', encoding='utf-8', newline='\r\n').write(body + '\n')
 print('완료', len(maps), '연결', len(links))

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Fantasy.Data;
 
@@ -9,7 +10,7 @@ namespace Fantasy.UI
     /// </summary>
     public static class WorldMapWindow
     {
-        const float MaxWidth = 1760f, Height = 900f, Top = 40f, TitleH = 44f, LegendH = 36f;
+        const float MaxWidth = 1140f, Height = 900f, Top = 40f, TitleH = 44f, LegendH = 36f;
 
         // 지역 순서는 world_map.json 의 regions 와 같다.
         static readonly Color[] RegionColors =
@@ -19,6 +20,7 @@ namespace Fantasy.UI
         };
 
         static GUIStyle _title, _label, _town, _tip;
+        static Texture2D _background, _circle;
 
         /// <summary>HUD 좌표(높이 1024)에서 창의 자리.</summary>
         public static Rect PanelRect(float screenWidth)
@@ -27,9 +29,16 @@ namespace Fantasy.UI
             return new Rect((screenWidth - w) / 2f, Top, w, Height);
         }
 
-        /// <summary>창 안에서 지도를 그리는 영역.</summary>
-        public static Rect MapArea(Rect panel) =>
-            new Rect(panel.x + 40f, panel.y + TitleH + 16f, panel.width - 80f, panel.height - TitleH - LegendH - 32f);
+        /// <summary>창 안에서 지도를 그리는 영역. 배경 그림이 찌그러지지 않게 데이터의 가로세로 비율에 맞춘다.</summary>
+        public static Rect MapArea(Rect panel)
+        {
+            var frame = new Rect(panel.x + 12f, panel.y + TitleH + 16f, panel.width - 24f, panel.height - TitleH - LegendH - 32f);
+            var data = WorldMapData.Load();
+            if (data == null) return frame;
+            float scale = Mathf.Min(frame.width / data.width, frame.height / data.height);
+            float w = data.width * scale, h = data.height * scale;
+            return new Rect(frame.center.x - w / 2f, frame.center.y - h / 2f, w, h);
+        }
 
         /// <summary>배치 좌표를 지도 영역의 점으로 바꾼다.</summary>
         public static Vector2 ToArea(WorldMapData data, WorldMapNode node, Rect area) =>
@@ -52,13 +61,17 @@ namespace Fantasy.UI
             bool keep = !GUI.Button(new Rect(panel.xMax - 44, panel.y + 7, 34, 30), "X");
             Fill(new Rect(panel.x + 8, panel.y + TitleH, panel.width - 16, panel.height - TitleH - 8), new Color(0.09f, 0.16f, 0.24f, 0.98f));
 
+            if (_background == null) _background = Resources.Load<Texture2D>("Game/world_map_bg");
+            if (_background != null) GUI.DrawTexture(area, _background, ScaleMode.StretchToFill);
+
             foreach (var link in data.links)
             {
                 var a = data.Find(link.a); var b = data.Find(link.b);
-                if (a == null || b == null) continue;
+                if (a == null || b == null || link.hidden) continue;
                 bool near = link.a == currentId || link.b == currentId;
-                Line(ToArea(data, a, area), ToArea(data, b, area), near ? 5f : 3f,
-                    near ? new Color(1f, 0.92f, 0.3f) : new Color(0.75f, 0.8f, 0.86f, 0.6f));
+                Line(ToArea(data, a, area), ToArea(data, b, area), near ? 7f : 4f, new Color(0f, 0f, 0f, 0.55f));
+                Line(ToArea(data, a, area), ToArea(data, b, area), near ? 4f : 2f,
+                    near ? new Color(1f, 0.92f, 0.3f) : new Color(1f, 1f, 1f, 0.85f));
             }
 
             var mouse = Event.current.mousePosition;
@@ -66,34 +79,44 @@ namespace Fantasy.UI
             foreach (var node in data.maps)
             {
                 var at = ToArea(data, node, area);
-                float size = node.town ? 30f : 18f;
+                float size = node.town ? 26f : 16f;
                 var r = new Rect(at.x - size / 2f, at.y - size / 2f, size, size);
                 if (node.id == currentId)
                 {
                     float pulse = 8f + Mathf.PingPong(Time.unscaledTime * 12f, 8f);
-                    Fill(new Rect(r.x - pulse, r.y - pulse, size + pulse * 2, size + pulse * 2), new Color(1f, 0.92f, 0.2f, 0.45f));
+                    Disc(new Rect(r.x - pulse, r.y - pulse, size + pulse * 2, size + pulse * 2), new Color(1f, 0.92f, 0.2f, 0.45f));
                 }
-                Fill(new Rect(r.x - 2, r.y - 2, size + 4, size + 4), node.town ? Color.white : Color.black);
-                Fill(r, node.id == currentId ? new Color(1f, 0.92f, 0.2f) : RegionColors[node.region % RegionColors.Length]);
+                Disc(new Rect(r.x - 2, r.y - 2, size + 4, size + 4), node.town ? Color.white : Color.black);
+                Disc(r, node.id == currentId ? new Color(1f, 0.92f, 0.2f) : RegionColors[node.region % RegionColors.Length]);
                 if (r.Contains(mouse)) hover = node;
             }
 
-            // 이름은 점을 모두 그린 뒤에 써야 다른 점에 가리지 않는다.
+            // 이름은 점을 모두 그린 뒤에 써야 다른 점에 가리지 않는다. 마을·현재 위치를 먼저 놓고, 나머지는 빈 자리를 찾는다.
+            var used = new List<Rect>();
             foreach (var node in data.maps)
-            {
-                bool here = node.id == currentId;
-                if (!node.town && !here && !Linked(data, node.id, currentId)) continue;
-                Name(ToArea(data, node, area), node.name, node.town, node.town ? 18f : 12f);
-            }
+                if (node.town || node.id == currentId)
+                {
+                    var at = ToArea(data, node, area);
+                    float half = node.town ? 15f : 10f;
+                    used.Add(new Rect(at.x - half, at.y - half, half * 2f, half * 2f));
+                }
+            foreach (bool first in new[] { true, false })
+                foreach (var node in data.maps)
+                {
+                    bool here = node.id == currentId;
+                    if ((node.town || here) != first) continue;
+                    if (!first && !Linked(data, node.id, currentId)) continue;
+                    Name(ToArea(data, node, area), node.name, node.town, node.town ? 15f : 10f, used);
+                }
 
             float x = panel.x + 20, y = panel.yMax - LegendH - 2;
             for (int i = 0; i < data.regions.Length; i++)
             {
-                Fill(new Rect(x, y + 7, 14, 14), RegionColors[i % RegionColors.Length]);
-                GUI.Label(new Rect(x + 20, y + 2, 140, 24), data.regions[i], _label);
-                x += 160;
+                Disc(new Rect(x, y + 7, 14, 14), RegionColors[i % RegionColors.Length]);
+                GUI.Label(new Rect(x + 20, y + 2, 120, 24), data.regions[i], _label);
+                x += 145;
             }
-            GUI.Label(new Rect(panel.xMax - 250, y + 2, 240, 24), "N · Esc 닫기", _label);
+            GUI.Label(new Rect(panel.xMax - 120, y + 2, 110, 24), "N · Esc 닫기", _label);
 
             if (hover != null) Tip(hover, mouse, panel);
             return keep;
@@ -106,11 +129,24 @@ namespace Fantasy.UI
             return false;
         }
 
-        static void Name(Vector2 at, string text, bool town, float below)
+        // 점의 아래, 위, 왼쪽, 오른쪽 순으로 보고, 먼저 놓은 이름·마을과 겹치지 않는 첫 자리에 쓴다.
+        static void Name(Vector2 at, string text, bool town, float gap, List<Rect> used)
         {
             var style = town ? _town : _label;
             var size = style.CalcSize(new GUIContent(text));
-            var r = new Rect(at.x - size.x / 2f - 4f, at.y + below, size.x + 8f, size.y);
+            float w = size.x + 8f, h = size.y;
+            var spots = new List<Rect>();
+            for (float d = gap; d <= gap + h * 3f; d += h + 2f)
+            {
+                spots.Add(new Rect(at.x - w / 2f, at.y + d, w, h));
+                spots.Add(new Rect(at.x - w / 2f, at.y - d - h, w, h));
+                spots.Add(new Rect(at.x - d - w, at.y - h / 2f, w, h));
+                spots.Add(new Rect(at.x + d, at.y - h / 2f, w, h));
+            }
+            var r = spots[0];
+            foreach (var spot in spots)
+                if (!used.Exists(o => o.Overlaps(spot))) { r = spot; break; }
+            used.Add(r);
             Fill(r, new Color(0f, 0f, 0f, 0.75f));
             GUI.Label(new Rect(r.x + 4f, r.y, size.x, size.y), text, style);
         }
@@ -146,6 +182,29 @@ namespace Fantasy.UI
             _town = UiFont.AsBold(new GUIStyle(_label) { fontSize = 18 });
             _town.normal.textColor = new Color(1f, 0.92f, 0.55f);
             _tip = new GUIStyle(_label) { wordWrap = true, padding = new RectOffset(10, 10, 8, 8) };
+        }
+
+        static void Disc(Rect r, Color c)
+        {
+            if (_circle == null) _circle = MakeCircle(64);
+            var old = GUI.color; GUI.color = c;
+            GUI.DrawTexture(r, _circle);
+            GUI.color = old;
+        }
+
+        // 가장자리 한 픽셀을 흐리게 한 흰 원. 색은 그릴 때 곱한다.
+        static Texture2D MakeCircle(int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            float center = (size - 1) / 2f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x, y), new Vector2(center, center));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(size / 2f - d)));
+                }
+            tex.Apply();
+            return tex;
         }
 
         static void Fill(Rect r, Color c)

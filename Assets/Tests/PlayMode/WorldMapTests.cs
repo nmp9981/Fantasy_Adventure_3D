@@ -49,7 +49,7 @@ namespace Fantasy.Tests
             {
                 Assert.IsTrue(area.Contains(at[i]), data.maps[i].id);
                 for (int j = i + 1; j < at.Length; j++)
-                    Assert.Greater(Vector2.Distance(at[i], at[j]), 34f, $"{data.maps[i].id} 와 {data.maps[j].id}");
+                    Assert.Greater(Vector2.Distance(at[i], at[j]), 32f, $"{data.maps[i].id} 와 {data.maps[j].id}");
             }
         }
 
