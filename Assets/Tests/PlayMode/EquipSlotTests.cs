@@ -27,6 +27,7 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             var s = FieldHelper.Stats; s.StartNew("warrior");
             s.AddMeso(1000000);
+            while (s.Level < 10) s.AddExp(s.Exp.NeedFor(s.Level));     // 검·아대의 착용 레벨
         }
 
         [UnityTest]

@@ -11,7 +11,8 @@ namespace Fantasy.Data
         public string id, name, slot;
         /// <summary>무기 모양(sword1h, sword, axe1h … staff). 무기가 아니면 빈 값.</summary>
         public string weaponKind = "";
-        /// <summary>검의 날 모양(broad, katana, kukri, jewel, whip). 비우면 곧은 날. color 가 있는 검에만 쓴다.</summary>
+        /// <summary>무기의 세부 모양. 검: broad, katana, kukri, jewel, whip. 단검: razor, katar, trident, claw, curve.
+        /// 아대: spike, fang, ring, wing, beetle. 비우면 기본 모양. color 가 있는 무기에만 쓴다.</summary>
         public string look = "";
         /// <summary>두 손으로 드는 무기. 방패와 함께 착용할 수 없다.</summary>
         public bool twoHanded;
@@ -24,6 +25,8 @@ namespace Fantasy.Data
         /// <summary>상점에서 살 때의 값(메소).</summary>
         public int price;
         public int attack, magicAttack, defense, magicDefense, str, dex, intel, luk;
+        /// <summary>장비가 더하는 회피율과 이동속도(%).</summary>
+        public int evasion, speed;
         /// <summary>툴팁에 보일 장비 분류(예: 대검, 모자).</summary>
         public string category = "";
         /// <summary>착용 조건. 0 이면 조건이 없다.</summary>

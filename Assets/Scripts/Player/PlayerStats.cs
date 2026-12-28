@@ -62,7 +62,7 @@ namespace Fantasy.Player
         /// <summary>명중률: (8×DEX + 5×LUK) / 10.</summary>
         public float Accuracy => (8 * Stats.dex + 5 * Stats.luk) / 10f + Buff(p => p.accuracy);
         /// <summary>회피율: 5×LUK / 10.</summary>
-        public float Evasion => 5 * Stats.luk / 10f + Buff(p => p.evasion);
+        public float Evasion => 5 * Stats.luk / 10f + Sum(i => i.evasion) + Buff(p => p.evasion);
         /// <summary>손재주: 네 능력치 합 / 4.</summary>
         public int Handicraft => (Stats.str + Stats.dex + Stats.intel + Stats.luk) / 4;
         /// <summary>총 공격력: 장비(무기·장갑) 공격력에, 아대를 끼면 표창 공격력을 더한다.</summary>
@@ -243,7 +243,7 @@ namespace Fantasy.Player
         }
 
         /// <summary>버프로 오른 이동속도(%).</summary>
-        public int SpeedBonus => Buff(p => p.speed);
+        public int SpeedBonus => Sum(i => i.speed) + Buff(p => p.speed);
 
         /// <summary>화면에 띄울 획득 알림.</summary>
         public LootFeed Feed { get; } = new LootFeed();

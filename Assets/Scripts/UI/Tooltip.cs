@@ -45,6 +45,7 @@ namespace Fantasy.UI
             void Add(string label, int v) { if (v != 0) lines.Add($"{label} : +{v}"); }
             Add("STR", item.str); Add("DEX", item.dex); Add("INT", item.intel); Add("LUK", item.luk);
             Add("공격력", item.attack); Add("마력", item.magicAttack); Add("물리방어력", item.defense); Add("마법방어력", item.magicDefense);
+            Add("회피율", item.evasion); Add("이동속도", item.speed);
             return new Tooltip { Title = item.name, Icon = ItemUi.Icon(item.icon), Reqs = reqs, Options = lines.ToArray() };
         }
 

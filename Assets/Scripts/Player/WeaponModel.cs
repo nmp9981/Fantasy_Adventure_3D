@@ -17,7 +17,7 @@ namespace Fantasy.Player
         public static readonly IReadOnlyList<string> Kinds = new[]
             { "sword", "sword1h", "axe1h", "mace1h", "axe2h", "mace2h", "spear", "polearm", "bow", "crossbow", "claw", "dagger", "wand", "staff" };
 
-        /// <summary>kind 에 해당하는 무기를 parent 아래에 만든다. 모르는 종류면 null. 색이 정해진 검은 item 의 모양을 따른다.</summary>
+        /// <summary>kind 에 해당하는 무기를 parent 아래에 만든다. 모르는 종류면 null. 색이 정해진 검·단검·아대는 item 의 모양을 따른다.</summary>
         public static Transform Build(string kind, Transform parent, Material mat, ItemData item = null)
         {
             if (System.Array.IndexOf((string[])Kinds, kind) < 0) return null;
@@ -26,6 +26,12 @@ namespace Fantasy.Player
             if ((kind == "sword" || kind == "sword1h") && !string.IsNullOrEmpty(item?.color))
             {
                 NamedSword(root, mat, kind == "sword", item.look, Hex(item.color), Hex(item.trim));
+                return root;
+            }
+            if ((kind == "dagger" || kind == "claw") && !string.IsNullOrEmpty(item?.color))
+            {
+                if (kind == "dagger") NamedDagger(root, mat, item.look, Hex(item.color), Hex(item.trim));
+                else NamedClaw(root, mat, item.look, Hex(item.color), Hex(item.trim));
                 return root;
             }
             switch (kind)
@@ -114,6 +120,99 @@ namespace Fantasy.Player
                     Ball(t, m, "Gem", new Vector3(0, 0, start - 0.025f), Vector3.one * (great ? 0.13f : 0.105f), Color.Lerp(trim, Color.white, 0.35f));
                     for (int s = -1; s <= 1; s += 2)
                         Ball(t, m, s < 0 ? "Wing_Lower" : "Wing_Upper", new Vector3(0, s * (great ? 0.17f : 0.13f), start + 0.02f), Vector3.one * 0.065f, trim);
+                    break;
+            }
+        }
+
+        // 이름 있는 단검: 날 모양과 색이 다르다.
+        static void NamedDagger(Transform t, Material m, string look, Color blade, Color trim)
+        {
+            Color shine = Color.Lerp(blade, Color.white, 0.6f), grip = Color.Lerp(trim, Color.black, 0.45f);
+            Box(t, m, "Grip", new Vector3(0, 0, -0.03f), new Vector3(0.06f, 0.065f, 0.16f), grip);
+            Box(t, m, "Guard", new Vector3(0, 0, 0.065f), new Vector3(0.08f, look == "katar" || look == "trident" ? 0.22f : 0.15f, 0.035f), trim);
+            Ball(t, m, "Pommel", new Vector3(0, 0, -0.12f), Vector3.one * 0.075f, trim);
+            switch (look)
+            {
+                case "razor":    // 끝이 네모난 면도날
+                    Plate(t, m, "Blade", 0.035f, blade, P(0.08f, -0.05f), P(0.08f, 0.06f), P(0.46f, 0.085f), P(0.5f, -0.05f));
+                    Bar(t, m, "Edge", P(0.1f, -0.04f), P(0.47f, -0.04f), 0.037f, shine);
+                    break;
+                case "katar":    // 넓은 세모 날과 양옆 손잡이 살
+                    Plate(t, m, "Blade", 0.045f, blade, P(0.08f, -0.11f), P(0.08f, 0.11f), P(0.54f, 0f));
+                    Bar(t, m, "Edge", P(0.1f, 0f), P(0.46f, 0f), 0.05f, shine);
+                    for (int s = -1; s <= 1; s += 2)
+                        Bar(t, m, s < 0 ? "Rail_Lower" : "Rail_Upper", P(-0.12f, 0.085f * s), P(0.07f, 0.085f * s), 0.03f, trim);
+                    break;
+                case "trident":  // 세 갈래 날
+                    Plate(t, m, "Blade", 0.04f, blade, P(0.08f, -0.035f), P(0.08f, 0.035f), P(0.44f, 0.035f), P(0.56f, 0f), P(0.44f, -0.035f));
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Bar(t, m, s < 0 ? "Prong_Lower" : "Prong_Upper", P(0.08f, 0.07f * s), P(0.3f, 0.135f * s), 0.035f, blade);
+                        Bar(t, m, s < 0 ? "Point_Lower" : "Point_Upper", P(0.3f, 0.135f * s), P(0.43f, 0.14f * s), 0.025f, shine);
+                    }
+                    break;
+                case "claw":     // 발톱처럼 굽은 날
+                    Plate(t, m, "Blade", 0.045f, blade, P(0.08f, -0.06f), P(0.08f, 0.06f), P(0.28f, 0.11f), P(0.28f, 0.01f));
+                    Plate(t, m, "Blade_Tip", 0.045f, blade, P(0.28f, 0.01f), P(0.28f, 0.11f), P(0.4f, 0.07f), P(0.48f, -0.1f));
+                    Bar(t, m, "Edge", P(0.28f, 0.095f), P(0.46f, -0.07f), 0.048f, shine);
+                    break;
+                case "curve":    // 끝이 살짝 들린 날
+                    Plate(t, m, "Blade", 0.04f, blade, P(0.08f, -0.045f), P(0.08f, 0.045f), P(0.3f, 0.07f), P(0.3f, -0.015f));
+                    Plate(t, m, "Blade_Tip", 0.04f, blade, P(0.3f, -0.015f), P(0.3f, 0.07f), P(0.55f, 0.13f), P(0.42f, 0.02f));
+                    Bar(t, m, "Edge", P(0.1f, 0f), P(0.36f, 0.035f), 0.043f, shine);
+                    break;
+                default:
+                    Plate(t, m, "Blade", 0.04f, blade, P(0.08f, -0.045f), P(0.08f, 0.055f), P(0.32f, 0.06f), P(0.48f, -0.02f), P(0.28f, -0.045f));
+                    Bar(t, m, "Edge", P(0.1f, 0.005f), P(0.38f, 0.005f), 0.043f, shine);
+                    break;
+            }
+        }
+
+        // 이름 있는 아대: 손과 팔목 덮개의 색과 장식이 다르다. 장식은 앞(+Z)과 옆에 단다.
+        static void NamedClaw(Transform t, Material m, string look, Color plate, Color trim)
+        {
+            Color dark = Color.Lerp(trim, Color.black, 0.5f), shine = Color.Lerp(plate, Color.white, 0.6f);
+            Ball(t, m, "Glove", Vector3.zero, new Vector3(0.23f, 0.2f, 0.24f), trim);
+            Box(t, m, "Bracer", new Vector3(0, 0.14f, 0), new Vector3(0.23f, 0.2f, 0.23f), Color.Lerp(plate, Color.black, 0.3f));
+            Box(t, m, "Cap", new Vector3(0, 0.25f, 0), new Vector3(0.27f, 0.08f, 0.27f), dark);
+            Box(t, m, "Plate", new Vector3(0, 0.1f, 0.12f), new Vector3(0.19f, 0.2f, 0.05f), plate);
+            Box(t, m, "Strap", new Vector3(0, 0.06f, 0), new Vector3(0.25f, 0.045f, 0.25f), dark);
+            switch (look)
+            {
+                case "spike":    // 판에 박은 뿔 세 개
+                    for (int i = -1; i <= 1; i++)
+                        Bar(t, m, "Spike" + (i + 1), P(0.13f, 0.1f + i * 0.07f), P(0.27f, 0.13f + i * 0.09f), 0.035f, shine);
+                    break;
+                case "fang":     // 손 앞으로 뻗은 갈퀴
+                    for (int i = -1; i <= 1; i += 2)
+                    {
+                        Box(t, m, "Fang" + (i + 1), new Vector3(i * 0.055f, -0.1f, 0.13f), new Vector3(0.035f, 0.2f, 0.04f), shine);
+                        Box(t, m, "Fang_Tip" + (i + 1), new Vector3(i * 0.055f, -0.21f, 0.15f), new Vector3(0.025f, 0.08f, 0.03f), plate);
+                    }
+                    break;
+                case "ring":     // 둥근 문양
+                    Ball(t, m, "Ring", new Vector3(0, 0.11f, 0.145f), new Vector3(0.15f, 0.15f, 0.04f), trim);
+                    Ball(t, m, "Core", new Vector3(0, 0.11f, 0.165f), new Vector3(0.075f, 0.075f, 0.04f), shine);
+                    break;
+                case "wing":     // 양옆으로 뻗은 날개
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        var wing = Primitive(t, m, PrimitiveType.Cube, s < 0 ? "Wing_Left" : "Wing_Right",
+                            new Vector3(s * 0.19f, 0.22f, 0.02f), new Vector3(0.16f, 0.07f, 0.05f), plate);
+                        wing.localRotation = Quaternion.Euler(0, 0, s * 35f);
+                    }
+                    Ball(t, m, "Gem", new Vector3(0, 0.12f, 0.16f), Vector3.one * 0.08f, trim);
+                    break;
+                case "beetle":   // 풍뎅이 등딱지와 뿔
+                    Ball(t, m, "Shell", new Vector3(0, 0.12f, 0.12f), new Vector3(0.25f, 0.27f, 0.13f), plate);
+                    Box(t, m, "Seam", new Vector3(0, 0.1f, 0.185f), new Vector3(0.018f, 0.22f, 0.012f), dark);
+                    Ball(t, m, "Shine", new Vector3(-0.055f, 0.17f, 0.18f), Vector3.one * 0.05f, shine);
+                    Bar(t, m, "Horn", P(0.14f, 0.24f), P(0.24f, 0.36f), 0.045f, dark);
+                    Ball(t, m, "Horn_Tip", new Vector3(0, 0.37f, 0.25f), Vector3.one * 0.06f, plate);
+                    break;
+                default:
+                    for (int i = -1; i <= 1; i++)
+                        Ball(t, m, "Stud" + (i + 1), new Vector3(i * 0.06f, 0.1f, 0.15f), Vector3.one * 0.04f, shine);
                     break;
             }
         }

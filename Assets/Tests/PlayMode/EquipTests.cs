@@ -81,6 +81,7 @@ namespace Fantasy.Tests
             var skills = _go.AddComponent<PlayerSkills>();
             Assert.IsFalse(skills.TryCast(0), "무기 없이는 스킬을 쓸 수 없다");
 
+            while (_s.Level < 10) _s.AddExp(_s.Exp.NeedFor(_s.Level));   // 카알 대검은 Lv 10
             Assert.IsTrue(_s.Equip(Index("sword_kaal")));
             Assert.AreEqual("sword1h", model.WeaponKind);
             Assert.IsTrue(skills.TryCast(0));

@@ -11,7 +11,7 @@ namespace Fantasy.Tests
     /// <summary>한손검 13자루와 두손검 10자루.</summary>
     public class SwordTests
     {
-        static readonly (string id, string name, bool two, int level)[] Swords = { ("sword_basic", "검", false, 0), ("sword_kaal", "카알 대검", false, 0), ("sword_saber", "사브르", false, 10), ("sword_viking", "바이킹 소드", false, 15), ("sword_kukri", "쿠크리", false, 20), ("sword_gladius", "글라디우스", false, 30), ("sword_cutlass", "커틀러스", false, 35), ("sword_traus", "트라우스", false, 40), ("sword_hero", "영웅의 글라디우스", false, 50), ("sword_jewel", "쥬얼 쿠아다라", false, 60), ("sword_neocora", "네오 코라", false, 70), ("sword_redkatana", "레드 카타나", false, 80), ("sword_redwhip", "붉은 채찍", false, 90), ("great_wood", "목검", true, 0), ("great_roundwood", "환목검", true, 10), ("great_basic", "양손검", true, 20), ("great_wangfu", "왕푸", true, 30), ("great_cloody", "클러디", true, 40), ("great_highlander", "하이랜더", true, 50), ("great_jade", "쟈드", true, 60), ("great_hogeom", "호검", true, 70), ("great_grees", "그리스", true, 80), ("great_gerun", "그륜힐", true, 90) };
+        static readonly (string id, string name, bool two, int level)[] Swords = { ("sword_basic", "검", false, 0), ("sword_kaal", "카알 대검", false, 10), ("sword_saber", "사브르", false, 15), ("sword_viking", "바이킹 소드", false, 20), ("sword_kukri", "쿠크리", false, 20), ("sword_gladius", "글라디우스", false, 30), ("sword_cutlass", "커틀러스", false, 35), ("sword_traus", "트라우스", false, 40), ("sword_hero", "영웅의 글라디우스", false, 45), ("sword_jewel", "쥬얼 쿠아다라", false, 50), ("sword_neocora", "네오 코라", false, 60), ("sword_redkatana", "레드 카타나", false, 70), ("sword_redwhip", "붉은 채찍", false, 35), ("great_wood", "목검", true, 10), ("great_roundwood", "환목검", true, 15), ("great_basic", "양손검", true, 20), ("great_wangfu", "왕푸", true, 30), ("great_cloody", "클러디", true, 25), ("great_highlander", "하이랜더", true, 35), ("great_jade", "쟈드", true, 40), ("great_hogeom", "호검", true, 50), ("great_grees", "그리스", true, 60), ("great_gerun", "그륜힐", true, 70) };
 
         [UnityTest]
         public IEnumerator EverySword_HasData_Icon_Model_AndIsSold()
@@ -48,7 +48,7 @@ namespace Fantasy.Tests
             Assert.IsTrue(s.Buy("sword_redwhip", out var why), why);
             int index = 0;
             while (s.Bag[index].id != "sword_redwhip") index++;
-            Assert.IsFalse(s.Equip(index), "Lv 90 무기는 새 캐릭터가 못 든다");
+            Assert.IsFalse(s.Equip(index), "Lv 35 무기는 새 캐릭터가 못 든다");
             Assert.AreEqual("sword_kaal", s.Equipped("WEAPON").id);
         }
 
