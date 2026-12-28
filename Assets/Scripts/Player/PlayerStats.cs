@@ -87,11 +87,29 @@ namespace Fantasy.Player
             var item = _bag[index];
             if (!MeetsRequirements(item)) { Refused = item; return false; }
             if (!item.Fits(Class.id)) return false;
+            // 같은 부위의 것과 함께 입을 수 없는 것을 벗어 가방에 돌려놓는다. 넣을 자리가 모자라면 착용하지 않는다.
+            var off = new List<ItemData>();
             var old = Equipped(item.slot);
+            if (old != null) off.Add(old);
+            off.AddRange(Conflicts(item));
+            if (_bag.Count - 1 + off.Count > Items.bagSize) return false;
+            foreach (var other in off) _equipped.Remove(other.slot);
             _equipped[item.slot] = item;
-            if (old != null) _bag[index] = old; else _bag.RemoveAt(index);
+            _bag.RemoveAt(index);
+            _bag.InsertRange(index, off);
             OnEquipmentChanged();
             return true;
+        }
+
+        // 다른 부위지만 item 과 함께 입을 수 없는 착용 장비: 한벌옷과 상·하의, 두손 무기와 방패.
+        IEnumerable<ItemData> Conflicts(ItemData item)
+        {
+            foreach (var other in _equipped.Values)
+                if ((item.slot == "OVERALL" && (other.slot == "CLOTHES" || other.slot == "PANTS"))
+                    || (other.slot == "OVERALL" && (item.slot == "CLOTHES" || item.slot == "PANTS"))
+                    || (item.slot == "SHIELD" && other.slot == "WEAPON" && other.twoHanded)
+                    || (item.slot == "WEAPON" && item.twoHanded && other.slot == "SHIELD"))
+                    yield return other;
         }
 
         /// <summary>slot 의 장비를 벗어 가방에 넣는다. 가방이 가득 차면 벗지 않는다.</summary>
@@ -427,7 +445,15 @@ namespace Fantasy.Player
             var held = Equipped("WEAPON");
             if (held != null && !held.Fits(Class.id)) _equipped.Remove("WEAPON");
             var weapon = Items.items.Find(i => i.slot == "WEAPON" && i.classId == Class.id);
-            if (weapon != null) _equipped["WEAPON"] = weapon;
+            if (weapon != null)
+            {
+                foreach (var other in new List<ItemData>(Conflicts(weapon)))
+                {
+                    _equipped.Remove(other.slot);
+                    _bag.Add(other);
+                }
+                _equipped["WEAPON"] = weapon;
+            }
             Recalc(true);
             Fantasy.Combat.Fx.LevelUp(transform);
             return true;

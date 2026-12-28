@@ -53,11 +53,11 @@ namespace Fantasy.Player
             RefreshRenderers();
         }
 
-        /// <summary>지금 몸에 보이는 방어구. 키는 부위 이름(CAP, CLOTHES, PANTS, SHOES, GLOVES).</summary>
+        /// <summary>지금 몸에 보이는 방어구. 키는 무기를 뺀 부위 이름.</summary>
         public IReadOnlyDictionary<string, List<GameObject>> Worn => _worn;
         readonly Dictionary<string, List<GameObject>> _worn = new Dictionary<string, List<GameObject>>();
         readonly Dictionary<string, string> _wornId = new Dictionary<string, string>();
-        static readonly string[] ArmorSlots = { "CAP", "CLOTHES", "PANTS", "SHOES", "GLOVES" };
+        static readonly string[] ArmorSlots = { "CAP", "CLOTHES", "PANTS", "OVERALL", "SHOES", "GLOVES", "EARRING", "SHIELD", "CAPE" };
 
         /// <summary>착용 중인 방어구를 몸에 보인다. equipped 는 부위 이름을 받아 그 부위의 장비(없으면 null)를 돌려준다.</summary>
         public void Wear(System.Func<string, ItemData> equipped)
@@ -123,6 +123,48 @@ namespace Fantasy.Player
                         Add(arm, PrimitiveType.Sphere, HandPos, Vector3.one * 0.26f, color);
                         Add(arm, PrimitiveType.Cylinder, HandPos + new Vector3(0f, 0.11f, 0f), new Vector3(0.22f, 0.035f, 0.22f), trim);
                     }
+                    break;
+                case "OVERALL":
+                    Add(root, PrimitiveType.Capsule, new Vector3(0f, -0.2f, 0f), new Vector3(0.57f, 0.3f, 0.47f), color);
+                    Add(root, PrimitiveType.Sphere, new Vector3(0f, -0.42f, 0f), new Vector3(0.62f, 0.3f, 0.5f), color);
+                    Add(root, PrimitiveType.Cylinder, new Vector3(0f, -0.3f, 0f), new Vector3(0.57f, 0.035f, 0.48f), trim);
+                    Add(root, PrimitiveType.Cylinder, new Vector3(0f, 0.02f, 0f), new Vector3(0.46f, 0.03f, 0.39f), trim);
+                    foreach (var arm in new[] { _armL, _armR })
+                        Add(arm, PrimitiveType.Capsule, new Vector3(0f, -0.17f, 0f), new Vector3(0.22f, 0.2f, 0.22f), color);
+                    foreach (var leg in new[] { _legL, _legR })
+                    {
+                        Add(leg, PrimitiveType.Capsule, new Vector3(0f, -0.2f, 0f), new Vector3(0.27f, 0.23f, 0.29f), color);
+                        Add(leg, PrimitiveType.Cylinder, new Vector3(0f, -0.36f, 0f), new Vector3(0.28f, 0.025f, 0.3f), trim);
+                    }
+                    break;
+                case "EARRING":
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        Add(_head, PrimitiveType.Sphere, new Vector3(side * 0.55f, -0.27f, 0.06f), Vector3.one * 0.09f, color);
+                        Add(_head, PrimitiveType.Sphere, new Vector3(side * 0.56f, -0.37f, 0.06f), new Vector3(0.12f, 0.15f, 0.12f), trim);
+                    }
+                    break;
+                case "SHIELD":
+                {
+                    // 왼손 앞에 세워 든 둥근 방패: 테두리, 판, 가운데 징
+                    var turn = Quaternion.Euler(0f, -35f, 0f);
+                    var at = HandPos + new Vector3(-0.06f, 0.08f, 0.14f);
+                    void Disc(float out_, float size, float thick, Color c)
+                    {
+                        Add(_armL, PrimitiveType.Cylinder, at + turn * new Vector3(0f, 0f, out_), new Vector3(size, thick, size), c);
+                        parts[parts.Count - 1].transform.localRotation = turn * Quaternion.Euler(90f, 0f, 0f);
+                    }
+                    Disc(0f, 0.5f, 0.022f, trim);
+                    Disc(0.02f, 0.39f, 0.022f, color);
+                    Add(_armL, PrimitiveType.Sphere, at + turn * new Vector3(0f, 0f, 0.05f), Vector3.one * 0.12f, trim);
+                    break;
+                }
+                case "CAPE":
+                    Add(root, PrimitiveType.Cube, new Vector3(0f, -0.26f, -0.27f), new Vector3(0.52f, 0.56f, 0.045f), color);
+                    parts[parts.Count - 1].transform.localRotation = Quaternion.Euler(14f, 0f, 0f);
+                    Add(root, PrimitiveType.Cube, new Vector3(0f, -0.52f, -0.338f), new Vector3(0.54f, 0.06f, 0.055f), trim);
+                    parts[parts.Count - 1].transform.localRotation = Quaternion.Euler(14f, 0f, 0f);
+                    Add(root, PrimitiveType.Cylinder, new Vector3(0f, 0.02f, -0.03f), new Vector3(0.48f, 0.035f, 0.42f), trim);
                     break;
             }
             return parts;

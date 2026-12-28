@@ -21,8 +21,8 @@ namespace Fantasy.UI
         {
             new Slot("CAP", 1, 0),
             new Slot("MEDAL", 0, 1), new Slot("FOREHEAD", 1, 1), new Slot("RING", 3, 1), new Slot("RING", 4, 1),
-            new Slot("EYE\nACC", 2, 2), new Slot("EAR\nACC", 3, 2),
-            new Slot("MANTLE", 0, 3), new Slot("CLOTHES", 1, 3), new Slot("PENDANT", 2, 3), new Slot("WEAPON", 3, 3), new Slot("SHIELD", 4, 3),
+            new Slot("EYE\nACC", 2, 2), new Slot("EARRING", 3, 2),
+            new Slot("CAPE", 0, 3), new Slot("CLOTHES", 1, 3), new Slot("PENDANT", 2, 3), new Slot("WEAPON", 3, 3), new Slot("SHIELD", 4, 3),
             new Slot("GLOVES", 0, 4), new Slot("PANTS", 1, 4), new Slot("BELT", 2, 4), new Slot("RING", 3, 4), new Slot("RING", 4, 4),
             new Slot("SHOES", 2, 5), new Slot("PET\nMP", 4, 5),
             new Slot("TAMING\nMOB", 0, 6), new Slot("SADDLE", 1, 6), new Slot("MOB\nEQUIP", 2, 6), new Slot("PET\nACC", 3, 6), new Slot("PET\nHP", 4, 6),
@@ -50,9 +50,12 @@ namespace Fantasy.UI
             {
                 var r = SlotRect(panel, slot);
                 Fill(r, Hex("#bccfe2"));
-                var item = p.Equipped(slot.label);
-                if (item == null) GUI.Label(new Rect(r.x + 3, r.y + 3, r.width - 3, 34), slot.label, _label);
-                else if (ItemUi.Slot(r, item.icon, () => Tooltip.Of(item, p))) takeOff = slot.label;
+                // 한벌옷은 상의 칸에 보이고, 그동안 하의 칸은 막힌다.
+                var overall = p.Equipped("OVERALL");
+                var item = p.Equipped(slot.label) ?? (slot.label == "CLOTHES" ? overall : null);
+                if (item != null) { if (ItemUi.Slot(r, item.icon, () => Tooltip.Of(item, p))) takeOff = item.slot; }
+                else if (slot.label == "PANTS" && overall != null) Fill(r, Hex("#93a6bd"));
+                else GUI.Label(new Rect(r.x + 3, r.y + 3, r.width - 3, 34), slot.label, _label);
             }
             if (takeOff != null) p.Unequip(takeOff);
         }

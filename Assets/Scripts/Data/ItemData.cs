@@ -4,13 +4,15 @@ using UnityEngine;
 
 namespace Fantasy.Data
 {
-    /// <summary>장비 하나. slot 은 장비창의 칸 이름(WEAPON, CAP, CLOTHES, PANTS, SHOES, GLOVES)이다.</summary>
+    /// <summary>장비 하나. slot 은 부위 이름(CAP, CLOTHES, PANTS, OVERALL, GLOVES, SHOES, WEAPON, EARRING, SHIELD, CAPE)이다.</summary>
     [Serializable]
     public class ItemData
     {
         public string id, name, slot;
         /// <summary>무기 모양(sword1h, sword, axe1h … staff). 무기가 아니면 빈 값.</summary>
         public string weaponKind = "";
+        /// <summary>두 손으로 드는 무기. 방패와 함께 착용할 수 없다.</summary>
+        public bool twoHanded;
         /// <summary>착용할 수 있는 직업 id. 비어 있으면 누구나.</summary>
         public string classId = "";
         /// <summary>Resources/UI 의 아이콘 파일 이름.</summary>
