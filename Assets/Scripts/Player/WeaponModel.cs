@@ -17,7 +17,7 @@ namespace Fantasy.Player
         public static readonly IReadOnlyList<string> Kinds = new[]
             { "sword", "sword1h", "axe1h", "mace1h", "axe2h", "mace2h", "spear", "polearm", "bow", "crossbow", "claw", "dagger", "wand", "staff" };
 
-        /// <summary>kind 에 해당하는 무기를 parent 아래에 만든다. 모르는 종류면 null. 색이 정해진 검·단검·아대는 item 의 모양을 따른다.</summary>
+        /// <summary>kind 에 해당하는 무기를 parent 아래에 만든다. 모르는 종류면 null. 색이 정해진 무기는 item 의 모양을 따른다.</summary>
         public static Transform Build(string kind, Transform parent, Material mat, ItemData item = null)
         {
             if (System.Array.IndexOf((string[])Kinds, kind) < 0) return null;
@@ -32,6 +32,11 @@ namespace Fantasy.Player
             {
                 if (kind == "dagger") NamedDagger(root, mat, item.look, Hex(item.color), Hex(item.trim));
                 else NamedClaw(root, mat, item.look, Hex(item.color), Hex(item.trim));
+                return root;
+            }
+            if ((kind.StartsWith("axe") || kind.StartsWith("mace") || kind == "spear" || kind == "polearm") && !string.IsNullOrEmpty(item?.color))
+            {
+                NamedHaft(root, mat, kind, item.look, Hex(item.color), Hex(item.trim));
                 return root;
             }
             switch (kind)
@@ -213,6 +218,194 @@ namespace Fantasy.Player
                 default:
                     for (int i = -1; i <= 1; i++)
                         Ball(t, m, "Stud" + (i + 1), new Vector3(i * 0.06f, 0.1f, 0.15f), Vector3.one * 0.04f, shine);
+                    break;
+            }
+        }
+
+        // 이름 있는 도끼·둔기·창·폴암: 자루 길이는 종류가, 머리 모양은 look 이 정한다. 날은 +Y 쪽을 향한다.
+        static void NamedHaft(Transform t, Material m, string kind, string look, Color head, Color wood)
+        {
+            bool one = kind == "axe1h" || kind == "mace1h";
+            bool pole = kind == "spear" || kind == "polearm";
+            float back = one ? -0.14f : pole ? -0.55f : -0.3f;
+            float z = one ? 0.55f : pole ? 1.12f : 0.95f;      // 머리 가운데
+            float k = one ? 1f : pole ? 1.15f : 1.4f;          // 머리 크기
+            Color shine = Color.Lerp(head, Color.white, 0.6f), dark = Color.Lerp(head, Color.black, 0.45f);
+
+            Box(t, m, "Shaft", new Vector3(0, 0, (z + back) / 2f), new Vector3(0.065f, 0.065f, z - back), wood);
+            Ball(t, m, "Butt", new Vector3(0, 0, back), Vector3.one * 0.085f, dark);
+
+            Vector2 H(float dz, float dy) => P(z + dz * k, dy * k);
+            void Sheet(string name, Color c, float thick, params Vector2[] pts) => Plate(t, m, name, thick, c, pts);
+            void Block(string name, float dz, float dy, float x, float h, float d, Color c) =>
+                Box(t, m, name, new Vector3(0, dy * k, z + dz * k), new Vector3(x * k, h * k, d * k), c);
+            void Orb(string name, float dz, float dy, float x, float h, float d, Color c) =>
+                Ball(t, m, name, new Vector3(0, dy * k, z + dz * k), new Vector3(x * k, h * k, d * k), c);
+            void Rod(string name, float z0, float y0, float z1, float y1, float thick, Color c) =>
+                Bar(t, m, name, H(z0, y0), H(z1, y1), thick * k, c);
+            // 도끼날. side 는 +1(앞) 또는 -1(뒤), w 는 날 폭, reach 는 뻗는 길이.
+            void Axe(string name, float side, float w, float reach)
+            {
+                var pts = side > 0 ? new[] { H(-0.07f, 0.03f), H(-w, reach), H(w, reach), H(0.07f, 0.03f) }
+                                   : new[] { H(0.07f, -0.03f), H(w, -reach), H(-w, -reach), H(-0.07f, -0.03f) };
+                Sheet(name, head, 0.055f, pts);
+                Block(name + "_Edge", 0f, side * (reach - 0.015f), 0.07f, 0.035f, w * 2f, shine);
+            }
+
+            if (kind.StartsWith("axe") && look != "brush")
+            {
+                if (look == "double") { Axe("Head", 1f, 0.16f, 0.25f); Axe("Head_Back", -1f, 0.16f, 0.25f); }
+                else if (look == "broad") { Axe("Head", 1f, 0.21f, 0.27f); Block("Poll", 0f, -0.07f, 0.09f, 0.08f, 0.13f, dark); }
+                else if (look == "hook")
+                {
+                    Axe("Head", 1f, 0.14f, 0.29f);
+                    Rod("Beard", -0.13f, 0.27f, -0.24f, 0.13f, 0.045f, head);
+                    Rod("Spur", 0f, -0.04f, 0.07f, -0.18f, 0.05f, dark);
+                }
+                else Axe("Head", 1f, 0.14f, 0.24f);
+                Block("Collar", 0f, 0f, 0.1f, 0.1f, 0.13f, dark);
+                return;
+            }
+
+            switch (look)
+            {
+                case "brush":    // 붓: 손잡이 끝에 털 뭉치
+                    Block("Ferrule", -0.02f, 0f, 0.13f, 0.13f, 0.09f, Hex("#c9ccd4"));
+                    Orb("Bristle", 0.12f, 0f, 0.17f, 0.17f, 0.26f, head);
+                    Orb("Tip", 0.27f, 0f, 0.07f, 0.07f, 0.16f, dark);
+                    break;
+                case "hammer":
+                    Block("Head", 0f, 0f, 0.2f, 0.4f, 0.22f, head);
+                    Block("Band", 0f, 0f, 0.22f, 0.08f, 0.24f, dark);
+                    Block("Face", 0f, 0.21f, 0.21f, 0.035f, 0.23f, shine);
+                    break;
+                case "ball":
+                    Orb("Head", 0.04f, 0f, 0.3f, 0.3f, 0.3f, head);
+                    Block("Neck", -0.12f, 0f, 0.11f, 0.11f, 0.07f, dark);
+                    Orb("Glint", 0.1f, 0.09f, 0.08f, 0.08f, 0.08f, shine);
+                    break;
+                case "bag":      // 손잡이 달린 가방
+                    Rod("Handle_L", -0.05f, -0.07f, 0.04f, -0.07f, 0.03f, dark);
+                    Rod("Handle_R", -0.05f, 0.07f, 0.04f, 0.07f, 0.03f, dark);
+                    Block("Body", 0.18f, 0f, 0.14f, 0.34f, 0.27f, head);
+                    Block("Flap", 0.09f, 0f, 0.155f, 0.345f, 0.07f, dark);
+                    Block("Lock", 0.14f, 0f, 0.17f, 0.06f, 0.045f, wood);
+                    break;
+                case "plunger":
+                    Block("Neck", 0f, 0f, 0.11f, 0.11f, 0.07f, dark);
+                    Orb("Cup", 0.09f, 0f, 0.3f, 0.3f, 0.17f, head);
+                    Block("Rim", 0.17f, 0f, 0.3f, 0.3f, 0.03f, dark);
+                    break;
+                case "shovel":
+                    Sheet("Head", head, 0.04f, H(-0.04f, -0.13f), H(-0.04f, 0.13f), H(0.3f, 0.13f), H(0.3f, -0.13f));
+                    Block("Neck", -0.04f, 0f, 0.09f, 0.11f, 0.07f, dark);
+                    break;
+                case "spade":
+                    Sheet("Head", head, 0.04f, H(-0.04f, -0.14f), H(-0.04f, 0.14f), H(0.34f, 0f));
+                    Block("Neck", -0.04f, 0f, 0.09f, 0.11f, 0.07f, dark);
+                    break;
+                case "brick":
+                    Block("Head", 0.06f, 0f, 0.17f, 0.34f, 0.2f, head);
+                    Block("Mortar", 0.06f, 0f, 0.175f, 0.345f, 0.025f, wood);
+                    break;
+                case "rebar":    // 콘크리트 덩이에 철근이 삐져나온 망치
+                    Block("Head", 0f, 0f, 0.2f, 0.34f, 0.22f, Hex("#a8a49c"));
+                    Rod("Rebar_A", 0.05f, 0.15f, 0.12f, 0.3f, 0.03f, head);
+                    Rod("Rebar_B", -0.04f, -0.15f, -0.08f, -0.29f, 0.03f, head);
+                    Rod("Rebar_C", 0.1f, -0.05f, 0.26f, -0.08f, 0.03f, head);
+                    break;
+                case "wrench":
+                    Block("Head", 0f, 0f, 0.09f, 0.2f, 0.16f, head);
+                    Block("Jaw_Fixed", 0.14f, 0.075f, 0.09f, 0.07f, 0.14f, head);
+                    Block("Jaw_Moving", 0.13f, -0.075f, 0.09f, 0.06f, 0.11f, shine);
+                    Orb("Screw", -0.02f, 0f, 0.11f, 0.07f, 0.07f, dark);
+                    break;
+                case "pick":
+                    Rod("Pick_Front", 0.04f, 0f, -0.05f, 0.34f, 0.07f, head);
+                    Rod("Pick_Back", 0.04f, 0f, -0.05f, -0.34f, 0.07f, head);
+                    Block("Eye", 0.02f, 0f, 0.11f, 0.11f, 0.12f, dark);
+                    break;
+                case "bottle":   // 병을 거꾸로 쥔 모양
+                    Orb("Body", 0.1f, 0f, 0.26f, 0.26f, 0.4f, head);
+                    Block("Neck", -0.12f, 0f, 0.09f, 0.09f, 0.12f, head);
+                    Block("Label", 0.1f, 0f, 0.265f, 0.265f, 0.14f, wood);
+                    Orb("Glint", 0.18f, 0.09f, 0.06f, 0.06f, 0.1f, shine);
+                    break;
+                case "fork":     // 갈래가 긴 포크
+                    Block("Neck", 0f, 0f, 0.05f, 0.24f, 0.05f, head);
+                    for (int i = -1; i <= 1; i++) Rod("Prong" + (i + 1), 0f, i * 0.1f, 0.3f, i * 0.1f, 0.035f, head);
+                    break;
+                case "trident":
+                    Sheet("Tip", head, 0.045f, H(0f, -0.04f), H(0f, 0.04f), H(0.36f, 0f));
+                    Block("Cross", 0f, 0f, 0.055f, 0.34f, 0.05f, head);
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Rod(s < 0 ? "Prong_Lower" : "Prong_Upper", 0f, s * 0.15f, 0.18f, s * 0.17f, 0.045f, head);
+                        Rod(s < 0 ? "Point_Lower" : "Point_Upper", 0.18f, s * 0.17f, 0.28f, s * 0.14f, 0.03f, shine);
+                    }
+                    break;
+                case "snake":    // 뱀처럼 굽이치는 날
+                    for (int i = 0; i < 4; i++)
+                        Rod("Wave" + i, i * 0.11f, (i % 2 == 0 ? -0.04f : 0.04f), (i + 1) * 0.11f, (i % 2 == 0 ? 0.04f : -0.04f), 0.07f - i * 0.012f, i % 2 == 0 ? head : shine);
+                    Block("Collar", 0f, 0f, 0.1f, 0.12f, 0.08f, dark);
+                    break;
+                case "cross":
+                    Sheet("Tip", head, 0.045f, H(0f, -0.05f), H(0f, 0.05f), H(0.36f, 0f));
+                    Sheet("Side_Upper", head, 0.04f, H(-0.02f, 0.03f), H(0.02f, 0.24f), H(0.08f, 0.03f));
+                    Sheet("Side_Lower", head, 0.04f, H(0.08f, -0.03f), H(0.02f, -0.24f), H(-0.02f, -0.03f));
+                    Block("Collar", -0.02f, 0f, 0.1f, 0.1f, 0.08f, dark);
+                    break;
+                case "blade":    // 긴 외날
+                    Sheet("Blade", head, 0.045f, H(0f, -0.05f), H(0f, 0.05f), H(0.3f, 0.09f), H(0.46f, 0.02f), H(0.3f, -0.05f));
+                    Block("Guard", 0f, 0f, 0.09f, 0.18f, 0.045f, dark);
+                    break;
+                case "axe":
+                    Axe("Head", 1f, 0.14f, 0.24f);
+                    Sheet("Tip", shine, 0.045f, H(0.07f, -0.045f), H(0.07f, 0.045f), H(0.32f, 0f));
+                    break;
+                case "mop":
+                    Block("Bar", 0f, 0f, 0.09f, 0.34f, 0.08f, wood);
+                    for (int i = -3; i <= 3; i++)
+                        Rod("Strand" + (i + 3), 0.02f, i * 0.05f, 0.27f - Mathf.Abs(i % 2) * 0.05f, i * 0.075f, 0.04f, i % 2 == 0 ? head : dark);
+                    break;
+                case "dragon":   // 넓은 언월도와 붉은 술
+                    Sheet("Blade", head, 0.055f, H(-0.08f, 0.02f), H(0.02f, 0.24f), H(0.3f, 0.3f), H(0.52f, 0.14f), H(0.22f, -0.04f));
+                    Rod("Edge", 0.04f, 0.23f, 0.46f, 0.17f, 0.035f, shine);
+                    Rod("Barb", 0.06f, -0.03f, -0.01f, -0.15f, 0.05f, head);
+                    Block("Collar", -0.06f, 0f, 0.12f, 0.12f, 0.11f, Hex("#d8a93c"));
+                    Orb("Tassel", -0.14f, 0f, 0.14f, 0.14f, 0.14f, Hex("#c23b3b"));
+                    break;
+                case "moon":     // 초승달 날
+                    Rod("Arc_Upper", 0.02f, 0.13f, 0.24f, 0.25f, 0.075f, head);
+                    Rod("Arc_Middle", -0.08f, 0.02f, 0.02f, 0.13f, 0.09f, head);
+                    Rod("Arc_Lower", 0.02f, -0.09f, -0.08f, 0.02f, 0.075f, head);
+                    Sheet("Tip", shine, 0.04f, H(-0.02f, -0.045f), H(-0.02f, 0.045f), H(0.26f, 0f));
+                    break;
+                case "halberd":  // 창끝과 초승달 날
+                    Sheet("Tip", shine, 0.045f, H(0.02f, -0.045f), H(0.02f, 0.045f), H(0.38f, 0f));
+                    Rod("Stem", 0f, 0f, 0f, 0.15f, 0.04f, dark);
+                    Sheet("Blade", head, 0.05f, H(-0.08f, 0.13f), H(-0.18f, 0.27f), H(0.18f, 0.27f), H(0.08f, 0.13f));
+                    Orb("Tassel", -0.1f, 0f, 0.13f, 0.13f, 0.13f, Hex("#c23b3b"));
+                    break;
+                default:
+                    if (kind == "spear")
+                    {
+                        Sheet("Tip", head, 0.05f, H(0f, -0.035f), H(0.07f, -0.1f), H(0.34f, 0f), H(0.07f, 0.1f), H(0f, 0.035f));
+                        Block("Tassel", -0.03f, 0f, 0.11f, 0.11f, 0.08f, Hex("#c23b3b"));
+                    }
+                    else if (kind == "polearm")
+                    {
+                        Sheet("Blade", head, 0.055f, H(-0.08f, 0.02f), H(0f, 0.18f), H(0.24f, 0.22f), H(0.44f, 0.13f), H(0.14f, -0.03f));
+                        Block("Collar", 0f, 0f, 0.11f, 0.11f, 0.1f, Hex("#d8a93c"));
+                    }
+                    else         // 가시 철퇴
+                    {
+                        Orb("Head", 0.05f, 0f, 0.24f, 0.24f, 0.24f, head);
+                        Orb("Spike_Top", 0.19f, 0f, 0.07f, 0.07f, 0.09f, shine);
+                        Orb("Spike_Front", 0.05f, 0.14f, 0.07f, 0.09f, 0.07f, shine);
+                        Orb("Spike_Back", 0.05f, -0.14f, 0.07f, 0.09f, 0.07f, shine);
+                        Block("Spike_Side", 0.05f, 0f, 0.31f, 0.06f, 0.06f, shine);
+                    }
                     break;
             }
         }

@@ -60,7 +60,7 @@ namespace Fantasy.Player
         /// <summary>마력: INT + 장비 마력.</summary>
         public int MagicPower => Stats.intel + EquipMagicAttack + Buff(p => p.magicAttack);
         /// <summary>명중률: (8×DEX + 5×LUK) / 10.</summary>
-        public float Accuracy => (8 * Stats.dex + 5 * Stats.luk) / 10f + Buff(p => p.accuracy);
+        public float Accuracy => (8 * Stats.dex + 5 * Stats.luk) / 10f + Sum(i => i.accuracy) + Buff(p => p.accuracy);
         /// <summary>회피율: 5×LUK / 10.</summary>
         public float Evasion => 5 * Stats.luk / 10f + Sum(i => i.evasion) + Buff(p => p.evasion);
         /// <summary>손재주: 네 능력치 합 / 4.</summary>
