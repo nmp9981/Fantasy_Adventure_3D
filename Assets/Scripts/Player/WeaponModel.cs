@@ -39,6 +39,14 @@ namespace Fantasy.Player
                 NamedHaft(root, mat, kind, item.look, Hex(item.color), Hex(item.trim));
                 return root;
             }
+            if (!string.IsNullOrEmpty(item?.color) && (kind == "bow" || kind == "crossbow" || kind == "wand" || kind == "staff"))
+            {
+                Color main = Hex(item.color), sub = Hex(item.trim);
+                if (kind == "bow") NamedBow(root, mat, item.look, main, sub);
+                else if (kind == "crossbow") NamedCrossbow(root, mat, item.look, main, sub);
+                else NamedRod(root, mat, kind == "staff", item.look, main, sub);
+                return root;
+            }
             switch (kind)
             {
                 case "sword": Sword(root, mat); break;
@@ -406,6 +414,156 @@ namespace Fantasy.Player
                         Orb("Spike_Back", 0.05f, -0.14f, 0.07f, 0.09f, 0.07f, shine);
                         Block("Spike_Side", 0.05f, 0f, 0.31f, 0.06f, 0.06f, shine);
                     }
+                    break;
+            }
+        }
+
+        // 이름 있는 활: 활대 색, 손잡이 색, 끝 장식이 다르다. 좌표는 Bow 와 같다(y 가 클수록 시위 쪽).
+        static void NamedBow(Transform t, Material m, string look, Color limb, Color grip)
+        {
+            Color shine = Color.Lerp(limb, Color.white, 0.6f);
+            Box(t, m, "Grip", Vector3.zero, new Vector3(0.09f, 0.085f, 0.22f), grip);
+            Box(t, m, "GripBand", Vector3.zero, new Vector3(0.1f, 0.095f, 0.07f), Color.Lerp(grip, Color.white, 0.35f));
+            for (int s = -1; s <= 1; s += 2)
+            {
+                string side = s < 0 ? "Lower" : "Upper";
+                Bar(t, m, side + "_Inner", P(0.1f * s, 0f), P(0.26f * s, 0.02f), 0.085f, limb);
+                Bar(t, m, side + "_Outer", P(0.26f * s, 0.02f), P(0.46f * s, 0.17f), 0.065f, limb);
+                Bar(t, m, side + "_Tip", P(0.46f * s, 0.17f), P(0.6f * s, 0.2f), 0.045f, limb);
+                Ball(t, m, side + "_Joint", new Vector3(0, 0.02f, 0.26f * s), Vector3.one * 0.12f, grip);
+                if (look == "horn") Bar(t, m, side + "_Horn", P(0.58f * s, 0.2f), P(0.7f * s, 0.1f), 0.04f, shine);
+                else if (look == "blade") Bar(t, m, side + "_Blade", P(0.24f * s, -0.03f), P(0.5f * s, 0.06f), 0.035f, shine);
+                else if (look == "wing")
+                    for (int i = 0; i < 3; i++)
+                        Bar(t, m, side + "_Feather" + i, P((0.22f + i * 0.09f) * s, 0f), P((0.36f + i * 0.1f) * s, -0.14f + i * 0.02f), 0.045f, shine);
+                else if (look == "gem")
+                {
+                    Ball(t, m, side + "_Gem", new Vector3(0, 0.02f, 0.26f * s), new Vector3(0.15f, 0.075f, 0.075f), shine);
+                    Ball(t, m, side + "_End", new Vector3(0, 0.2f, 0.6f * s), Vector3.one * 0.08f, grip);
+                }
+            }
+            Box(t, m, "String", new Vector3(0, 0.2f, 0), new Vector3(0.015f, 0.015f, 1.2f), Outline);
+        }
+
+        // 이름 있는 석궁: 날개 색과 몸통 색, 날개 장식이 다르다. 좌표는 Crossbow 와 같다.
+        static void NamedCrossbow(Transform t, Material m, string look, Color limb, Color stock)
+        {
+            float half = look == "wide" ? 0.4f : 0.31f;
+            Color shine = Color.Lerp(limb, Color.white, 0.6f);
+            Box(t, m, "Stock", new Vector3(0, -0.24f, 0), new Vector3(0.1f, 0.62f, 0.1f), stock);
+            Box(t, m, "Limb", new Vector3(0, -0.5f, 0), new Vector3(half * 2f, 0.07f, 0.08f), limb);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                string side = s < 0 ? "Left" : "Right";
+                Box(t, m, "Tip_" + side, new Vector3(half * s, -0.45f, 0), new Vector3(0.07f, 0.11f, 0.08f), shine);
+                if (look == "horn") Box(t, m, "Horn_" + side, new Vector3((half + 0.05f) * s, -0.55f, 0), new Vector3(0.05f, 0.12f, 0.06f), shine);
+                else if (look == "blade") Box(t, m, "Blade_" + side, new Vector3(0.18f * s, -0.56f, 0), new Vector3(0.22f, 0.05f, 0.03f), shine);
+                else if (look == "wing")
+                    for (int i = 0; i < 3; i++)
+                        Box(t, m, "Feather_" + side + i, new Vector3((0.16f + i * 0.08f) * s, -0.57f - i * 0.025f, 0), new Vector3(0.06f, 0.1f, 0.04f), shine);
+            }
+            if (look == "gem") Ball(t, m, "Gem", new Vector3(0, -0.5f, 0.07f), Vector3.one * 0.12f, shine);
+            Box(t, m, "String", new Vector3(0, -0.4f, 0), new Vector3(half * 2f - 0.02f, 0.015f, 0.015f), Outline);
+            Box(t, m, "Bolt", new Vector3(0, -0.45f, 0.065f), new Vector3(0.03f, 0.34f, 0.03f), Hex("#e8ebf2"));
+        }
+
+        // 이름 있는 완드·스태프: 자루 길이는 종류가, 머리 모양은 look 이 정한다.
+        static void NamedRod(Transform t, Material m, bool staff, string look, Color head, Color wood)
+        {
+            float back = staff ? -0.45f : -0.12f, z = staff ? 1.02f : 0.58f, k = staff ? 1.35f : 1f;
+            Color shine = Color.Lerp(head, Color.white, 0.6f), dark = Color.Lerp(head, Color.black, 0.4f), gold = Hex("#d8a93c");
+            Box(t, m, "Shaft", new Vector3(0, 0, (z + back) / 2f), new Vector3(0.065f, 0.065f, z - back), wood);
+            Ball(t, m, "Butt", new Vector3(0, 0, back), Vector3.one * 0.09f, Color.Lerp(wood, Color.black, 0.4f));
+            Box(t, m, "Band", new Vector3(0, 0, staff ? 0.2f : 0.08f), new Vector3(0.09f, 0.09f, 0.045f), gold);
+
+            Vector2 H(float dz, float dy) => P(z + dz * k, dy * k);
+            void Orb(string name, float dz, float dy, float size, Color c) =>
+                Ball(t, m, name, new Vector3(0, dy * k, z + dz * k), Vector3.one * (size * k), c);
+            void Rod(string name, float z0, float y0, float z1, float y1, float thick, Color c) =>
+                Bar(t, m, name, H(z0, y0), H(z1, y1), thick * k, c);
+
+            switch (look)
+            {
+                case "orb":
+                    Orb("Cradle", -0.02f, 0f, 0.09f, gold);
+                    Orb("Head", 0.08f, 0f, 0.18f, head);
+                    Orb("Glint", 0.12f, 0.05f, 0.05f, shine);
+                    break;
+                case "gem":
+                    for (int s = -1; s <= 1; s += 2) Rod(s < 0 ? "Prong_Lower" : "Prong_Upper", -0.04f, 0.02f * s, 0.11f, 0.11f * s, 0.035f, gold);
+                    Orb("Gem", 0.09f, 0f, 0.14f, head);
+                    Orb("Glint", 0.12f, 0.035f, 0.045f, shine);
+                    break;
+                case "crystal":
+                    Plate(t, m, "Crystal", 0.07f, head, H(-0.02f, 0f), H(0.08f, 0.09f), H(0.26f, 0f), H(0.08f, -0.09f));
+                    Rod("Glint", 0.03f, 0.02f, 0.2f, 0.02f, 0.025f, shine);
+                    break;
+                case "star":
+                    Plate(t, m, "Star_Long", 0.05f, head, H(-0.04f, 0f), H(0.08f, 0.04f), H(0.24f, 0f), H(0.08f, -0.04f));
+                    Plate(t, m, "Star_Side", 0.045f, head, H(0.04f, 0f), H(0.08f, 0.15f), H(0.12f, 0f), H(0.08f, -0.15f));
+                    Orb("Core", 0.08f, 0f, 0.075f, shine);
+                    break;
+                case "wing":
+                    Orb("Core", 0.06f, 0f, 0.11f, gold);
+                    for (int s = -1; s <= 1; s += 2)
+                        for (int i = 0; i < 3; i++)
+                            Rod((s < 0 ? "Wing_Lower" : "Wing_Upper") + i, 0.04f, 0.04f * s, 0.2f - i * 0.08f, (0.19f - i * 0.02f) * s, 0.045f, i == 1 ? shine : head);
+                    break;
+                case "lamp":     // 가로등
+                    Rod("Arm", 0f, 0f, 0.06f, 0.14f, 0.04f, wood);
+                    Box(t, m, "Cage_Top", new Vector3(0, 0.15f * k, z + 0.13f * k), new Vector3(0.15f, 0.16f, 0.04f), dark);
+                    Box(t, m, "Light", new Vector3(0, 0.15f * k, z + 0.04f * k), new Vector3(0.11f, 0.12f, 0.14f), head);
+                    break;
+                case "fan":      // 깃털 부채
+                    for (int i = -2; i <= 2; i++)
+                        Rod("Feather" + (i + 2), 0f, 0f, 0.26f - Mathf.Abs(i) * 0.03f, i * 0.085f, 0.055f, i % 2 == 0 ? head : Color.Lerp(head, Color.gray, 0.35f));
+                    Orb("Knot", 0f, 0f, 0.085f, gold);
+                    break;
+                case "wood":     // 끝이 갈라진 나뭇가지
+                    Rod("Branch_A", -0.04f, 0f, 0.14f, 0.09f, 0.055f, head);
+                    Rod("Branch_B", -0.02f, 0f, 0.16f, -0.07f, 0.05f, head);
+                    Rod("Twig", 0.06f, 0.05f, 0.08f, 0.16f, 0.03f, head);
+                    Orb("Knot", -0.02f, 0f, 0.11f, dark);
+                    break;
+                case "wind":     // 소용돌이 고리
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float a = i * 0.785f, b = (i + 1) * 0.785f, r0 = 0.15f - i * 0.011f, r1 = 0.15f - (i + 1) * 0.011f;
+                        Rod("Swirl" + i, 0.1f - Mathf.Cos(a) * r0, Mathf.Sin(a) * r0, 0.1f - Mathf.Cos(b) * r1, Mathf.Sin(b) * r1, 0.035f, i % 2 == 0 ? head : shine);
+                    }
+                    break;
+                case "petal":    // 꽃송이
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = i * 1.047f;
+                        Orb("Petal" + i, 0.09f + Mathf.Cos(a) * 0.09f, Mathf.Sin(a) * 0.09f, 0.1f, head);
+                    }
+                    Orb("Pollen", 0.09f, 0f, 0.09f, Hex("#fff0a8"));
+                    break;
+                case "ring":     // 석장: 고리에 작은 고리가 달린다
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float a = i * 0.785f, b = (i + 1) * 0.785f;
+                        Rod("Loop" + i, 0.11f + Mathf.Cos(a) * 0.13f, Mathf.Sin(a) * 0.11f, 0.11f + Mathf.Cos(b) * 0.13f, Mathf.Sin(b) * 0.11f, 0.03f, head);
+                    }
+                    for (int s = -1; s <= 1; s += 2) Orb(s < 0 ? "Jingle_Lower" : "Jingle_Upper", 0.02f, 0.14f * s, 0.06f, shine);
+                    break;
+                case "hand":     // 손 모양
+                    Orb("Palm", 0.04f, 0f, 0.14f, head);
+                    for (int i = -1; i <= 1; i++) Rod("Finger" + (i + 1), 0.07f, i * 0.04f, 0.22f - Mathf.Abs(i) * 0.03f, i * 0.085f, 0.038f, head);
+                    Rod("Thumb", 0.02f, -0.05f, 0.04f, -0.14f, 0.038f, head);
+                    break;
+                case "thorn":    // 가시덩굴
+                    Orb("Bulb", 0.06f, 0f, 0.14f, head);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = i * 1.047f;
+                        Rod("Thorn" + i, 0.06f, 0f, 0.06f + Mathf.Cos(a) * 0.17f, Mathf.Sin(a) * 0.17f, 0.028f, i % 2 == 0 ? shine : dark);
+                    }
+                    break;
+                default:
+                    for (int s = -1; s <= 1; s += 2) Rod(s < 0 ? "Prong_Lower" : "Prong_Upper", -0.06f, 0.02f * s, 0.14f, 0.12f * s, 0.045f, gold);
+                    Orb("Crystal", 0.1f, 0f, 0.17f, head);
                     break;
             }
         }

@@ -199,10 +199,10 @@ namespace Fantasy.Tests
         [UnityTest]
         public IEnumerator Skill_Burst_HitsInsideRadiusOnly_AndSpendsMp()
         {
-            MakePlayer("warrior");
+            MakePlayer("warrior");           // 맞은 적이 죽으면 레벨업으로 MP 가 차므로 체력을 넉넉히 준다
             var skills = _player.AddComponent<PlayerSkills>();
-            var near = MakeEnemy(new Vector3(3f, 0, 0));       // 반경 4 안
-            var behindNear = MakeEnemy(new Vector3(-3f, 0, 0)); // 범위 스킬은 뒤쪽도 맞는다
+            var near = MakeEnemy(new Vector3(3f, 0, 0), 1000);       // 반경 4 안
+            var behindNear = MakeEnemy(new Vector3(-3f, 0, 0), 1000); // 범위 스킬은 뒤쪽도 맞는다
             var far = MakeEnemy(new Vector3(6f, 0, 0));        // 반경 밖
             var high = MakeEnemy(new Vector3(2f, 2.5f, 0));    // 세로 판정(±1.5) 밖
             yield return null;

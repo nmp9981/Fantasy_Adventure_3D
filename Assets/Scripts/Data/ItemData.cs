@@ -13,6 +13,7 @@ namespace Fantasy.Data
         public string weaponKind = "";
         /// <summary>무기의 세부 모양. 검: broad, katana, kukri, jewel, whip. 단검: razor, katar, trident, claw, curve.
         /// 아대: spike, fang, ring, wing, beetle. 도끼·둔기·창·폴암은 WeaponModel.NamedHaft 의 머리 모양.
+        /// 활·석궁·완드·스태프는 WeaponModel 의 NamedBow, NamedCrossbow, NamedRod 모양.
         /// 비우면 기본 모양. color 가 있는 무기에만 쓴다.</summary>
         public string look = "";
         /// <summary>두 손으로 드는 무기. 방패와 함께 착용할 수 없다.</summary>

@@ -33,7 +33,8 @@ namespace Fantasy.Tests
                 if (c.id == _s.Db.startClass) continue;      // 초보자용 무기는 팔지 않는다
                 _s.StartNew(c.id);
                 var stock = _s.ShopStock();
-                int weapons = c.id == "warrior" ? 96 : c.id == "thief" ? 22 : 2;   // 검사: 검 23 + 도감 66 + 기본 7, 도적: 아대 10 + 단검 12
+                // 검사: 검 23 + 도감 66 + 기본 7, 도적: 아대 10 + 단검 12, 궁수: 활 13 + 석궁 10, 마법사: 완드 13 + 스태프 14
+                int weapons = c.id == "warrior" ? 96 : c.id == "thief" ? 22 : c.id == "archer" ? 23 : 27;
                 Assert.AreEqual(30 + weapons, stock.Count, c.id);
                 Assert.IsTrue(stock.TrueForAll(g => g.price > 0 && !string.IsNullOrEmpty(g.icon)), c.id);
                 Assert.AreEqual(weapons, stock.FindAll(g => _s.Items.Find(g.id)?.slot == "WEAPON").Count, c.id);
