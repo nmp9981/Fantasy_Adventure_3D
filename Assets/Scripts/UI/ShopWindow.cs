@@ -61,7 +61,7 @@ namespace Fantasy.UI
             buyer.transform.position = new Vector3(20f, -500f, 0f);
             var model = buyer.AddComponent<HumanoidModel>();
             model.Apply(Fantasy.Combat.Fx.Parse(player.Class.attack.fxColor));
-            model.Equip(player.WeaponKind);
+            model.Equip(player.WeaponKind, player.Equipped("WEAPON"));
             model.Wear(player.Equipped);
             _playerFace = Portrait.Shoot(_studio.transform, buyer.transform);
         }

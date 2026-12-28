@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Fantasy.Data;
 
 namespace Fantasy.Player
 {
@@ -16,12 +17,17 @@ namespace Fantasy.Player
         public static readonly IReadOnlyList<string> Kinds = new[]
             { "sword", "sword1h", "axe1h", "mace1h", "axe2h", "mace2h", "spear", "polearm", "bow", "crossbow", "claw", "dagger", "wand", "staff" };
 
-        /// <summary>kind 에 해당하는 무기를 parent 아래에 만든다. 모르는 종류면 null.</summary>
-        public static Transform Build(string kind, Transform parent, Material mat)
+        /// <summary>kind 에 해당하는 무기를 parent 아래에 만든다. 모르는 종류면 null. 색이 정해진 검은 item 의 모양을 따른다.</summary>
+        public static Transform Build(string kind, Transform parent, Material mat, ItemData item = null)
         {
             if (System.Array.IndexOf((string[])Kinds, kind) < 0) return null;
             var root = new GameObject("Weapon_" + kind).transform;
             root.SetParent(parent, false);
+            if ((kind == "sword" || kind == "sword1h") && !string.IsNullOrEmpty(item?.color))
+            {
+                NamedSword(root, mat, kind == "sword", item.look, Hex(item.color), Hex(item.trim));
+                return root;
+            }
             switch (kind)
             {
                 case "sword": Sword(root, mat); break;
@@ -64,6 +70,52 @@ namespace Fantasy.Player
             Box(t, m, "Guard", new Vector3(0, 0, 0.09f), new Vector3(0.11f, 0.32f, 0.06f), Hex("#b9bfcc"));
             Box(t, m, "Grip", new Vector3(0, 0, -0.07f), new Vector3(0.075f, 0.085f, 0.28f), Hex("#a8743a"));
             Ball(t, m, "Pommel", new Vector3(0, 0, -0.23f), Vector3.one * 0.11f, Hex("#d8dbe2"));
+        }
+
+        // 이름 있는 검: 날 모양과 색이 검마다 다르다. 두손검은 더 길고 넓다.
+        static void NamedSword(Transform t, Material m, bool great, string look, Color blade, Color trim)
+        {
+            float start = great ? 0.12f : 0.1f, length = great ? 0.94f : 0.68f, w = great ? 0.08f : 0.05f;
+            float end = start + length, mid = start + length * 0.55f;
+            Color shine = Color.Lerp(blade, Color.white, 0.6f), grip = Color.Lerp(trim, Color.black, 0.45f);
+
+            Box(t, m, "Grip", new Vector3(0, 0, great ? -0.07f : -0.04f), new Vector3(0.068f, 0.075f, great ? 0.28f : 0.2f), grip);
+            Ball(t, m, "Pommel", new Vector3(0, 0, great ? -0.23f : -0.17f), Vector3.one * (great ? 0.11f : 0.085f), trim);
+            Box(t, m, "Guard", new Vector3(0, 0, start - 0.025f), new Vector3(0.09f, great ? 0.3f : 0.22f, 0.05f), trim);
+
+            switch (look)
+            {
+                case "katana":   // 끝으로 갈수록 휘는 가는 날
+                    float c = great ? 0.13f : 0.1f;
+                    Plate(t, m, "Blade", 0.045f, blade, P(start, -w * 0.8f), P(start, w * 0.8f), P(mid, w * 0.8f + c * 0.35f), P(mid, -w * 0.8f + c * 0.35f));
+                    Plate(t, m, "Blade_Tip", 0.045f, blade, P(mid, -w * 0.8f + c * 0.35f), P(mid, w * 0.8f + c * 0.35f), P(end + 0.1f, c * 1.3f), P(end - 0.08f, -w * 0.8f + c * 0.85f));
+                    Bar(t, m, "Edge", P(start, -w * 0.55f), P(mid, -w * 0.55f + c * 0.35f), 0.05f, shine);
+                    break;
+                case "kukri":    // 끝이 넓고 아래로 꺾인 날
+                    Plate(t, m, "Blade", 0.05f, blade, P(start, -w * 0.7f), P(start, w * 0.7f), P(mid, w * 1.2f), P(mid, -w * 0.7f));
+                    Plate(t, m, "Blade_Tip", 0.05f, blade, P(mid, -w * 0.7f), P(mid, w * 1.2f), P(mid + length * 0.25f, w * 1.3f), P(end, -w * 2.6f), P(mid + length * 0.18f, -w * 2f));
+                    Bar(t, m, "Edge", P(mid + length * 0.2f, w * 1f), P(end - 0.03f, -w * 2.1f), 0.052f, shine);
+                    break;
+                case "whip":     // 물결치며 가늘어지는 끈
+                    var from = P(start, 0f);
+                    for (int i = 1; i <= 9; i++)
+                    {
+                        var to = P(start + i * 0.09f, Mathf.Sin(i * 1.15f) * 0.13f * (i / 9f) - 0.012f * i);
+                        Bar(t, m, "Lash" + i, from, to, 0.055f - i * 0.0035f, i % 3 == 0 ? shine : blade);
+                        from = to;
+                    }
+                    Ball(t, m, "Lash_Tip", new Vector3(0, from.y, from.x), Vector3.one * 0.075f, blade);
+                    break;
+                default:
+                    if (look == "broad") w *= 1.5f;
+                    Plate(t, m, "Blade", 0.05f, blade, P(start, -w), P(start, w), P(end - 0.12f, w), P(end, 0f), P(end - 0.12f, -w));
+                    Box(t, m, "Ridge", new Vector3(0, 0, start + length * 0.42f), new Vector3(0.056f, w * 0.4f, length * 0.72f), shine);
+                    if (look != "jewel") break;
+                    Ball(t, m, "Gem", new Vector3(0, 0, start - 0.025f), Vector3.one * (great ? 0.13f : 0.105f), Color.Lerp(trim, Color.white, 0.35f));
+                    for (int s = -1; s <= 1; s += 2)
+                        Ball(t, m, s < 0 ? "Wing_Lower" : "Wing_Upper", new Vector3(0, s * (great ? 0.17f : 0.13f), start + 0.02f), Vector3.one * 0.065f, trim);
+                    break;
+            }
         }
 
         // 우드 완드: 곧은 나무 막대, 손잡이 쪽에 짙은 띠

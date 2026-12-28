@@ -70,7 +70,7 @@ namespace Fantasy.Tests
             _s.StartNew("warrior");
             var model = _go.GetComponent<HumanoidModel>();
             _s.AttackRange(out _, out int armed);
-            Assert.AreEqual("sword", model.WeaponKind);
+            Assert.AreEqual("sword1h", model.WeaponKind);
 
             Assert.IsTrue(_s.Unequip("WEAPON"));
             _s.AttackRange(out _, out int bare);
@@ -82,7 +82,7 @@ namespace Fantasy.Tests
             Assert.IsFalse(skills.TryCast(0), "무기 없이는 스킬을 쓸 수 없다");
 
             Assert.IsTrue(_s.Equip(Index("sword_kaal")));
-            Assert.AreEqual("sword", model.WeaponKind);
+            Assert.AreEqual("sword1h", model.WeaponKind);
             Assert.IsTrue(skills.TryCast(0));
         }
 

@@ -13,7 +13,7 @@ namespace Fantasy.Tests
     {
         static readonly (string id, string kind, string name)[] Cases =
         {
-            ("warrior", "sword", "카알 대검"), ("mage", "wand", "우드 완드"),
+            ("warrior", "sword1h", "카알 대검"), ("mage", "wand", "우드 완드"),
             ("archer", "bow", "워 보우"), ("thief", "claw", "가니어"),
         };
 

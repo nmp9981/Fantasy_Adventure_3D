@@ -37,12 +37,15 @@ namespace Fantasy.Player
         /// <summary>옆에서 보는 시점에서 얼굴이 보이도록 카메라 쪽으로 돌리는 비율.</summary>
         const float FaceCamera = 0.35f;
 
-        /// <summary>오른손 무기를 바꾼다. kind 가 비었거나 모르는 종류면 맨손이 된다.</summary>
-        public void Equip(string kind)
+        string _weaponId;
+
+        /// <summary>오른손 무기를 바꾼다. kind 가 비었거나 모르는 종류면 맨손이 된다. item 에 색이 있으면 그 검의 모양을 쓴다.</summary>
+        public void Equip(string kind, ItemData item = null)
         {
-            if (Weapon != null && kind == WeaponKind) return;
+            if (Weapon != null && kind == WeaponKind && item?.id == _weaponId) return;
             if (Weapon != null) DestroyImmediate(Weapon.gameObject);
-            Weapon = WeaponModel.Build(kind, _armR, _mat);
+            Weapon = WeaponModel.Build(kind, _armR, _mat, item);
+            _weaponId = item?.id;
             WeaponKind = Weapon != null ? kind : null;
             if (Weapon != null)
             {

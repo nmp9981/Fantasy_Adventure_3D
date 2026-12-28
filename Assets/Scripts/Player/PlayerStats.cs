@@ -133,7 +133,7 @@ namespace Fantasy.Player
         /// <summary>착용 중인 무기와 방어구를 캐릭터 모습에 반영한다.</summary>
         void RefreshLook(HumanoidModel model)
         {
-            model.Equip(WeaponKind);
+            model.Equip(WeaponKind, Equipped("WEAPON"));
             model.Wear(Equipped);
         }
 

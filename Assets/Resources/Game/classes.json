@@ -13,7 +13,7 @@
       "id": "warrior",
       "name": "검사",
       "autoAp": [ "STR", "STR", "STR", "STR", "DEX" ],
-      "weapon": { "kind": "sword", "name": "카알 대검" },
+      "weapon": { "kind": "sword1h", "name": "카알 대검" },
       "baseStats": {
         "hp": 80,
         "mp": 20,

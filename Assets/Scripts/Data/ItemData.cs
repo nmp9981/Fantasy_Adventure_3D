@@ -11,13 +11,15 @@ namespace Fantasy.Data
         public string id, name, slot;
         /// <summary>무기 모양(sword1h, sword, axe1h … staff). 무기가 아니면 빈 값.</summary>
         public string weaponKind = "";
+        /// <summary>검의 날 모양(broad, katana, kukri, jewel, whip). 비우면 곧은 날. color 가 있는 검에만 쓴다.</summary>
+        public string look = "";
         /// <summary>두 손으로 드는 무기. 방패와 함께 착용할 수 없다.</summary>
         public bool twoHanded;
         /// <summary>착용할 수 있는 직업 id. 비어 있으면 누구나.</summary>
         public string classId = "";
         /// <summary>Resources/UI 의 아이콘 파일 이름.</summary>
         public string icon;
-        /// <summary>캐릭터에 입혔을 때의 바탕색과 장식색(#RRGGBB). 무기는 쓰지 않는다.</summary>
+        /// <summary>캐릭터에 입혔을 때의 바탕색과 장식색(#RRGGBB). 검은 날 색과 손잡이 장식 색.</summary>
         public string color = "", trim = "";
         /// <summary>상점에서 살 때의 값(메소).</summary>
         public int price;

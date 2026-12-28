@@ -90,7 +90,8 @@ namespace Fantasy.Tests
         {
             yield return Start();
             var s = FieldHelper.Stats;
-            Assert.IsTrue(s.Equipped("WEAPON").twoHanded, "검사의 시작 무기는 두손검");
+            Wear(s, "great_wood");
+            Assert.IsTrue(s.Equipped("WEAPON").twoHanded);
             Wear(s, "armor_shield");
             Assert.IsNull(s.Equipped("WEAPON"), "방패를 들면 두손 무기를 내려놓는다");
             Wear(s, "sword_iron");
