@@ -263,6 +263,38 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator FirstJobShots_HitOnlyOneEnemy([Values("archer", "mage")] string cls)
+        {
+            MakePlayer(cls);
+            var skills = _player.AddComponent<PlayerSkills>();
+            var a = MakeEnemy(new Vector3(0, 0.5f, 5f), 100000);
+            var b = MakeEnemy(new Vector3(0, 0.5f, 7f), 100000);
+            yield return null;
+            _stats.Level = 2; _stats.Mp = 100;
+
+            Assert.IsTrue(skills.TryCast(1));                  // 더블 샷 · 매직 클로
+            Assert.AreEqual(2, Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None).Length);
+            yield return new WaitForSeconds(1f);
+            Assert.Less(a.Hp, a.maxHp);
+            Assert.AreEqual(b.maxHp, b.Hp, "두 발 모두 같은 한 마리만 맞힌다");
+        }
+
+        [UnityTest]
+        public IEnumerator DoubleStab_NeedsDagger()
+        {
+            MakePlayer("thief");                               // 아대를 끼고 시작한다
+            var skills = _player.AddComponent<PlayerSkills>();
+            var e = MakeEnemy(new Vector3(0, 0, 1.5f), 100000);
+            yield return null;
+            _stats.Level = 2; _stats.Mp = 100;
+
+            Assert.AreEqual("double_stab", skills.Get(1).id);
+            Assert.IsFalse(skills.TryCast(1), "아대로는 쓸 수 없다");
+            Assert.AreEqual(100, _stats.Mp);
+            Assert.AreEqual(e.maxHp, e.Hp);
+        }
+
+        [UnityTest]
         public IEnumerator Skill_Cooldown_Mp_And_UnlockLevel_AreEnforced()
         {
             MakePlayer("mage");
@@ -289,13 +321,14 @@ namespace Fantasy.Tests
         public IEnumerator Skill_PiercingShot_HitsAllInLine_ButNormalShotStopsAtFirst()
         {
             MakePlayer("mage");
-            _stats.Level = 2;
+            _stats.Level = 4;
             var skills = _player.AddComponent<PlayerSkills>();
             var a = MakeEnemy(new Vector3(0, 0.5f, 5f));
             var b = MakeEnemy(new Vector3(0, 0.5f, 9f));
             yield return null;
 
-            Assert.IsTrue(skills.TryCast(1));                  // 관통 광선
+            _stats.Mp = 100;
+            Assert.IsTrue(skills.TryCast(3));                  // 화염구
             yield return new WaitForSeconds(1.2f);
             Assert.Less(a.Hp, a.maxHp, "첫 번째 적이 맞아야 한다");
             Assert.Less(b.Hp, b.maxHp, "관통하므로 두 번째 적도 맞아야 한다");

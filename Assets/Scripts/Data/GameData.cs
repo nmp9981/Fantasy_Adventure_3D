@@ -63,9 +63,9 @@ namespace Fantasy.Data
         public string requires = "";
         public int requiresLevel;
         public bool pierce;         // shot 이 적을 관통하는가
-        /// <summary>shot 이 한 번에 던지는 수. 한 발마다 따로 피해를 준다.</summary>
+        /// <summary>shot 은 한 번에 던지는 수, melee 는 한 마리를 치는 횟수. 한 번마다 따로 피해를 준다.</summary>
         public int shots = 1;
-        /// <summary>"shuriken" 이면 표창 모양, 비우면 빛 구슬.</summary>
+        /// <summary>"shuriken" 이면 표창, "arrow" 면 화살 모양, "claw" 면 맞은 자리에 할퀸 자국, 비우면 빛 구슬.</summary>
         public string shape = "";
         /// <summary>이 무기를 들어야만 쓸 수 있다(예: claw). 비우면 아무 무기나.</summary>
         public string needWeapon = "";

@@ -22,7 +22,9 @@ namespace Fantasy.Combat
         public int Damage => _dmg;
 
         /// <summary>투사체 모양. Orb 는 빛 구슬.</summary>
-        public enum Shape { Orb, Arrow, Shuriken }
+        public enum Shape { Orb, Arrow, Shuriken, Claw }
+        // Claw 는 날아가는 모습이 없고, 맞은 자리에 할퀸 자국이 난다. 맞힐 적이 없으면 이 거리(m) 앞에 긋는다.
+        const float ClawReach = 2.5f;
 
         const float SpinDegrees = 1440f;
         float _wait;
@@ -30,7 +32,9 @@ namespace Fantasy.Combat
         /// <summary>투사체를 쏜다. shape 에 따라 빛 구슬·화살·표창이 날아간다.</summary>
         public static Projectile Spawn(Vector3 pos, Vector3 dir, float range, int dmg, PlayerStats owner, Color color, bool pierce = false, Shape shape = Shape.Orb)
         {
-            dir = AutoAim(pos, dir, range, owner);
+            Vector3 aimed = AutoAim(pos, dir, range, owner);
+            if (shape == Shape.Claw && aimed == dir) Fx.Claw(pos + dir.normalized * ClawReach, color, false);
+            dir = aimed;
             var go = shape == Shape.Orb ? GameObject.CreatePrimitive(PrimitiveType.Sphere) : new GameObject();
             go.name = "Projectile";
             go.transform.position = pos;
@@ -44,7 +48,7 @@ namespace Fantasy.Combat
                 var mpb = new MaterialPropertyBlock(); mpb.SetColor("_Color", color); r.SetPropertyBlock(mpb);
                 Fx.Trail(go, color);
             }
-            else
+            else if (shape != Shape.Claw)
             {
                 go.transform.rotation = Quaternion.LookRotation(dir);
                 if (shape == Shape.Arrow) WeaponModel.BuildArrow(go.transform);
@@ -111,7 +115,8 @@ namespace Fantasy.Combat
                 if (new Vector2(d.x, d.z).magnitude <= radius && Mathf.Abs(d.y) <= radius * 1.5f)
                 {
                     e.Hit(_dmg, _owner, Line);
-                    Fx.Burst(transform.position, _color, _shape == Shape.Orb ? 2.3f : 1.2f);
+                    if (_shape == Shape.Claw) Fx.Claw(e.transform.position + Vector3.up * AimHeight, _color, Line % 2 == 1);
+                    else Fx.Burst(transform.position, _color, _shape == Shape.Orb ? 2.3f : 1.2f);
                     if (Volley != null && !_pierce) Volley.Victim = e;
                     _hit.Add(e);
                     if (!_pierce) { Destroy(gameObject); return; }

@@ -14,6 +14,8 @@ namespace Fantasy.Player
     {
         /// <summary>연달아 던지는 투사체 사이의 거리(m).</summary>
         const float ShotGap = 0.7f;
+        /// <summary>할퀴기는 두 자국이 차례로 보이게 더 벌린다(m).</summary>
+        const float ClawGap = 2.6f;
 
         PlayerStats _s;
         readonly float[] _readyAt = new float[8];
@@ -78,17 +80,19 @@ namespace Fantasy.Player
             {
                 Vector3 muzzle = transform.position + transform.forward * 0.9f;
                 bool shuriken = sk.shape == "shuriken";
-                if (shuriken) muzzle += Vector3.up * 0.2f;
-                else Fx.Burst(muzzle, col, 1.4f);
-                var shape = shuriken ? Projectile.Shape.Shuriken : Projectile.Shape.Orb;
+                bool arrow = sk.shape == "arrow", claw = sk.shape == "claw";
+                float gap = claw ? ClawGap : ShotGap;
+                if (shuriken || arrow) muzzle += Vector3.up * 0.2f;
+                else if (!claw) Fx.Burst(muzzle, col, 1.4f);
+                var shape = shuriken ? Projectile.Shape.Shuriken : arrow ? Projectile.Shape.Arrow : claw ? Projectile.Shape.Claw : Projectile.Shape.Orb;
                 // 뒤의 것일수록 조금 뒤에서 출발해 차례로 맞고, 숫자는 한 줄씩 위에 쌓인다.
                 var volley = new Volley();
                 for (int n = 0; n < Mathf.Max(1, sk.shots); n++)
                 {
                     // 발마다 피해를 따로 굴린다.
                     int each = n == 0 ? dmg : Damage(i, sk);
-                    var shot = Projectile.Spawn(muzzle - transform.forward * (ShotGap * n), transform.forward,
-                        sk.range + ShotGap * n, each, _s, col, sk.pierce, shape);
+                    var shot = Projectile.Spawn(muzzle - transform.forward * (gap * n), transform.forward,
+                        sk.range + gap * n, each, _s, col, sk.pierce, shape);
                     shot.Line = n;
                     shot.Volley = volley;
                 }
@@ -111,7 +115,9 @@ namespace Fantasy.Player
             for (int n = 0; n < Mathf.Min(Mathf.Max(1, sk.maxTargets), targets.Count); n++)
             {
                 Fx.Burst(targets[n].transform.position + Vector3.up * 0.3f, col, 1.4f);
-                targets[n].Hit(n == 0 ? dmg : Damage(slot, sk), _s);
+                // 여러 번 치는 스킬은 숫자를 한 줄씩 위에 쌓는다. 중간에 죽으면 멈춘다.
+                for (int h = 0; h < Mathf.Max(1, sk.shots) && !targets[n].Dead; h++)
+                    targets[n].Hit(n == 0 && h == 0 ? dmg : Damage(slot, sk), _s, h);
             }
         }
     }

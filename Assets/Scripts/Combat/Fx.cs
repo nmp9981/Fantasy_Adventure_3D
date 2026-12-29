@@ -82,6 +82,38 @@ namespace Fantasy.Combat
             go.AddComponent<FxFade>().Init(0.25f, color, size * 0.4f, size, 0f);
         }
 
+        /// <summary>손톱으로 할퀸 자국 3줄. 위에서 아래로 그어진 뒤 사라진다. mirror 면 반대 빗금.</summary>
+        public static void Claw(Vector3 pos, Color color, bool mirror)
+        {
+            var root = new GameObject("FxClaw");
+            // 옆에서 보는 카메라(+Z 방향)를 향한 평면에 그린다. 몬스터에 가리지 않게 앞으로 당긴다.
+            root.transform.position = pos + new Vector3(0f, 0.25f, -0.7f);
+            root.transform.rotation = Quaternion.Euler(0f, 0f, mirror ? 38f : -38f);
+            var edge = color * new Color(0.45f, 0.55f, 0.9f, 1f); edge.a = 1f;
+            for (int i = -1; i <= 1; i++)
+            {
+                float length = i == 0 ? 2.1f : 1.6f;
+                ClawMark(root.transform, new Vector3(i * 0.42f, length / 2f, 0f), 0.3f, length, edge);
+                ClawMark(root.transform, new Vector3(i * 0.42f, length / 2f - 0.08f, -0.02f), 0.13f, length - 0.2f, Color.white);
+            }
+            Object.Destroy(root, 0.4f);
+        }
+
+        // 위끝(top)에서 아래로 자라는, 양끝이 뾰족한 자국 하나.
+        static void ClawMark(Transform parent, Vector3 top, float width, float length, Color color)
+        {
+            var go = new GameObject("Mark");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = top;
+            var v = new[] { Vector3.zero, new Vector3(-width / 2f, -length * 0.4f), new Vector3(width / 2f, -length * 0.4f), new Vector3(0f, -length) };
+            var c = new[] { Color.white, Color.white, Color.white, Color.white };
+            go.AddComponent<MeshFilter>().sharedMesh = new Mesh { vertices = v, colors = c, triangles = new[] { 0, 2, 1, 1, 2, 3 } };
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = Mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<FxScratch>().Init(0.34f, color);
+        }
+
         /// <summary>투사체 꼬리.</summary>
         public static void Trail(GameObject go, Color color)
         {
@@ -128,6 +160,32 @@ namespace Fantasy.Combat
         {
             t.Add(a0); t.Add(a1); t.Add(b0);
             t.Add(b0); t.Add(a1); t.Add(b1);
+        }
+    }
+
+    /// <summary>처음에 세로로 빠르게 그어지고, 뒤로 갈수록 투명해지는 할퀸 자국.</summary>
+    public class FxScratch : MonoBehaviour
+    {
+        float _dur, _t; Color _color; Renderer _r; MaterialPropertyBlock _mpb;
+
+        public void Init(float dur, Color color)
+        {
+            _dur = dur; _color = color;
+            _r = GetComponent<Renderer>(); _mpb = new MaterialPropertyBlock();
+            Apply(0f);
+        }
+
+        void Update()
+        {
+            _t += Time.deltaTime;
+            Apply(Mathf.Clamp01(_t / _dur));
+        }
+
+        void Apply(float k)
+        {
+            transform.localScale = new Vector3(1f, Mathf.Lerp(0.15f, 1f, k / 0.25f), 1f);
+            var c = _color; c.a *= 1f - k * k * k;
+            _mpb.SetColor("_Color", c); _r.SetPropertyBlock(_mpb);
         }
     }
 
