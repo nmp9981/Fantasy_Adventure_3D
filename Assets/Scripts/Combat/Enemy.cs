@@ -205,6 +205,7 @@ namespace Fantasy.Combat
                 DropPotion(ground);
                 if (!string.IsNullOrEmpty(etc) && CombatRules.Chance(etcChance))
                     EtcDrop.Spawn(ground + new Vector3(-0.7f, 0f, 0f), etc);
+                DropEquips(ground);
                 _respawnAt = Time.time + respawnDelay;
                 _diedAt = Time.time;
                 _bar.Hide();
@@ -217,6 +218,19 @@ namespace Fantasy.Combat
             if (potions == null || potions.Length == 0 || !CombatRules.Chance(potionChance)) return;
             int pick = Mathf.Min(potions.Length - 1, (int)(CombatRules.Roll() * potions.Length));
             PotionDrop.Spawn(ground + new Vector3(0.7f, 0f, 0f), potions[pick]);
+        }
+
+        /// <summary>드롭 표의 장비를 하나씩 판정해, 성공한 것을 메소 뒤쪽에 늘어놓는다.</summary>
+        void DropEquips(Vector3 ground)
+        {
+            var table = Fantasy.Data.DropTable.Values;
+            int count = 0;
+            foreach (var drop in table.Of(kind))
+                if (CombatRules.Chance(table.Chance(drop)))
+                {
+                    EquipDrop.Spawn(ground + new Vector3((count % 5 - 2) * 0.6f, 0f, 0.7f + count / 5 * 0.6f), drop.id);
+                    count++;
+                }
         }
 
         static readonly Collider[] Hits = new Collider[16];

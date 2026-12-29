@@ -4,7 +4,7 @@ using Fantasy.Player;
 namespace Fantasy.Combat
 {
     /// <summary>
-    /// 몬스터가 떨어뜨린 것(메소, 물약)의 공통 동작: 살짝 튀어 올랐다가 바닥에서 돌고, 플레이어가 닿으면 자동으로 줍는다.
+    /// 몬스터가 떨어뜨린 것(메소, 물약, 전리품, 장비)의 공통 동작: 살짝 튀어 올랐다가 바닥에서 돌고, 플레이어가 닿으면 자동으로 줍는다.
     /// 거리와 수명은 combat.json 의 mesoPickupRadius, mesoLifetime 을 함께 쓴다.
     /// </summary>
     public abstract class Drop : MonoBehaviour
@@ -34,6 +34,9 @@ namespace Fantasy.Combat
         /// <summary>플레이어에게 내용물을 준다.</summary>
         protected abstract void Collect(PlayerStats player);
 
+        /// <summary>지금 주울 수 있는가. 못 주우면 바닥에 남는다.</summary>
+        protected virtual bool CanCollect(PlayerStats player) => true;
+
         /// <summary>주울 때 번쩍이는 색.</summary>
         protected virtual Color PickupColor => new Color(1f, 0.9f, 0.4f);
 
@@ -54,6 +57,8 @@ namespace Fantasy.Combat
             Vector3 d = _player.transform.position - _ground;
             float height = d.y; d.y = 0;
             if (d.magnitude > rules.mesoPickupRadius || Mathf.Abs(height) > 2f) return;
+
+            if (!CanCollect(_player)) return;
 
             Collect(_player);
             Fx.Burst(transform.position, PickupColor, 0.8f);

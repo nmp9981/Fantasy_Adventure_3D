@@ -249,6 +249,19 @@ namespace Fantasy.Player
         /// <summary>화면에 띄울 획득 알림.</summary>
         public LootFeed Feed { get; } = new LootFeed();
 
+        /// <summary>장비 가방에 빈 칸이 있는가.</summary>
+        public bool HasBagRoom => _bag.Count < Items.bagSize;
+
+        /// <summary>장비 하나를 얻는다. 모르는 id 이거나 가방이 가득 차면 false.</summary>
+        public bool AddEquip(string id)
+        {
+            var item = Items.Find(id);
+            if (item == null || !HasBagRoom) return false;
+            _bag.Add(item);
+            Feed.Add($"아이템을 얻었습니다 ({item.name})", Time.time);
+            return true;
+        }
+
         /// <summary>물약 하나를 얻는다. 가방에 넣고 알림을 띄운다.</summary>
         public bool AddPotion(string id)
         {
