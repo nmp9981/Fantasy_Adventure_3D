@@ -14,13 +14,10 @@ namespace Fantasy.Combat
         const float Size = 0.7f;
 
         public ItemData Item { get; private set; }
-        Sprite _sprite;
-        Transform _picture;
         bool _warned;
 
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
-        void OnDestroy() { if (_sprite != null) Destroy(_sprite); }
 
         /// <summary>ground(바닥 위치)에 id 장비를 떨어뜨린다. 모르는 id 면 null.</summary>
         public static EquipDrop Spawn(Vector3 ground, string id)
@@ -30,23 +27,8 @@ namespace Fantasy.Combat
             if (data == null) return null;
             var drop = Create<EquipDrop>("Equip_" + id, ground);
             drop.Item = data;
-            var icon = Fantasy.UI.ItemUi.Icon(data.icon);
-            if (icon != null)
-            {
-                var picture = new GameObject("Icon").AddComponent<SpriteRenderer>();
-                picture.transform.SetParent(drop.transform, false);
-                drop._sprite = Sprite.Create(icon, new Rect(0, 0, icon.width, icon.height), new Vector2(0.5f, 0.5f), icon.width / Size);
-                picture.sprite = drop._sprite;
-                drop._picture = picture.transform;
-            }
+            drop.ShowIcon(Fantasy.UI.ItemUi.Icon(data.icon), Size);
             return drop;
-        }
-
-        // 다른 드롭처럼 물체가 돌아도, 납작한 아이콘은 늘 화면을 향하게 한다.
-        void LateUpdate()
-        {
-            var cam = Camera.main;
-            if (_picture != null && cam != null) _picture.rotation = cam.transform.rotation;
         }
 
         protected override Color PickupColor => new Color(1f, 0.8f, 1f);

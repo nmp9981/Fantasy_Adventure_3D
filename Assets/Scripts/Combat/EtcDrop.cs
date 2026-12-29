@@ -24,7 +24,9 @@ namespace Fantasy.Combat
             if (data == null) return null;
             var drop = Create<EtcDrop>("Etc_" + id, ground);
             drop.Etc = data;
-            BuildModel(data, drop.transform);
+            // 젤리는 입체 모양, 몬스터 전리품은 아이템창과 같은 아이콘으로 보인다.
+            if (id.StartsWith("etc_jelly_")) BuildModel(data, drop.transform);
+            else drop.ShowIcon(Fantasy.UI.ItemUi.Icon(data.icon), 0.6f);
             return drop;
         }
 

@@ -180,6 +180,7 @@ namespace Fantasy.UI
             DrawNpcNames(s);
             if (EquipOpen) EquipWindow.Draw(player, MiniMapOpen);
             if (ItemOpen) ItemWindow.Draw(W, SkillOpen, player);
+            FollowCamera.ZoomBlocked = Shop != null || (ItemOpen && ItemWindow.TakesWheel);
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
             if (QuestOpen) QuestWindow.Draw(player, W);

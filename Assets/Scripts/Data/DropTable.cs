@@ -4,11 +4,11 @@ using UnityEngine;
 
 namespace Fantasy.Data
 {
-    /// <summary>몬스터 하나가 떨어뜨리는 장비 한 가지.</summary>
+    /// <summary>몬스터 하나가 떨어뜨리는 장비 또는 전리품 한 가지.</summary>
     [Serializable]
     public class EquipChance
     {
-        /// <summary>items.json 의 장비 id.</summary>
+        /// <summary>items.json 의 장비 또는 전리품 id.</summary>
         public string id;
         /// <summary>도감에 적힌 드롭 확률(%).</summary>
         public float rate;
@@ -19,13 +19,15 @@ namespace Fantasy.Data
     {
         public string kind;
         public List<EquipChance> items = new List<EquipChance>();
+        /// <summary>이 몬스터의 전리품(기타 아이템).</summary>
+        public List<EquipChance> etc = new List<EquipChance>();
     }
 
-    /// <summary>Resources/Game/drops.json. 몬스터별 장비 드롭 표.</summary>
+    /// <summary>Resources/Game/drops.json. 몬스터별 장비·전리품 드롭 표.</summary>
     [Serializable]
     public class DropTable
     {
-        /// <summary>도감 확률에 곱하는 배수. 1 이면 도감 그대로다.</summary>
+        /// <summary>장비의 도감 확률에 곱하는 배수. 1 이면 도감 그대로다.</summary>
         public float rateScale = 1f;
         public List<MonsterEquips> monsters = new List<MonsterEquips>();
 
@@ -45,7 +47,13 @@ namespace Fantasy.Data
         /// <summary>kind 몬스터가 떨어뜨리는 장비. 없으면 빈 목록.</summary>
         public IReadOnlyList<EquipChance> Of(string kind) => monsters.Find(m => m.kind == kind)?.items ?? None;
 
-        /// <summary>한 마리를 잡았을 때 drop 이 나올 확률(0~1).</summary>
+        /// <summary>kind 몬스터의 전리품. 없으면 빈 목록.</summary>
+        public IReadOnlyList<EquipChance> EtcOf(string kind) => monsters.Find(m => m.kind == kind)?.etc ?? None;
+
+        /// <summary>전리품이 나올 확률(0~1). 도감 값을 그대로 쓴다.</summary>
+        public float EtcChance(EquipChance drop) => Mathf.Clamp01(drop.rate / 100f);
+
+        /// <summary>한 마리를 잡았을 때 장비 drop 이 나올 확률(0~1).</summary>
         public float Chance(EquipChance drop) => Mathf.Clamp01(drop.rate * rateScale / 100f);
     }
 }

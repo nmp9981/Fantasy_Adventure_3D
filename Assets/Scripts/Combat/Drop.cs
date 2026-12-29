@@ -31,6 +31,29 @@ namespace Fantasy.Combat
             return drop;
         }
 
+        Sprite _sprite;
+        Transform _picture;
+
+        /// <summary>한 변이 size(m)인 아이콘 그림을 붙인다. 그림은 늘 화면을 향한다.</summary>
+        protected void ShowIcon(Texture2D icon, float size)
+        {
+            if (icon == null) return;
+            var picture = new GameObject("Icon").AddComponent<SpriteRenderer>();
+            picture.transform.SetParent(transform, false);
+            _sprite = Sprite.Create(icon, new Rect(0, 0, icon.width, icon.height), new Vector2(0.5f, 0.5f), icon.width / size);
+            picture.sprite = _sprite;
+            _picture = picture.transform;
+        }
+
+        // 물체는 돌아도, 납작한 아이콘은 화면을 향하게 한다.
+        void LateUpdate()
+        {
+            var cam = Camera.main;
+            if (_picture != null && cam != null) _picture.rotation = cam.transform.rotation;
+        }
+
+        void OnDestroy() { if (_sprite != null) Destroy(_sprite); }
+
         /// <summary>플레이어에게 내용물을 준다.</summary>
         protected abstract void Collect(PlayerStats player);
 

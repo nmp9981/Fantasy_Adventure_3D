@@ -206,6 +206,7 @@ namespace Fantasy.Combat
                 if (!string.IsNullOrEmpty(etc) && CombatRules.Chance(etcChance))
                     EtcDrop.Spawn(ground + new Vector3(-0.7f, 0f, 0f), etc);
                 DropEquips(ground);
+                DropEtcs(ground);
                 _respawnAt = Time.time + respawnDelay;
                 _diedAt = Time.time;
                 _bar.Hide();
@@ -231,6 +232,16 @@ namespace Fantasy.Combat
                     EquipDrop.Spawn(ground + new Vector3((count % 5 - 2) * 0.6f, 0f, 0.7f + count / 5 * 0.6f), drop.id);
                     count++;
                 }
+        }
+
+        /// <summary>몬스터의 전리품을 하나씩 판정해, 메소 앞쪽에 늘어놓는다.</summary>
+        void DropEtcs(Vector3 ground)
+        {
+            var table = Fantasy.Data.DropTable.Values;
+            int count = 0;
+            foreach (var drop in table.EtcOf(kind))
+                if (CombatRules.Chance(table.EtcChance(drop)))
+                    EtcDrop.Spawn(ground + new Vector3((count++ - 1) * 0.6f, 0f, -0.7f), drop.id);
         }
 
         static readonly Collider[] Hits = new Collider[16];

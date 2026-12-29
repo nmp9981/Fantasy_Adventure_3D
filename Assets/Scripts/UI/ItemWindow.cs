@@ -11,6 +11,10 @@ namespace Fantasy.UI
     {
         public const float Width = 350f, Height = 578f;
         public const int Columns = 4, Rows = 6;
+        /// <summary>기타 탭에서 맨 위에 보이는 줄.</summary>
+        public static int EtcTop;
+        /// <summary>마우스가 넘길 것이 있는 창 위에 있어, 휠을 카메라가 아니라 창이 쓴다.</summary>
+        public static bool TakesWheel { get; private set; }
 
         public static readonly string[] Tabs = { "장비", "소비", "기타" };
         /// <summary>고른 탭(Tabs 의 순서).</summary>
@@ -92,10 +96,20 @@ namespace Fantasy.UI
             }
             if (drink >= 0) player.UsePotion(drink);
 
-            for (int i = 0; Tab == 2 && i < player.Etcs.Count && i < Columns * Rows; i++)
+            // 전리품은 종류가 칸보다 많을 수 있어 줄 단위로 넘긴다.
+            int hidden = Tab == 2 ? Mathf.Max(0, (player.Etcs.Count + Columns - 1) / Columns - Rows) : 0;
+            var ev = Event.current;
+            TakesWheel = hidden > 0 && panel.Contains(ev.mousePosition);
+            EtcTop = Tab == 2 ? Mathf.Clamp(EtcTop, 0, hidden) : EtcTop;
+            if (hidden > 0)
+            {
+                if (TakesWheel && ev.type == EventType.ScrollWheel) { EtcTop = Mathf.Clamp(EtcTop + (ev.delta.y > 0 ? 1 : -1), 0, hidden); ev.Use(); }
+                EtcTop = Mathf.RoundToInt(GUI.VerticalScrollbar(new Rect(panel.x + 310f, panel.y + 100f, 14f, Rows * 68f - 4f), EtcTop, Rows, 0, hidden + Rows));
+            }
+            for (int i = 0; Tab == 2 && i < Columns * Rows && EtcTop * Columns + i < player.Etcs.Count; i++)
             {
                 var slot = SlotRect(panel, i);
-                var stack = player.Etcs[i];
+                var stack = player.Etcs[EtcTop * Columns + i];
                 ItemUi.Slot(slot, stack.data.icon, () => Tooltip.Of(stack.data));
                 GUI.Label(new Rect(slot.x, slot.yMax - 22, slot.width - 5, 20), stack.count.ToString(), _money);
             }

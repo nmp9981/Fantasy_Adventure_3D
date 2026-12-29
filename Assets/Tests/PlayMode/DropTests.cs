@@ -30,7 +30,16 @@ namespace Fantasy.Tests
         {
             var table = DropTable.Values;
             var items = ItemDatabase.Load();
-            Assert.AreEqual(41, table.monsters.Count);
+            Assert.AreEqual(43, table.monsters.Count);
+            Assert.AreEqual(41, table.monsters.Count(m => m.items.Count > 0));
+            Assert.AreEqual(42, table.monsters.Count(m => m.etc.Count > 0));
+            foreach (var m in table.monsters)
+                foreach (var d in m.etc)
+                {
+                    Assert.IsNotNull(items.FindEtc(d.id), m.kind + " " + d.id);
+                    Assert.IsNotNull(Fantasy.UI.ItemUi.Icon(items.FindEtc(d.id).icon), d.id);
+                    Assert.That(table.EtcChance(d), Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), m.kind + " " + d.id);
+                }
             Assert.AreEqual(167, table.monsters.SelectMany(m => m.items).Select(i => i.id).Distinct().Count());
             foreach (var m in table.monsters)
                 foreach (var d in m.items)
@@ -55,6 +64,8 @@ namespace Fantasy.Tests
             var drops = EquipDrop.All.ToArray();
             CollectionAssert.AreEquivalent(expected, drops.Select(d => d.Item.id).ToArray());
             Assert.IsTrue(drops.All(d => d.GetComponentInChildren<SpriteRenderer>().sprite != null));
+            var etcs = EtcDrop.All.Select(d => d.Etc.id).ToArray();
+            CollectionAssert.IsSubsetOf(DropTable.Values.EtcOf(enemy.kind).Select(d => d.id).ToArray(), etcs);
 
             var dir = System.Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
             var cc = s.GetComponent<CharacterController>();
