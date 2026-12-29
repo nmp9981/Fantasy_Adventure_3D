@@ -25,6 +25,7 @@ namespace Fantasy.Combat
         public enum Shape { Orb, Arrow, Shuriken }
 
         const float SpinDegrees = 1440f;
+        float _wait;
 
         /// <summary>투사체를 쏜다. shape 에 따라 빛 구슬·화살·표창이 날아간다.</summary>
         public static Projectile Spawn(Vector3 pos, Vector3 dir, float range, int dmg, PlayerStats owner, Color color, bool pierce = false, Shape shape = Shape.Orb)
@@ -53,6 +54,12 @@ namespace Fantasy.Combat
             }
             var p = go.AddComponent<Projectile>();
             p._dir = dir.normalized; p._left = range; p._dmg = dmg; p._owner = owner; p._color = color; p._pierce = pierce; p._shape = shape;
+            // 표창은 팔을 젖혔다가 손을 놓는 순간에 나간다. 그때까지는 보이지도 맞지도 않는다.
+            if (shape == Shape.Shuriken && owner != null && owner.GetComponent<HumanoidModel>() != null)
+            {
+                p._wait = HumanoidModel.ThrowRelease;
+                p.Show(false);
+            }
             return p;
         }
 
@@ -77,8 +84,21 @@ namespace Fantasy.Combat
             return aimed;
         }
 
+        void Show(bool on)
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = on;
+            var trail = GetComponent<TrailRenderer>();
+            if (trail != null) trail.emitting = on;
+        }
+
         void Update()
         {
+            if (_wait > 0f)
+            {
+                _wait -= Time.deltaTime;
+                if (_wait > 0f) return;
+                Show(true);
+            }
             float step = Speed * Time.deltaTime;
             transform.position += _dir * step; _left -= step;
             if (_shape == Shape.Shuriken) transform.Rotate(SpinDegrees * Time.deltaTime, 0f, 0f, Space.Self);

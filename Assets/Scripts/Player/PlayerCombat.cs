@@ -43,7 +43,7 @@ namespace Fantasy.Player
             string weapon = _s.WeaponKind;
             if (weapon == null) { Strike(CombatRules.Values.unarmedRange, a.hitHeight, col); return true; }
             if (weapon == "dagger") { Strike(CombatRules.Values.daggerRange, a.hitHeight, col); return true; }
-            if (a.closeRange > 0f && SwingAtClose(a, col)) return true;   // 붙은 적은 던지지 않고 휘둘러 친다
+            if (a.closeRange > 0f && SwingAtClose(a, col)) { GetComponent<HumanoidModel>()?.PlaySwing(); return true; }   // 붙은 적은 던지지 않고 휘둘러 친다
             if (a.ranged)
             {
                 Vector3 muzzle = transform.position + transform.forward * 0.9f;
