@@ -47,6 +47,17 @@ namespace Fantasy.Tests
                     Assert.IsNotNull(items.Find(d.id), m.kind + " " + d.id);
                     Assert.That(table.Chance(d), Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), m.kind + " " + d.id);
                 }
+            var ores = table.monsters.SelectMany(m => m.ores).ToArray();
+            Assert.AreEqual(16, ores.Select(o => o.id).Distinct().Count());
+            foreach (var o in ores)
+            {
+                var data = items.FindEtc(o.id);
+                Assert.IsNotNull(data, o.id);
+                StringAssert.EndsWith("원석", data.name);
+                StringAssert.DoesNotContain("크리스탈", data.name);
+                Assert.IsNotNull(Fantasy.UI.ItemUi.Icon(data.icon), o.id);
+                Assert.That(table.OreChance(o), Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), o.id);
+            }
             Assert.IsEmpty(table.Of("없는 몬스터"));
         }
 
@@ -66,6 +77,7 @@ namespace Fantasy.Tests
             Assert.IsTrue(drops.All(d => d.GetComponentInChildren<SpriteRenderer>().sprite != null));
             var etcs = EtcDrop.All.Select(d => d.Etc.id).ToArray();
             CollectionAssert.IsSubsetOf(DropTable.Values.EtcOf(enemy.kind).Select(d => d.id).ToArray(), etcs);
+            CollectionAssert.IsSubsetOf(DropTable.Values.OresOf(enemy.kind).Select(d => d.id).ToArray(), etcs);
 
             var dir = System.Environment.GetEnvironmentVariable("FANTASY_SHOT_DIR");
             var cc = s.GetComponent<CharacterController>();
