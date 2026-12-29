@@ -11,6 +11,8 @@ namespace Fantasy.Data
         public float x, y;
         public int region;
         public bool town;
+        /// <summary>월드맵에 점을 그리지 않는다. 맵과 포탈은 그대로이고, 그곳에 있을 때만 현재 위치로 보인다.</summary>
+        public bool hidden;
     }
 
     /// <summary>포탈로 이어진 두 맵.</summary>

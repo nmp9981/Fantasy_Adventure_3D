@@ -45,7 +45,7 @@ namespace Fantasy.Player
             Vector2 input = Vector2.zero;
             if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) input.x += 1;
             if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) input.x -= 1;
-            if (kb.wKey.isPressed || kb.upArrowKey.isPressed) input.y += 1;
+            if (kb.upArrowKey.isPressed) input.y += 1;     // W 는 월드맵
             if (kb.downArrowKey.isPressed) input.y -= 1;   // S 는 능력치 창
             input = Vector2.ClampMagnitude(input, 1f);
             // 쓰러지면 묘비 곁의 유령이 되므로 걷거나 뛸 수 없다.

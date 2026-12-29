@@ -6,7 +6,7 @@ namespace Fantasy.UI
 {
     /// <summary>
     /// 화면 가운데의 월드맵. 100개 맵을 점으로, 포탈 연결을 선으로 보여 주고 현재 위치를 깜빡이게 표시한다.
-    /// 마을과 현재 위치, 바로 이어진 맵에는 이름을 쓰고, 점에 마우스를 올리면 레벨과 몬스터를 보여 준다. N 키로 여닫는다.
+    /// 마을과 현재 위치, 바로 이어진 맵에는 이름을 쓰고, 점에 마우스를 올리면 레벨과 몬스터를 보여 준다. W 키로 여닫는다.
     /// </summary>
     public static class WorldMapWindow
     {
@@ -67,7 +67,7 @@ namespace Fantasy.UI
             foreach (var link in data.links)
             {
                 var a = data.Find(link.a); var b = data.Find(link.b);
-                if (a == null || b == null || link.hidden) continue;
+                if (a == null || b == null || link.hidden || a.hidden || b.hidden) continue;
                 bool near = link.a == currentId || link.b == currentId;
                 Line(ToArea(data, a, area), ToArea(data, b, area), near ? 7f : 4f, new Color(0f, 0f, 0f, 0.55f));
                 Line(ToArea(data, a, area), ToArea(data, b, area), near ? 4f : 2f,
@@ -78,6 +78,7 @@ namespace Fantasy.UI
             WorldMapNode hover = null;
             foreach (var node in data.maps)
             {
+                if (!Shown(node, currentId)) continue;
                 var at = ToArea(data, node, area);
                 float size = node.town ? 26f : 16f;
                 var r = new Rect(at.x - size / 2f, at.y - size / 2f, size, size);
@@ -105,7 +106,7 @@ namespace Fantasy.UI
                 {
                     bool here = node.id == currentId;
                     if ((node.town || here) != first) continue;
-                    if (!first && !Linked(data, node.id, currentId)) continue;
+                    if (!Shown(node, currentId) || (!first && !Linked(data, node.id, currentId))) continue;
                     Name(ToArea(data, node, area), node.name, node.town, node.town ? 15f : 10f, used);
                 }
 
@@ -116,11 +117,14 @@ namespace Fantasy.UI
                 GUI.Label(new Rect(x + 20, y + 2, 120, 24), data.regions[i], _label);
                 x += 145;
             }
-            GUI.Label(new Rect(panel.xMax - 120, y + 2, 110, 24), "N · Esc 닫기", _label);
+            GUI.Label(new Rect(panel.xMax - 120, y + 2, 110, 24), "W · Esc 닫기", _label);
 
             if (hover != null) Tip(hover, mouse, panel);
             return keep;
         }
+
+        /// <summary>월드맵에 점을 그리는 맵인지. 숨긴 맵도 지금 있는 곳이면 그린다.</summary>
+        public static bool Shown(WorldMapNode node, string currentId) => !node.hidden || node.id == currentId;
 
         static bool Linked(WorldMapData data, string a, string b)
         {

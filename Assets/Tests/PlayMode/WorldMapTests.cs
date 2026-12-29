@@ -13,7 +13,7 @@ using Fantasy.World;
 
 namespace Fantasy.Tests
 {
-    /// <summary>월드맵: 데이터가 실제 맵·포탈과 같은지, N 키로 여닫히는지.</summary>
+    /// <summary>월드맵: 데이터가 실제 맵·포탈과 같은지, W 키로 여닫히는지.</summary>
     public class WorldMapTests
     {
         static string Pair(string a, string b) => string.CompareOrdinal(a, b) < 0 ? a + "-" + b : b + "-" + a;
@@ -40,6 +40,16 @@ namespace Fantasy.Tests
         }
 
         [Test]
+        public void SleepywoodArea_ShowsOnlyTheTown()
+        {
+            var data = WorldMapData.Load();
+            var area = data.maps.Where(m => m.region == data.Find("sleepywood").region).ToArray();
+            CollectionAssert.AreEqual(new[] { "sleepywood" }, area.Where(m => WorldMapWindow.Shown(m, "kerning")).Select(m => m.id).ToArray());
+            Assert.IsTrue(data.maps.Except(area).All(m => !m.hidden), "다른 지역은 그대로");
+            Assert.IsTrue(WorldMapWindow.Shown(data.Find("anthill"), "anthill"), "그곳에 있으면 현재 위치가 보인다");
+        }
+
+        [Test]
         public void Nodes_StayInsideTheMapArea_AndDoNotOverlap()
         {
             var data = WorldMapData.Load();
@@ -54,7 +64,7 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
-        public IEnumerator NKey_OpensAndCloses_AndScreenshots()
+        public IEnumerator WKey_OpensAndCloses_AndScreenshots()
         {
             yield return FieldHelper.Open("kerning");
             var s = FieldHelper.Stats; s.StartNew("warrior");
@@ -70,7 +80,7 @@ namespace Fantasy.Tests
                 InputSystem.QueueStateEvent(kb, new KeyboardState()); yield return null; yield return null;
             }
 
-            yield return Press(Key.N);
+            yield return Press(Key.W);
             Assert.IsTrue(hud.WorldMapOpen);
 
             var dir = System.Environment.GetEnvironmentVariable("FANTASY_HUD_SHOT_DIR");
@@ -86,9 +96,9 @@ namespace Fantasy.Tests
 
             yield return Press(Key.Escape);
             Assert.IsFalse(hud.WorldMapOpen, "Esc 로 닫힌다");
-            yield return Press(Key.N);
-            yield return Press(Key.N);
-            Assert.IsFalse(hud.WorldMapOpen, "N 을 다시 누르면 닫힌다");
+            yield return Press(Key.W);
+            yield return Press(Key.W);
+            Assert.IsFalse(hud.WorldMapOpen, "W 를 다시 누르면 닫힌다");
             InputSystem.RemoveDevice(kb);
         }
     }

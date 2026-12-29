@@ -94,6 +94,7 @@ if close or outside:
 
 regions = list(dict.fromkeys(r[1] for r in rows))
 maps = [dict(id=r[8], name=r[2], x=round(pos[r[8]][0], 2), y=round(pos[r[8]][1], 2), region=regions.index(r[1]), town=r[3] == '마을',
+             hidden=r[1] == '중앙 늪·던전' and r[3] != '마을',   # 슬리피우드 지역은 마을만 점으로 보인다
              level='' if r[4] == '-' else r[4], monsters=r[5]) for r in rows]
 body = json.dumps(dict(width=WIDTH, height=HEIGHT, regions=regions, maps=maps, links=[dict(a=a, b=b, hidden=(a, b) in HIDDEN) for a, b in links]), ensure_ascii=False, indent=1)
 open(OUT, 'w', encoding='utf-8', newline='\r\n').write(body + '\n')
