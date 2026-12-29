@@ -44,7 +44,7 @@ namespace Fantasy.UI
         public static void Draw(PlayerStats p, float screenWidth)
         {
             EnsureStyles();
-            var skills = p.Class.skills;
+            var skills = p.Skills;
             var panel = PanelRect(screenWidth, skills.Count);
             float x = panel.x + 6, w = panel.width - 12, y = panel.y + 6;
             Fill(panel, Frame);
@@ -84,8 +84,11 @@ namespace Fantasy.UI
             y += BookH;
 
             Fill(new Rect(x, y, w, Mathf.Max(4, skills.Count) * RowH + 10), Color.white);
-            if (Tab == 1 && skills.Count > 0)
-                for (int i = 0; i < skills.Count; i++) Row(p, i, new Rect(x + 6, y + 6 + i * RowH, w - 12, RowH - 6));
+            // I 탭은 1차 직업의 스킬, II 탭은 2차 직업의 스킬이다.
+            int first = Tab == 2 ? p.Class.skills.Count : 0;
+            int end = Tab == 1 ? p.Class.skills.Count : Tab == 2 ? skills.Count : 0;
+            if (end > first)
+                for (int i = first; i < end; i++) Row(p, i, new Rect(x + 6, y + 6 + (i - first) * RowH, w - 12, RowH - 6));
             else
                 GUI.Label(new Rect(x + 6, y + 30, w - 12, 30), "아직 배울 수 있는 기술이 없습니다", _empty);
             y += Mathf.Max(4, skills.Count) * RowH + 10;
@@ -99,7 +102,7 @@ namespace Fantasy.UI
 
         static void Row(PlayerStats p, int i, Rect r)
         {
-            var sk = p.Class.skills[i];
+            var sk = p.Skills[i];
             bool locked = p.Level < sk.unlockLevel;
 
             ItemUi.Hover(r, () => Tooltip.OfSkill(p, i));
@@ -120,7 +123,7 @@ namespace Fantasy.UI
             GUI.Label(new Rect(info.x + 10, info.y + 6, info.width - 12, 26), sk.name, _row);
             Fill(new Rect(info.x + 8, info.y + 36, info.width - 16, 2), Color.white);
             GUI.Label(new Rect(info.x + 10, info.y + 42, 60, 26), locked ? "-" : p.SkillLevel(i).ToString(), _row);
-            string note = locked ? $"Lv.{sk.unlockLevel} 해금" : $"[{sk.key}]  {(sk.hpCost > 0 ? $"HP {sk.hpCost} " : "")}MP {sk.mpCost}  위력 {p.SkillPower(i) * 100f:0}%";
+            string note = locked ? $"Lv.{sk.unlockLevel} 해금" : $"[{sk.key}]  {(sk.hpCost > 0 ? $"HP {sk.hpCost} " : "")}MP {sk.mpCost}  {sk.Effect(p.SkillPower(i), false)}";
             GUI.Label(new Rect(info.x + 44, info.y + 43, info.width - 80, 24), note, _small);
 
             var plus = new Rect(info.xMax - 32, info.y + 42, 26, 24);

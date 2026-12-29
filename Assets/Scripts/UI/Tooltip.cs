@@ -82,16 +82,16 @@ namespace Fantasy.UI
         /// <summary>슬롯 i 의 스킬. 해금 뒤 상한 전이면 지금 레벨과 다음 레벨의 수치를 함께 적는다.</summary>
         public static Tooltip OfSkill(PlayerStats p, int i)
         {
-            var sk = p.Class.skills[i];
+            var sk = p.Skills[i];
             int level = p.SkillLevel(i);
-            string Line(int lv) => $"{(sk.hpCost > 0 ? $"HP -{sk.hpCost}, " : "")}MP -{sk.mpCost}, 데미지 {sk.power * (1f + p.Db.skillPowerPerLevel * (lv - 1)) * 100f:0}%";
+            string Line(int lv) => $"{(sk.hpCost > 0 ? $"HP -{sk.hpCost}, " : "")}MP -{sk.mpCost}, {sk.Effect(sk.power * (1f + p.Db.skillPowerPerLevel * (lv - 1)))}";
 
             string[] levels;
             if (p.Level < sk.unlockLevel) levels = new[] { $"[레벨 {sk.unlockLevel}에 해금]", Line(level) };
             else if (level >= p.Db.skillMaxLevel) levels = new[] { $"[레벨 {level}]", Line(level) };
             else levels = new[] { $"[레벨 {level} -> {level + 1}]", Line(level), Line(level + 1) };
 
-            var need = p.Class.skills.Find(k => k.id == sk.requires);
+            var need = p.Skills.Find(k => k.id == sk.requires);
             string requirement = need != null ? $"\n선행 스킬: {need.name} 레벨 {sk.requiresLevel} 이상." : "";
 
             return new Tooltip

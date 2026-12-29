@@ -20,6 +20,8 @@ namespace Fantasy.Combat
         public Volley Volley { get; set; }
         /// <summary>맞히면 줄 피해.</summary>
         public int Damage => _dmg;
+        /// <summary>맞혀서 피해를 줬을 때 부른다(맞은 적, 실제 피해).</summary>
+        public System.Action<Enemy, int> OnHit { get; set; }
 
         /// <summary>투사체 모양. Orb 는 빛 구슬.</summary>
         public enum Shape { Orb, Arrow, Shuriken, Claw }
@@ -27,7 +29,29 @@ namespace Fantasy.Combat
         const float ClawReach = 2.5f;
 
         const float SpinDegrees = 1440f;
-        float _wait;
+        float _wait, _emit;
+        string _fx;
+        const float EmitEvery = 0.025f;
+
+        /// <summary>SkillFx 의 이름으로 날아가는 모습을 꾸민다. 비우면 그대로다.</summary>
+        public void Dress(string fx)
+        {
+            if (string.IsNullOrEmpty(fx)) return;
+            _fx = fx;
+            var trail = GetComponent<TrailRenderer>();
+            if (trail != null) trail.sharedMaterial = SkillFx.Solid;
+            if (_shape == Shape.Orb) GetComponent<MeshRenderer>().sharedMaterial = SkillFx.Solid;
+            var tint = fx == "fire" ? new Color(1f, 0.4f, 0.05f) : fx == "holy" ? new Color(1f, 0.8f, 0.2f)
+                : fx == "iron" ? new Color(0.55f, 0.65f, 0.85f) : _color;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(tint, 0.3f) },
+                      new[] { new GradientAlphaKey(0.95f, 0f), new GradientAlphaKey(0f, 1f) });
+            if (trail != null) { trail.colorGradient = g; trail.widthMultiplier = fx == "ice" ? 0.45f : 0.3f; trail.time = fx == "ice" ? 0.45f : 0.22f; }
+            if (fx == "ice") transform.localScale = Vector3.one * 0.22f;                    // 가늘고 긴 광선
+            else if (fx == "poison") transform.localScale = Vector3.one * 0.35f;
+            else if (fx == "iron") transform.localScale = Vector3.one * 1.7f;               // 굵은 쇠화살
+            else if (_shape == Shape.Arrow) transform.localScale = Vector3.one * 1.25f;
+        }
 
         /// <summary>투사체를 쏜다. shape 에 따라 빛 구슬·화살·표창이 날아간다.</summary>
         public static Projectile Spawn(Vector3 pos, Vector3 dir, float range, int dmg, PlayerStats owner, Color color, bool pierce = false, Shape shape = Shape.Orb)
@@ -106,6 +130,9 @@ namespace Fantasy.Combat
             float step = Speed * Time.deltaTime;
             transform.position += _dir * step; _left -= step;
             if (_shape == Shape.Shuriken) transform.Rotate(SpinDegrees * Time.deltaTime, 0f, 0f, Space.Self);
+            if (_fx != null)
+                for (_emit += Time.deltaTime; _emit >= EmitEvery; _emit -= EmitEvery)
+                    SkillFx.Emit(_fx, transform.position - _dir * (_emit * Speed), _color);
             float radius = CombatRules.Values.projectileRadius;
             foreach (var e in Enemy.All.ToArray())
             {
@@ -114,8 +141,13 @@ namespace Fantasy.Combat
                 // 가로는 radius, 세로는 그 1.5배 범위
                 if (new Vector2(d.x, d.z).magnitude <= radius && Mathf.Abs(d.y) <= radius * 1.5f)
                 {
+                    int before = e.Hp;
+                    Enemy.QuietHit = _fx != null;
                     e.Hit(_dmg, _owner, Line);
-                    if (_shape == Shape.Claw) Fx.Claw(e.transform.position + Vector3.up * AimHeight, _color, Line % 2 == 1);
+                    if (before > e.Hp) OnHit?.Invoke(e, before - e.Hp);
+                    Enemy.QuietHit = false;
+                    if (_fx != null) SkillFx.Impact(_fx, e.transform.position + Vector3.up * AimHeight, _color, _owner != null ? _owner.transform : null);
+                    else if (_shape == Shape.Claw) Fx.Claw(e.transform.position + Vector3.up * AimHeight, _color, Line % 2 == 1);
                     else Fx.Burst(transform.position, _color, _shape == Shape.Orb ? 2.3f : 1.2f);
                     if (Volley != null && !_pierce) Volley.Victim = e;
                     _hit.Add(e);

@@ -213,9 +213,13 @@ namespace Fantasy.Tests
             foreach (var c in s.Db.classes)
             {
                 if (c.id == s.Db.startClass) { Assert.AreEqual(0, c.skills.Count, "초보자는 스킬이 없다"); continue; }
-                Assert.AreEqual(4, c.skills.Count, c.id);
-                CollectionAssert.AreEqual(new[] { "Z", "X", "C", "V" }, c.skills.ConvertAll(k => k.key));
+                CollectionAssert.AreEqual(new[] { "Z", "X" }, c.skills.ConvertAll(k => k.key), c.id);
                 foreach (var k in c.skills) Assert.IsNotNull(SkillWindow.Icon(k.id), k.id);
+                foreach (var j in c.jobs)
+                {
+                    CollectionAssert.AreEqual(new[] { "C", "V" }, j.skills.ConvertAll(k => k.key), j.id);
+                    foreach (var k in j.skills) Assert.IsNotNull(SkillWindow.Icon(k.id), k.id);
+                }
             }
 
             s.StartNew("warrior");
@@ -223,7 +227,7 @@ namespace Fantasy.Tests
             Assert.IsFalse(s.RaiseSkill(0), "포인트가 없으면 올릴 수 없다");
             s.AddExp(s.Exp.NeedFor(1));
             Assert.AreEqual(3, s.SkillPoints);
-            Assert.IsFalse(s.RaiseSkill(3), "해금 전 스킬은 올릴 수 없다");
+            Assert.IsFalse(s.RaiseSkill(2), "2차 전직 전에는 올릴 수 없다");
             Assert.IsTrue(s.RaiseSkill(0));
             Assert.AreEqual(2, s.SkillLevel(0));
             Assert.AreEqual(2, s.SkillPoints);
@@ -579,7 +583,7 @@ namespace Fantasy.Tests
             Fantasy.UI.Tooltip.Of(cape, player).Draw(new Vector2(440, 20), w, 1024);
             cape.reqDex = 0;
             Fantasy.UI.Tooltip.OfSkill(player, 0).Draw(new Vector2(20, 260), w, 1024);
-            Fantasy.UI.Tooltip.OfSkill(player, 3).Draw(new Vector2(440, 260), w, 1024);
+            Fantasy.UI.Tooltip.OfSkill(player, 1).Draw(new Vector2(440, 260), w, 1024);
         }
     }
 }

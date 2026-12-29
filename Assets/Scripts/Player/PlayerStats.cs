@@ -13,6 +13,48 @@ namespace Fantasy.Player
         public StatBlock Stats { get; private set; }
         /// <summary>2차 전직으로 고른 직업. 전직 전이면 null.</summary>
         public JobData Job { get; private set; }
+        /// <summary>지금 쓸 수 있는 스킬: 1차 직업의 것(Z, X) 뒤에 2차 직업의 것(C, V).</summary>
+        public List<SkillData> Skills { get; private set; } = new List<SkillData>();
+        /// <summary>2차 직업 스킬 칸 수.</summary>
+        const int JobSkillSlots = 2;
+
+        // 직업이 바뀔 때마다 부른다.
+        void RefreshSkills()
+        {
+            Skills = new List<SkillData>(Class.skills);
+            if (Job?.skills != null) Skills.AddRange(Job.skills);
+        }
+
+        /// <summary>걸려 있는 스킬 버프 하나.</summary>
+        public class SkillBuff
+        {
+            public SkillData data;
+            public float power, until;
+        }
+
+        readonly List<SkillBuff> _skillBuffs = new List<SkillBuff>();
+        /// <summary>남은 시간이 있는 스킬 버프.</summary>
+        public IReadOnlyList<SkillBuff> SkillBuffs => _skillBuffs;
+
+        /// <summary>스킬 버프를 건다. 같은 것을 올리는 버프는 새것으로 바뀐다.</summary>
+        public void AddSkillBuff(SkillData sk, float power)
+        {
+            _skillBuffs.RemoveAll(k => k.data.buff == sk.buff);
+            _skillBuffs.Add(new SkillBuff { data = sk, power = power, until = Time.time + sk.seconds });
+        }
+
+        float BuffPower(string stat)
+        {
+            float total = 0f;
+            foreach (var k in _skillBuffs) if (k.data.buff == stat && Time.time < k.until) total += k.power;
+            return total;
+        }
+
+        /// <summary>기본 공격 간격에 곱하는 배율(부스터).</summary>
+        public float AttackCooldownScale => 1f - BuffPower("booster");
+
+        /// <summary>HP 를 회복한다.</summary>
+        public void Heal(int amount) { if (Ready && !Dead) Hp = Mathf.Min(MaxHp, Hp + Mathf.Max(0, amount)); }
         /// <summary>화면에 보이는 직업 이름.</summary>
         public string JobName => Job != null ? Job.name : Class.name;
         /// <summary>전직 차수. 초보자는 0.</summary>
@@ -54,7 +96,7 @@ namespace Fantasy.Player
             && Stats.intel >= item.reqInt && Stats.luk >= item.reqLuk;
 
         /// <summary>물리방어력: (3×STR + DEX) / 9 + 장비 물리방어력. 능력치는 장비를 더한 총합이다.</summary>
-        public int Defense => (Ready ? (3 * Stats.str + Stats.dex) / 9 : 0) + Sum(i => i.defense) + Buff(p => p.defense);
+        public int Defense => (Ready ? (3 * Stats.str + Stats.dex) / 9 : 0) + Sum(i => i.defense) + Buff(p => p.defense) + Mathf.RoundToInt(BuffPower("defense") * 100f);
         /// <summary>마법방어력: INT + 장비 마법방어력.</summary>
         public int MagicDefense => (Ready ? Stats.intel : 0) + Sum(i => i.magicDefense) + Buff(p => p.magicDefense);
         /// <summary>마력: INT + 장비 마력.</summary>
@@ -248,8 +290,12 @@ namespace Fantasy.Player
         /// <summary>시간이 지난 버프를 없앤다. 죽으면 모두 사라진다.</summary>
         public void ExpireBuffs(float now)
         {
-            if (Dead) _buffs.Clear();
-            else _buffs.RemoveAll(k => now >= k.until);
+            if (Dead) { _buffs.Clear(); _skillBuffs.Clear(); }
+            else
+            {
+                _buffs.RemoveAll(k => now >= k.until);
+                _skillBuffs.RemoveAll(k => now >= k.until);
+            }
         }
 
         int Buff(System.Func<PotionData, int> value)
@@ -260,7 +306,7 @@ namespace Fantasy.Player
         }
 
         /// <summary>버프로 오른 이동속도(%).</summary>
-        public int SpeedBonus => Sum(i => i.speed) + Buff(p => p.speed);
+        public int SpeedBonus => Sum(i => i.speed) + Buff(p => p.speed) + Mathf.RoundToInt(BuffPower("speed") * 100f);
 
         /// <summary>화면에 띄울 획득 알림.</summary>
         public LootFeed Feed { get; } = new LootFeed();
@@ -423,8 +469,8 @@ namespace Fantasy.Player
         public int AbilityPoints => Db.apPerLevel * (Level - 1) - (_apStr + _apDex + _apInt + _apLuk);
         public bool Ready => Class != null;
         public bool Dead => Ready && Hp <= 0;
-        public int MaxHp => Stats.hp;
-        public int MaxMp => Stats.mp;
+        public int MaxHp => Mathf.RoundToInt(Stats.hp * (1f + BuffPower("hp")));
+        public int MaxMp => Mathf.RoundToInt(Stats.mp * (1f + BuffPower("hp")));
 
         void Awake()
         {
@@ -470,7 +516,9 @@ namespace Fantasy.Player
                 case "luk": _apLuk = points; break;
                 default: _apStr = points; break;
             }
-            _skillUps = new int[Class.skills.Count];
+            Job = null;
+            RefreshSkills();
+            _skillUps = new int[Class.skills.Count + JobSkillSlots];
             _bag.RemoveAll(i => i.classId == old.id);
             var held = Equipped("WEAPON");
             if (held != null && !held.Fits(Class.id)) _equipped.Remove("WEAPON");
@@ -495,6 +543,7 @@ namespace Fantasy.Player
             var next = Ready ? Class.jobs?.Find(j => j.id == jobId) : null;
             if (Tier != 1 || !CanAdvance || next == null) return false;
             Job = next;
+            RefreshSkills();
             Recalc(true);
             Fantasy.Combat.Fx.LevelUp(transform);
             return true;
@@ -505,9 +554,11 @@ namespace Fantasy.Player
             CharacterName = CleanName(characterName);
             Class = Db.Find(classId);
             Job = null;
+            RefreshSkills();
+            _skillBuffs.Clear();
             Level = 1; CurExp = 0;
             _apStr = _apDex = _apInt = _apLuk = 0;
-            _skillUps = new int[Class.skills.Count];
+            _skillUps = new int[Class.skills.Count + JobSkillSlots];
             Meso = 0;
             GiveStartItems();
             GiveStartPotions();
@@ -543,9 +594,11 @@ namespace Fantasy.Player
             int left = Db.apPerLevel * (Level - 1);
             int Take(int v) { int t = Mathf.Clamp(v, 0, left); left -= t; return t; }
             _apStr = Take(s.apStr); _apDex = Take(s.apDex); _apInt = Take(s.apInt); _apLuk = Take(s.apLuk);
-            _skillUps = new int[Class.skills.Count];
+            RefreshSkills();
+            _skillBuffs.Clear();
+            _skillUps = new int[Class.skills.Count + JobSkillSlots];
             int sp = Db.skillPointsPerLevel * (Level - 1);
-            for (int i = 0; s.skillUps != null && i < _skillUps.Length && i < s.skillUps.Length; i++)
+            for (int i = 0; s.skillUps != null && i < Skills.Count && i < s.skillUps.Length; i++)
             {
                 _skillUps[i] = Mathf.Clamp(s.skillUps[i], 0, Mathf.Min(sp, Db.skillMaxLevel - 1));
                 sp -= _skillUps[i];
@@ -651,12 +704,12 @@ namespace Fantasy.Player
         public int SkillLevel(int i) => i >= 0 && i < _skillUps.Length ? 1 + _skillUps[i] : 1;
 
         /// <summary>스킬 레벨을 반영한 위력 배율.</summary>
-        public float SkillPower(int i) => Class.skills[i].power * (1f + Db.skillPowerPerLevel * (SkillLevel(i) - 1));
+        public float SkillPower(int i) => Skills[i].power * (1f + Db.skillPowerPerLevel * (SkillLevel(i) - 1));
 
         /// <summary>슬롯 i 를 올릴 수 있는가: 포인트가 있고, 해금됐고, 상한 전이어야 한다.</summary>
         public bool CanRaiseSkill(int i) =>
-            Ready && !Dead && i >= 0 && i < _skillUps.Length && SkillPoints > 0
-            && Level >= Class.skills[i].unlockLevel && SkillLevel(i) < Db.skillMaxLevel;
+            Ready && !Dead && i >= 0 && i < Skills.Count && SkillPoints > 0
+            && Level >= Skills[i].unlockLevel && SkillLevel(i) < Db.skillMaxLevel;
 
         /// <summary>스킬 포인트 1 로 슬롯 i 의 레벨을 올린다.</summary>
         public bool RaiseSkill(int i)
@@ -688,6 +741,7 @@ namespace Fantasy.Player
             ExpireBuffs(Time.time);
             // MP 자연 회복: 초당 최대 MP 의 2%(최소 1)
             if (!Ready || Dead) return;
+            Hp = Mathf.Min(Hp, MaxHp); Mp = Mathf.Min(Mp, MaxMp);     // 하이퍼 바디가 끝나면 넘친 만큼 줄인다
             _mpAcc += Mathf.Max(1f, MaxMp * 0.02f) * Time.deltaTime;
             int whole = (int)_mpAcc;
             if (whole > 0) { Mp = Mathf.Min(MaxMp, Mp + whole); _mpAcc -= whole; }
@@ -727,7 +781,7 @@ namespace Fantasy.Player
         public void TakeDamage(int dmg)
         {
             if (!Ready || Dead || dmg <= 0 || Invincible) return;
-            float reduced = dmg * DamageTakenScale - Defense * Fantasy.Combat.CombatRules.Values.damagePerDefense;
+            float reduced = dmg * DamageTakenScale * (1f - BuffPower("guard")) - Defense * Fantasy.Combat.CombatRules.Values.damagePerDefense;
             int real = Mathf.Max(1, Mathf.RoundToInt(reduced));
             Hp = Mathf.Max(0, Hp - real);
             Fantasy.Combat.DamageText.Show(TextPosition, real, Fantasy.Combat.DamageKind.Hurt);
@@ -754,7 +808,7 @@ namespace Fantasy.Player
         public void LuckyRange(float percent, out float min, out float max)
         {
             var rules = Fantasy.Combat.CombatRules.Values;
-            float basis = Stats.luk * TotalAttack * percent / 100f;
+            float basis = Stats.luk * TotalAttack * percent / 100f * (1f + BuffPower("attack"));
             min = rules.luckyMin * basis; max = rules.luckyMax * basis;
         }
 
@@ -768,6 +822,7 @@ namespace Fantasy.Player
         // 마법 직업은 장비의 마력을, 나머지는 공격력을 주 능력치에 더한다. 무기가 없으면 주먹 위력만 쓴다.
         int DamageAt(float roll)
         {
+            roll *= 1f + BuffPower("attack");
             if (WeaponKind == "claw") return Mathf.Max(1, Mathf.RoundToInt(ClawStatAttack * roll));
             int bonus = Class.attack.mainStat == "intel" ? EquipMagicAttack + Buff(p => p.magicAttack) : EquipAttack + Buff(p => p.attack);
             float power = WeaponKind != null ? Class.attack.power : Fantasy.Combat.CombatRules.Values.unarmedPower;

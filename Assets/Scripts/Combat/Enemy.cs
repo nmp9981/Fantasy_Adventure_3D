@@ -56,6 +56,22 @@ namespace Fantasy.Combat
 
         /// <summary>맞은 직후의 경직 중인가. 이동과 공격을 멈춘다.</summary>
         public bool Stunned => Time.time < _stunUntil;
+        float _weakUntil, _weak, _poisonAt;
+        int _poisonTick, _poisonLeft;
+        PlayerStats _poisonBy;
+
+        /// <summary>seconds 동안 공격력이 percent(0.2 = 20%)만큼 떨어진다.</summary>
+        public void Weaken(float percent, float seconds) { _weak = percent; _weakUntil = Time.time + seconds; }
+        /// <summary>지금 공격하면 주는 피해.</summary>
+        public int AttackPower => Mathf.RoundToInt(touchDamage * (Time.time < _weakUntil ? 1f - _weak : 1f));
+        /// <summary>seconds 동안 움직이지도 공격하지도 못한다.</summary>
+        public void Freeze(float seconds) => _stunUntil = Mathf.Max(_stunUntil, Time.time + seconds);
+        /// <summary>1초마다 tick 피해를 seconds 번 받는다.</summary>
+        public void Poison(int tick, float seconds, PlayerStats by)
+        {
+            _poisonTick = tick; _poisonLeft = Mathf.RoundToInt(seconds); _poisonBy = by; _poisonAt = Time.time + 1f;
+        }
+
         /// <summary>머리 위 HP 바. 맞기 전에는 null.</summary>
         public EnemyHpBar HpBar => _bar;
 
@@ -81,8 +97,14 @@ namespace Fantasy.Combat
         void Update()
         {
             UpdateFlash();
+            if (_poisonLeft > 0 && !Dead && Time.time >= _poisonAt)
+            {
+                _poisonLeft--; _poisonAt += 1f;
+                TakeDamage(_poisonTick, _poisonBy, react: false);
+            }
             if (Dead)
             {
+                _poisonLeft = 0; _weakUntil = 0f;
                 UpdateDeath();
                 return;
             }
@@ -106,7 +128,7 @@ namespace Fantasy.Combat
             else if (d <= attackRange && Time.time >= _nextAttack)
             {
                 _nextAttack = Time.time + attackCooldown;
-                _player.ReceiveAttack(touchDamage);
+                _player.ReceiveAttack(AttackPower);
             }
         }
 
@@ -181,20 +203,26 @@ namespace Fantasy.Combat
         /// <summary>피해 숫자 한 줄의 높이(m).</summary>
         const float LineHeight = 0.85f;
 
+        /// <summary>켜져 있는 동안에는 타격 구슬을 띄우지 않는다. 자기 이펙트가 있는 스킬이 가려지지 않게 한다.</summary>
+        public static bool QuietHit { get; set; }
+
         /// <summary>판정 없이 피해를 그대로 적용하고 숫자를 띄운다.</summary>
-        public void TakeDamage(int dmg, PlayerStats by, bool crit = false, int line = 0)
+        public void TakeDamage(int dmg, PlayerStats by, bool crit = false, int line = 0, bool react = true)
         {
             if (Dead) return;
             DamageText.Show(TextPosition + Vector3.up * (LineHeight * line), dmg, crit ? DamageKind.Crit : DamageKind.Normal);
             Hp = Mathf.Max(0, Hp - dmg);
             _flashUntil = Time.time + 0.1f;
             var rules = CombatRules.Values;
-            _squashUntil = Time.time + SquashSeconds;
-            _stunUntil = Time.time + rules.hitStunSeconds;
-            if (dmg >= knockbackDamage) Knockback(by.transform.position, rules.knockbackDistance, rules.knockbackSeconds);
+            if (react)      // 중독 피해는 움찔하거나 밀려나지 않는다
+            {
+                _squashUntil = Time.time + SquashSeconds;
+                _stunUntil = Mathf.Max(_stunUntil, Time.time + rules.hitStunSeconds);
+                if (dmg >= knockbackDamage) Knockback(by.transform.position, rules.knockbackDistance, rules.knockbackSeconds);
+            }
             if (_bar == null) _bar = EnemyHpBar.Create(transform);
             _bar.Set((float)Hp / maxHp);
-            Fx.Burst(transform.position + Vector3.up * 0.5f, new Color(1f, 0.9f, 0.5f), 1.6f);
+            if (!QuietHit) Fx.Burst(transform.position + Vector3.up * 0.5f, new Color(1f, 0.9f, 0.5f), 1.6f);
             if (Hp == 0)
             {
                 by.AddExp(expReward);

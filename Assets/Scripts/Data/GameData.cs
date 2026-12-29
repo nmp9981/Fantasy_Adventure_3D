@@ -15,6 +15,8 @@ namespace Fantasy.Data
     {
         public string id;
         public string name;
+        /// <summary>2차 전직으로 얻는 스킬. 1차 스킬 뒤 칸(C, V)에 붙는다.</summary>
+        public List<SkillData> skills = new List<SkillData>();
     }
 
     [Serializable]
@@ -62,6 +64,31 @@ namespace Fantasy.Data
         /// <summary>먼저 배워야 하는 스킬의 id 와 그 레벨. 비우면 선행 조건이 없다.</summary>
         public string requires = "";
         public int requiresLevel;
+        /// <summary>buff 가 올리는 것: attack, guard, hp, defense, booster, speed. 크기는 power 다.</summary>
+        public string buff = "";
+        /// <summary>shot 이 맞았을 때의 추가 효과: poison, freeze, splash, leech.</summary>
+        public string effect = "";
+        /// <summary>buff·debuff·poison·freeze 가 이어지는 시간(초).</summary>
+        public float seconds;
+
+        /// <summary>power 가 뜻하는 것을 사람이 읽는 말로. withTime 이면 지속 시간도 붙인다.</summary>
+        public string Effect(float power, bool withTime = true)
+        {
+            string value = $"{power * 100f:0}";
+            string time = withTime && seconds > 0f ? $", {seconds:0}초" : "";
+            if (type == "heal") return $"HP {value}% 회복";
+            if (type == "debuff") return $"적 공격력 -{value}%{time}";
+            if (type != "buff") return $"데미지 {value}%";
+            switch (buff)
+            {
+                case "attack": return $"공격력 +{value}%{time}";
+                case "guard": return $"받는 피해 -{value}%{time}";
+                case "hp": return $"최대 HP·MP +{value}%{time}";
+                case "defense": return $"방어력 +{value}{time}";
+                case "booster": return $"공격 간격 -{value}%{time}";
+                default: return $"이동 속도 +{value}%{time}";
+            }
+        }
         public bool pierce;         // shot 이 적을 관통하는가
         /// <summary>shot 은 한 번에 던지는 수, melee 는 한 마리를 치는 횟수. 한 번마다 따로 피해를 준다.</summary>
         public int shots = 1;
@@ -72,6 +99,8 @@ namespace Fantasy.Data
         /// <summary>"lucky" 면 럭키세븐 피해 식을 쓰고 power 를 퍼데미지로 본다. 비우면 기본 공격 피해 × power.</summary>
         public string formula = "";
         public string fxColor = "#ffffff";
+        /// <summary>SkillFx 의 이펙트 이름: fire, poison, ice, holy, bomb, iron, drain. 비우면 기본 이펙트.</summary>
+        public string fx = "";
     }
 
     [Serializable]

@@ -29,7 +29,7 @@ namespace Fantasy.Player
         {
             if (!_s.Ready || _s.Dead || Time.time < _next) return false;
             var a = _s.Class.attack;
-            _next = Time.time + a.cooldown;
+            _next = Time.time + a.cooldown * _s.AttackCooldownScale;
             AttackCount++;
 
             if (!PlayerController.SideScroll && Camera.main != null)

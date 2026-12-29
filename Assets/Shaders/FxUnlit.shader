@@ -1,13 +1,17 @@
 Shader "Fantasy/FxUnlit"
 {
-    // 이펙트용 가산 혼합 셰이더. 색 = _Color × 버텍스 색, 양면, 깊이 쓰기 없음.
-    Properties { _Color("색", Color) = (1,1,1,1) }
+    // 이펙트용 셰이더. 기본은 가산 혼합이고, _DstBlend 를 10 으로 주면 알파 혼합이 된다. 색 = _Color × 버텍스 색, 양면, 깊이 쓰기 없음.
+    Properties
+    {
+        _Color("색", Color) = (1,1,1,1)
+        _DstBlend("혼합(1 가산, 10 알파)", Float) = 1
+    }
     SubShader
     {
         Tags { "RenderType"="Transparent" "Queue"="Transparent" "RenderPipeline"="UniversalPipeline" }
         Pass
         {
-            Blend SrcAlpha One
+            Blend SrcAlpha [_DstBlend]
             ZWrite Off
             Cull Off
             HLSLPROGRAM

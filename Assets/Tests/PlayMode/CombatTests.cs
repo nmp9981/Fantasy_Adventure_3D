@@ -23,6 +23,112 @@ namespace Fantasy.Tests
             _stats.StartNew(classId);          // 플레이어는 원점에서 +Z 를 본다
         }
 
+        void SecondJob(string jobId)
+        {
+            _stats.Level = 8;
+            Assert.IsTrue(_stats.AdvanceSecond(jobId), jobId);
+        }
+
+        [UnityTest]
+        public IEnumerator SecondJobs_EachHasTwoCastableSkills()
+        {
+            MakePlayer("warrior");
+            var skills = _player.AddComponent<PlayerSkills>();
+            yield return null;
+            var db = _stats.Db;
+            int jobs = 0;
+            foreach (var c in db.classes)
+                foreach (var j in c.jobs ?? new System.Collections.Generic.List<Fantasy.Data.JobData>())
+                {
+                    _stats.StartNew(c.id);
+                    Assert.AreEqual(2, skills.Count);
+                    SecondJob(j.id);
+                    Assert.AreEqual(4, skills.Count, j.id);
+                    if (j.id == "bandit") { _stats.Level = 30; _stats.AddEquip("dagger_doruko"); Assert.IsTrue(_stats.Equip(_stats.Bag.Count - 1)); }
+                    for (int i = 2; i < 4; i++)
+                    {
+                        _stats.Mp = _stats.MaxMp; _stats.Hp = _stats.MaxHp / 2;
+                        yield return new WaitForSeconds(1.2f);
+                        _stats.Mp = _stats.MaxMp; _stats.Hp = _stats.MaxHp / 2;
+                        Assert.IsTrue(skills.TryCast(i), j.id + " " + skills.Get(i).id);
+                    }
+                    jobs++;
+                }
+            Assert.AreEqual(10, jobs);
+        }
+
+        [UnityTest]
+        public IEnumerator Buffs_ChangeStats_AndHealRestoresHp()
+        {
+            MakePlayer("warrior");
+            SecondJob("spearman");
+            var skills = _player.AddComponent<PlayerSkills>();
+            yield return null;
+            int hp = _stats.MaxHp, defense = _stats.Defense;
+            Assert.IsTrue(skills.TryCast(2));                  // 하이퍼 바디
+            Assert.IsTrue(skills.TryCast(3));                  // 아이언 월
+            Assert.AreEqual(Mathf.RoundToInt(hp * 1.2f), _stats.MaxHp);
+            Assert.AreEqual(defense + 20, _stats.Defense);
+
+            _stats.StartNew("mage");
+            Assert.AreEqual(0, _stats.SkillBuffs.Count, "새 캐릭터에는 버프가 없다");
+            SecondJob("cleric");
+            yield return new WaitForSeconds(1.2f);
+            _stats.Hp = _stats.MaxHp; int mp = _stats.Mp;
+            Assert.IsFalse(skills.TryCast(3), "HP 가 가득 차면 힐을 쓰지 않는다");
+            Assert.AreEqual(mp, _stats.Mp);
+            _stats.Hp = 1;
+            Assert.IsTrue(skills.TryCast(3));
+            Assert.AreEqual(1 + Mathf.RoundToInt(_stats.MaxHp * 0.3f), _stats.Hp);
+        }
+
+        [UnityTest]
+        public IEnumerator PoisonBreath_KeepsDamaging_AndThreaten_WeakensEnemies()
+        {
+            MakePlayer("mage");
+            SecondJob("fire_poison_wizard");
+            var skills = _player.AddComponent<PlayerSkills>();
+            var e = MakeEnemy(new Vector3(0, 0.5f, 4f), 100000);
+            yield return null;
+            Assert.IsTrue(skills.TryCast(3));
+            yield return new WaitForSeconds(0.6f);
+            int after = e.Hp;
+            Assert.Less(after, e.maxHp);
+            yield return new WaitForSeconds(1.2f);
+            Assert.Less(e.Hp, after, "중독 피해가 이어져야 한다");
+
+            _stats.StartNew("warrior");
+            SecondJob("page");
+            e.touchDamage = 100;
+            e.transform.position = new Vector3(0, 0, 3f);
+            Assert.IsTrue(skills.TryCast(2));
+            Assert.AreEqual(80, e.AttackPower);
+        }
+
+        [UnityTest]
+        public IEnumerator ArrowBomb_HitsNeighbours_AndDrain_Heals()
+        {
+            MakePlayer("archer");
+            SecondJob("hunter");
+            var skills = _player.AddComponent<PlayerSkills>();
+            var a = MakeEnemy(new Vector3(0, 0.5f, 6f), 100000);
+            var beside = MakeEnemy(new Vector3(1.8f, 0.5f, 6f), 100000);
+            var apart = MakeEnemy(new Vector3(6f, 0.5f, 6f), 100000);
+            yield return null;
+            Assert.IsTrue(skills.TryCast(2));
+            yield return new WaitForSeconds(0.8f);
+            Assert.Less(a.Hp, a.maxHp);
+            Assert.Less(beside.Hp, beside.maxHp, "폭발에 휘말려야 한다");
+            Assert.AreEqual(apart.maxHp, apart.Hp);
+
+            _stats.StartNew("thief");
+            SecondJob("assassin");
+            _stats.Hp = 1; a.transform.position = new Vector3(0, 0.5f, 4f); beside.transform.position = new Vector3(9f, 0, 0);
+            Assert.IsTrue(skills.TryCast(2));
+            yield return new WaitForSeconds(0.8f);
+            Assert.Greater(_stats.Hp, 1, "준 피해의 일부를 되찾는다");
+        }
+
         Enemy MakeEnemy(Vector3 pos, int hp = 60)
         {
             var go = new GameObject("TestEnemy");
@@ -199,18 +305,18 @@ namespace Fantasy.Tests
         [UnityTest]
         public IEnumerator Skill_Burst_HitsInsideRadiusOnly_AndSpendsMp()
         {
-            MakePlayer("warrior");           // 맞은 적이 죽으면 레벨업으로 MP 가 차므로 체력을 넉넉히 준다
+            MakePlayer("mage");              // 맞은 적이 죽으면 레벨업으로 MP 가 차므로 체력을 넉넉히 준다
+            SecondJob("ice_lightning_wizard");
             var skills = _player.AddComponent<PlayerSkills>();
             var near = MakeEnemy(new Vector3(3f, 0, 0), 1000);       // 반경 4 안
             var behindNear = MakeEnemy(new Vector3(-3f, 0, 0), 1000); // 범위 스킬은 뒤쪽도 맞는다
-            var far = MakeEnemy(new Vector3(6f, 0, 0));        // 반경 밖
+            var far = MakeEnemy(new Vector3(7f, 0, 0));        // 반경 밖
             var high = MakeEnemy(new Vector3(2f, 2.5f, 0));    // 세로 판정(±1.5) 밖
             yield return null;
 
-            _stats.Level = 3;                                  // 회오리 베기 해금
             int mp0 = _stats.Mp;
-            Assert.IsTrue(skills.TryCast(2));
-            Assert.AreEqual(mp0 - skills.Get(2).mpCost, _stats.Mp);
+            Assert.IsTrue(skills.TryCast(3));                  // 썬더 볼트
+            Assert.AreEqual(mp0 - skills.Get(3).mpCost, _stats.Mp);
             Assert.Less(near.Hp, near.maxHp);
             Assert.Less(behindNear.Hp, behindNear.maxHp);
             Assert.AreEqual(far.maxHp, far.Hp, "반경 밖은 맞지 않아야 한다");
@@ -339,15 +445,14 @@ namespace Fantasy.Tests
         [UnityTest]
         public IEnumerator Skill_PiercingShot_HitsAllInLine_ButNormalShotStopsAtFirst()
         {
-            MakePlayer("mage");
-            _stats.Level = 4;
+            MakePlayer("archer");
+            SecondJob("crossbowman");
             var skills = _player.AddComponent<PlayerSkills>();
             var a = MakeEnemy(new Vector3(0, 0.5f, 5f));
             var b = MakeEnemy(new Vector3(0, 0.5f, 9f));
             yield return null;
 
-            _stats.Mp = 100;
-            Assert.IsTrue(skills.TryCast(3));                  // 화염구
+            Assert.IsTrue(skills.TryCast(2));                  // 아이언 애로우
             yield return new WaitForSeconds(1.2f);
             Assert.Less(a.Hp, a.maxHp, "첫 번째 적이 맞아야 한다");
             Assert.Less(b.Hp, b.maxHp, "관통하므로 두 번째 적도 맞아야 한다");

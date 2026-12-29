@@ -301,6 +301,17 @@ namespace Fantasy.UI
                 ItemUi.Hover(r, () => Tooltip.Of(buff.data));
                 x -= 48f;
             }
+            foreach (var buff in player.SkillBuffs)
+            {
+                var r = new Rect(x, 44f, 42f, 42f);
+                GUI.color = new Color(0f, 0f, 0f, 0.6f); GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white;
+                var icon = SkillWindow.Icon(buff.data.id);
+                if (icon != null) GUI.DrawTexture(new Rect(r.x + 5, r.y + 5, 32, 32), icon);
+                GUI.Label(new Rect(r.x - 4, r.yMax, 52, 22), Mathf.CeilToInt(Mathf.Max(0f, buff.until - Time.time)) + "초");
+                var b = buff;
+                ItemUi.Hover(r, () => new Tooltip { Title = b.data.name, Icon = SkillWindow.Icon(b.data.id), Body = b.data.Effect(b.power) });
+                x -= 48f;
+            }
         }
 
         void DrawSelect(float W)

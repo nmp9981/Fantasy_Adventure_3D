@@ -429,8 +429,11 @@ namespace Fantasy.Player
         public const float ThrowDuration = 0.36f, ThrowRelease = 0.2f;
         bool _swing, _stab, _pointing;
 
-        /// <summary>두 번 찌르는 동작 전체 시간과, 각 찌르기가 닿는 시점(초).</summary>
-        public const float StabDuration = 0.34f, StabFirst = 0.1f, StabSecond = 0.27f;
+        /// <summary>한 번 찌르는 데 걸리는 시간(초).</summary>
+        public const float StabPulse = 0.17f;
+        /// <summary>n 번째(0부터) 찌르기가 닿는 시점(초).</summary>
+        public static float StabTime(int n) => (n + 0.6f) * StabPulse;
+        int _stabs = 2;
 
         /// <summary>공격 동작: 오른팔을 위로 들었다 내려친다. 아대를 끼면 머리 위로 크게 젖혔다가 던진다.</summary>
         public void PlayAttack() { _attackT = 0f; _swing = false; _stab = false; }
@@ -438,8 +441,8 @@ namespace Fantasy.Player
         /// <summary>아대를 낀 채 붙은 적을 칠 때처럼, 젖히지 않고 바로 휘두른다.</summary>
         public void PlaySwing() { _attackT = 0f; _swing = true; _stab = false; }
 
-        /// <summary>단검을 앞으로 두 번 뻗어 찌른다.</summary>
-        public void PlayStab() { _attackT = 0f; _swing = false; _stab = true; }
+        /// <summary>단검을 앞으로 count 번 뻗어 찌른다.</summary>
+        public void PlayStab(int count = 2) { _attackT = 0f; _swing = false; _stab = true; _stabs = Mathf.Max(1, count); }
 
         void Update()
         {
@@ -466,13 +469,13 @@ namespace Fantasy.Player
             if (_attackT < 1f)
             {
                 bool throwing = WeaponKind == "claw" && !_swing;
-                _attackT += Time.deltaTime / (_stab ? StabDuration : throwing ? ThrowDuration : 0.25f);
+                _attackT += Time.deltaTime / (_stab ? StabPulse * _stabs : throwing ? ThrowDuration : 0.25f);
                 if (_stab)
                 {
                     // 한 번 찌를 때마다 팔을 몸 뒤로 당겼다가(u 0~0.4) 어깨째 앞으로 길게 뻗는다(0.4~0.6).
-                    float t = Mathf.Clamp01(_attackT), u = t >= 1f ? 1f : Mathf.Repeat(t * 2f, 1f);
+                    float t = Mathf.Clamp01(_attackT), u = t >= 1f ? 1f : Mathf.Repeat(t * _stabs, 1f);
                     float pull = Mathf.SmoothStep(0f, 1f, u / 0.4f), push = Mathf.SmoothStep(0f, 1f, (u - 0.4f) / 0.2f);
-                    bool first = t < 0.5f;
+                    bool first = t * _stabs < 1f;
                     lunge = Mathf.Lerp(Mathf.Lerp(first ? 0f : 0.42f, -0.16f, pull), 0.42f, push);
                     armR = Mathf.Lerp(Mathf.Lerp(first ? 0f : -92f, 40f, pull), -92f, push);
                     stretch = Mathf.Lerp(Mathf.Lerp(first ? 1f : 1.5f, 1f, pull), 1.5f, push);
