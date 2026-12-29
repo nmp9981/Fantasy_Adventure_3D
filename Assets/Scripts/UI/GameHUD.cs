@@ -151,7 +151,6 @@ namespace Fantasy.UI
             DrawBuffs(W);
 
             GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / Q 퀘스트 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / S 능력치 / M 미니맵 / W 월드맵 / F5 저장 / F9 불러오기", RightAligned());
-            DrawSkillBar(W);
             if (MiniMapOpen && !WorldMapOpen) MiniMap.Draw(player);
             if (Shop != null)
             {
@@ -301,36 +300,6 @@ namespace Fantasy.UI
                 GUI.Label(new Rect(r.x - 4, r.yMax, 52, 22), Mathf.CeilToInt(Mathf.Max(0f, buff.until - Time.time)) + "초");
                 ItemUi.Hover(r, () => Tooltip.Of(buff.data));
                 x -= 48f;
-            }
-        }
-
-        void DrawSkillBar(float W)
-        {
-            var skills = player.GetComponent<PlayerSkills>();
-            if (skills == null) return;
-            const float w = 150, h = 64, gap = 10;
-            int n = skills.Count;
-            float x0 = W / 2 - (n * w + (n - 1) * gap) / 2f, y = 1024 - BarHeight - h - 12;
-            for (int i = 0; i < n; i++)
-            {
-                var sk = skills.Get(i);
-                var r = new Rect(x0 + i * (w + gap), y, w, h);
-                int slot = i;
-                if (Shop == null) ItemUi.Hover(r, () => Tooltip.OfSkill(player, slot));
-                bool locked = !skills.IsUnlocked(i);
-                bool noMp = player.Mp < sk.mpCost;
-                var old = GUI.color;
-                GUI.color = locked || noMp ? new Color(1, 1, 1, 0.45f) : Color.white;
-                GUI.Box(r, locked ? $"[{sk.key}] Lv.{sk.unlockLevel} 해금" : $"[{sk.key}] {sk.name}\nMP {sk.mpCost}");
-                GUI.color = old;
-                float cd = skills.CooldownLeft(i);
-                if (cd > 0f)
-                {
-                    GUI.color = new Color(0, 0, 0, 0.6f);
-                    GUI.DrawTexture(new Rect(r.x, r.y, r.width * Mathf.Clamp01(cd / sk.cooldown), r.height), Texture2D.whiteTexture);
-                    GUI.color = old;
-                    GUI.Label(new Rect(r.x + 6, r.y + h - 22, 60, 20), cd.ToString("0.0"));
-                }
             }
         }
 

@@ -207,13 +207,59 @@ namespace Fantasy.Tests
             var high = MakeEnemy(new Vector3(2f, 2.5f, 0));    // 세로 판정(±1.5) 밖
             yield return null;
 
+            _stats.Level = 3;                                  // 회오리 베기 해금
             int mp0 = _stats.Mp;
-            Assert.IsTrue(skills.TryCast(0));
-            Assert.AreEqual(mp0 - skills.Get(0).mpCost, _stats.Mp);
+            Assert.IsTrue(skills.TryCast(2));
+            Assert.AreEqual(mp0 - skills.Get(2).mpCost, _stats.Mp);
             Assert.Less(near.Hp, near.maxHp);
             Assert.Less(behindNear.Hp, behindNear.maxHp);
             Assert.AreEqual(far.maxHp, far.Hp, "반경 밖은 맞지 않아야 한다");
             Assert.AreEqual(high.maxHp, high.Hp, "세로 범위 밖은 맞지 않아야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator PowerStrike_HitsOnlyTheNearestEnemyInFront()
+        {
+            MakePlayer("warrior");           // +Z 를 본다
+            var skills = _player.AddComponent<PlayerSkills>();
+            var near = MakeEnemy(new Vector3(0, 0, 1.5f), 100000);
+            var next = MakeEnemy(new Vector3(0, 0, 2.5f), 100000);
+            var behind = MakeEnemy(new Vector3(0, 0, -1.5f), 100000);
+            yield return null;
+
+            Assert.AreEqual("power_strike", skills.Get(0).id);
+            int mp0 = _stats.Mp;
+            Assert.IsTrue(skills.TryCast(0));
+            Assert.AreEqual(mp0 - skills.Get(0).mpCost, _stats.Mp);
+            Assert.Less(near.Hp, near.maxHp);
+            Assert.AreEqual(next.maxHp, next.Hp, "한 마리만 친다");
+            Assert.AreEqual(behind.maxHp, behind.Hp, "뒤는 치지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator SlashBlast_HitsUpToSix_AndCostsHpAndMp()
+        {
+            MakePlayer("warrior");
+            var skills = _player.AddComponent<PlayerSkills>();
+            var front = new System.Collections.Generic.List<Enemy>();
+            for (int i = 0; i < 7; i++) front.Add(MakeEnemy(new Vector3(0, 0, 1f + i * 0.3f), 100000));
+            var far = MakeEnemy(new Vector3(0, 0, 6f), 100000);
+            yield return null;
+            _stats.Level = 2;
+
+            var sk = skills.Get(1);
+            Assert.AreEqual("slash_blast", sk.id);
+            _stats.Hp = sk.hpCost; int mp0 = _stats.Mp;
+            Assert.IsFalse(skills.TryCast(1), "HP 가 모자라면 쓸 수 없다");
+            Assert.AreEqual(mp0, _stats.Mp);
+
+            _stats.Hp = _stats.MaxHp;
+            Assert.IsTrue(skills.TryCast(1));
+            Assert.AreEqual(_stats.MaxHp - sk.hpCost, _stats.Hp);
+            Assert.AreEqual(mp0 - sk.mpCost, _stats.Mp);
+            for (int i = 0; i < 6; i++) Assert.Less(front[i].Hp, front[i].maxHp, i.ToString());
+            Assert.AreEqual(front[6].maxHp, front[6].Hp, "일곱 번째는 맞지 않는다");
+            Assert.AreEqual(far.maxHp, far.Hp);
         }
 
         [UnityTest]

@@ -50,36 +50,8 @@
         "hitHeight": 3.0
       },
       "skills": [
-        {
-          "id": "earth_split",
-          "name": "대지 가르기",
-          "desc": "무기로 땅을 내리쳐 주변의 적을 모두 공격한다.",
-          "key": "Z",
-          "unlockLevel": 1,
-          "mpCost": 8,
-          "cooldown": 0.5,
-          "type": "burst",
-          "power": 1.8,
-          "radius": 4.0,
-          "range": 0,
-          "pierce": false,
-          "fxColor": "#ff7a2e"
-        },
-        {
-          "id": "shock_wave",
-          "name": "충격파",
-          "desc": "앞으로 충격파를 날려 일직선의 적을 꿰뚫는다.",
-          "key": "X",
-          "unlockLevel": 2,
-          "mpCost": 12,
-          "cooldown": 6,
-          "type": "shot",
-          "power": 1.5,
-          "radius": 0,
-          "range": 9,
-          "pierce": true,
-          "fxColor": "#ffcf4a"
-        },
+        {"id": "power_strike", "name": "파워 스트라이크", "desc": "MP 를 써서 앞의 적 하나를 강하게 내려친다.", "key": "Z", "unlockLevel": 1, "mpCost": 8, "cooldown": 0.2, "type": "melee", "maxTargets": 1, "power": 1.35, "radius": 0, "range": 3.0, "pierce": false, "fxColor": "#ff7a2e"},
+        {"id": "slash_blast", "name": "슬래시 블러스트", "desc": "HP 와 MP 를 써서 앞의 적을 최대 6마리까지 벤다.", "key": "X", "unlockLevel": 2, "mpCost": 10, "hpCost": 12, "cooldown": 0.2, "type": "melee", "maxTargets": 6, "power": 0.67, "radius": 0, "range": 3.5, "pierce": false, "fxColor": "#ffcf4a", "requires": "power_strike", "requiresLevel": 1},
         {
           "id": "whirl_slash",
           "name": "회오리 베기",

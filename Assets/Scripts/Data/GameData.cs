@@ -51,10 +51,17 @@ namespace Fantasy.Data
         public int unlockLevel;
         public int mpCost;
         public float cooldown;
-        public string type;         // "burst"(주변 범위) | "shot"(전방 투사체)
+        public string type;         // "burst"(주변 범위) | "shot"(전방 투사체) | "melee"(전방 근접)
         public float power;         // 기본 공격 피해에 곱하는 배율
         public float radius;        // burst 반경
-        public float range;         // shot 사거리
+        public float range;         // shot·melee 사거리
+        /// <summary>melee 가 한 번에 치는 최대 마릿수. 가까운 적부터 친다.</summary>
+        public int maxTargets = 1;
+        /// <summary>MP 와 함께 쓰는 HP. 남은 HP 가 이 값 이하면 쓸 수 없다.</summary>
+        public int hpCost;
+        /// <summary>먼저 배워야 하는 스킬의 id 와 그 레벨. 비우면 선행 조건이 없다.</summary>
+        public string requires = "";
+        public int requiresLevel;
         public bool pierce;         // shot 이 적을 관통하는가
         /// <summary>shot 이 한 번에 던지는 수. 한 발마다 따로 피해를 준다.</summary>
         public int shots = 1;

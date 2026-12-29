@@ -178,7 +178,7 @@ namespace Fantasy.Tests
             foreach (var c in _s.Db.classes)
                 foreach (var sk in c.skills) Assert.IsNotEmpty(sk.desc, sk.id);
 
-            CollectionAssert.AreEqual(new[] { "[레벨 1 -> 2]", "MP -8, 데미지 180%", "MP -8, 데미지 189%" },
+            CollectionAssert.AreEqual(new[] { "[레벨 1 -> 2]", "MP -8, 데미지 135%", "MP -8, 데미지 142%" },
                 Fantasy.UI.Tooltip.OfSkill(_s, 0).Levels);
             Assert.AreEqual("[레벨 4에 해금]", Fantasy.UI.Tooltip.OfSkill(_s, 3).Levels[0]);
         }

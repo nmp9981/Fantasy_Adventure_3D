@@ -84,17 +84,20 @@ namespace Fantasy.UI
         {
             var sk = p.Class.skills[i];
             int level = p.SkillLevel(i);
-            string Line(int lv) => $"MP -{sk.mpCost}, 데미지 {sk.power * (1f + p.Db.skillPowerPerLevel * (lv - 1)) * 100f:0}%";
+            string Line(int lv) => $"{(sk.hpCost > 0 ? $"HP -{sk.hpCost}, " : "")}MP -{sk.mpCost}, 데미지 {sk.power * (1f + p.Db.skillPowerPerLevel * (lv - 1)) * 100f:0}%";
 
             string[] levels;
             if (p.Level < sk.unlockLevel) levels = new[] { $"[레벨 {sk.unlockLevel}에 해금]", Line(level) };
             else if (level >= p.Db.skillMaxLevel) levels = new[] { $"[레벨 {level}]", Line(level) };
             else levels = new[] { $"[레벨 {level} -> {level + 1}]", Line(level), Line(level + 1) };
 
+            var need = p.Class.skills.Find(k => k.id == sk.requires);
+            string requirement = need != null ? $"\n선행 스킬: {need.name} 레벨 {sk.requiresLevel} 이상." : "";
+
             return new Tooltip
             {
                 Title = sk.name, Icon = SkillWindow.Icon(sk.id),
-                Body = $"{sk.desc}\n재사용 대기 시간 {sk.cooldown:0.#}초.", Levels = levels
+                Body = $"{sk.desc}\n재사용 대기 시간 {sk.cooldown:0.#}초.{requirement}", Levels = levels
             };
         }
 

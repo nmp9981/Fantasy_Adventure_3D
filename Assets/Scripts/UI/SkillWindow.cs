@@ -120,7 +120,7 @@ namespace Fantasy.UI
             GUI.Label(new Rect(info.x + 10, info.y + 6, info.width - 12, 26), sk.name, _row);
             Fill(new Rect(info.x + 8, info.y + 36, info.width - 16, 2), Color.white);
             GUI.Label(new Rect(info.x + 10, info.y + 42, 60, 26), locked ? "-" : p.SkillLevel(i).ToString(), _row);
-            string note = locked ? $"Lv.{sk.unlockLevel} 해금" : $"[{sk.key}]  MP {sk.mpCost}  위력 {p.SkillPower(i) * 100f:0}%";
+            string note = locked ? $"Lv.{sk.unlockLevel} 해금" : $"[{sk.key}]  {(sk.hpCost > 0 ? $"HP {sk.hpCost} " : "")}MP {sk.mpCost}  위력 {p.SkillPower(i) * 100f:0}%";
             GUI.Label(new Rect(info.x + 44, info.y + 43, info.width - 80, 24), note, _small);
 
             var plus = new Rect(info.xMax - 32, info.y + 42, 26, 24);

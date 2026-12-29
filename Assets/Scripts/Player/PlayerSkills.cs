@@ -22,7 +22,15 @@ namespace Fantasy.Player
 
         public int Count => _s != null && _s.Ready ? _s.Class.skills.Count : 0;
         public SkillData Get(int i) => i >= 0 && i < Count ? _s.Class.skills[i] : null;
-        public bool IsUnlocked(int i) { var sk = Get(i); return sk != null && _s.Level >= sk.unlockLevel; }
+        public bool IsUnlocked(int i) { var sk = Get(i); return sk != null && _s.Level >= sk.unlockLevel && MetRequirement(sk); }
+
+        /// <summary>선행 스킬을 해금했고 필요한 레벨에 닿았는가.</summary>
+        bool MetRequirement(SkillData sk)
+        {
+            if (string.IsNullOrEmpty(sk.requires)) return true;
+            int j = _s.Class.skills.FindIndex(k => k.id == sk.requires);
+            return j >= 0 && _s.Level >= _s.Class.skills[j].unlockLevel && _s.SkillLevel(j) >= sk.requiresLevel;
+        }
         public float CooldownLeft(int i) => Mathf.Max(0f, _readyAt[i] - Time.time);
 
         void Update()
@@ -44,7 +52,9 @@ namespace Fantasy.Player
         {
             var sk = Get(i);
             if (sk == null || _s.Dead || _s.WeaponKind == null || (!string.IsNullOrEmpty(sk.needWeapon) && sk.needWeapon != _s.WeaponKind) || !IsUnlocked(i) || Time.time < _readyAt[i]) return false;
-            if (!_s.SpendMp(sk.mpCost)) return false;
+            // HP 를 쓰는 스킬로 죽지는 않는다. HP 가 모자라면 MP 도 쓰지 않는다.
+            if (_s.Hp <= sk.hpCost || !_s.SpendMp(sk.mpCost)) return false;
+            _s.Hp -= sk.hpCost;
             _readyAt[i] = Time.time + sk.cooldown;
 
             GetComponent<HumanoidModel>()?.PlayAttack();
@@ -63,6 +73,7 @@ namespace Fantasy.Player
                     if (d.magnitude <= sk.radius && Mathf.Abs(dy) <= halfH) e.Hit(dmg, _s);
                 }
             }
+            else if (sk.type == "melee") Melee(sk, col, dmg, i);
             else // "shot"
             {
                 Vector3 muzzle = transform.position + transform.forward * 0.9f;
@@ -83,6 +94,25 @@ namespace Fantasy.Player
                 }
             }
             return true;
+        }
+
+        /// <summary>전방 부채꼴의 적을 가까운 것부터 maxTargets 마리까지 친다. 한 마리마다 피해를 따로 굴린다.</summary>
+        void Melee(SkillData sk, Color col, int dmg, int slot)
+        {
+            float halfH = _s.Class.attack.hitHeight * 0.5f;
+            Fx.Slash(transform.position, transform.forward, sk.range, _s.Class.attack.hitHeight, col);
+            var targets = Enemy.All.FindAll(e =>
+            {
+                Vector3 to = e.transform.position - transform.position;
+                float dy = to.y; to.y = 0;
+                return !e.Dead && Mathf.Abs(dy) <= halfH && to.magnitude <= sk.range && Vector3.Angle(transform.forward, to) <= 70f;
+            });
+            targets.Sort((a, b) => (a.transform.position - transform.position).sqrMagnitude.CompareTo((b.transform.position - transform.position).sqrMagnitude));
+            for (int n = 0; n < Mathf.Min(Mathf.Max(1, sk.maxTargets), targets.Count); n++)
+            {
+                Fx.Burst(targets[n].transform.position + Vector3.up * 0.3f, col, 1.4f);
+                targets[n].Hit(n == 0 ? dmg : Damage(slot, sk), _s);
+            }
         }
     }
 }
