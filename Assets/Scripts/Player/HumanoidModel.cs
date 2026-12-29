@@ -427,13 +427,19 @@ namespace Fantasy.Player
 
         /// <summary>아대를 끼고 던질 때 동작 전체 시간과, 그중 표창이 손을 떠나는 시점(초).</summary>
         public const float ThrowDuration = 0.36f, ThrowRelease = 0.2f;
-        bool _swing;
+        bool _swing, _stab, _pointing;
+
+        /// <summary>두 번 찌르는 동작 전체 시간과, 각 찌르기가 닿는 시점(초).</summary>
+        public const float StabDuration = 0.34f, StabFirst = 0.1f, StabSecond = 0.27f;
 
         /// <summary>공격 동작: 오른팔을 위로 들었다 내려친다. 아대를 끼면 머리 위로 크게 젖혔다가 던진다.</summary>
-        public void PlayAttack() { _attackT = 0f; _swing = false; }
+        public void PlayAttack() { _attackT = 0f; _swing = false; _stab = false; }
 
         /// <summary>아대를 낀 채 붙은 적을 칠 때처럼, 젖히지 않고 바로 휘두른다.</summary>
-        public void PlaySwing() { _attackT = 0f; _swing = true; }
+        public void PlaySwing() { _attackT = 0f; _swing = true; _stab = false; }
+
+        /// <summary>단검을 앞으로 두 번 뻗어 찌른다.</summary>
+        public void PlayStab() { _attackT = 0f; _swing = false; _stab = true; }
 
         void Update()
         {
@@ -455,12 +461,24 @@ namespace Fantasy.Player
             _legR.localRotation = Quaternion.Euler(-swing, 0, 0);
             _armL.localRotation = Quaternion.Euler(-swing, 0, -ArmSpread);
 
-            float armR = swing, spreadR = ArmSpread, reach = 0f;
+            float armR = swing, spreadR = ArmSpread, reach = 0f, lunge = 0f, stretch = 1f;
+            bool pointing = false;
             if (_attackT < 1f)
             {
                 bool throwing = WeaponKind == "claw" && !_swing;
-                _attackT += Time.deltaTime / (throwing ? ThrowDuration : 0.25f);
-                if (WeaponKind == "bow" || WeaponKind == "crossbow")
+                _attackT += Time.deltaTime / (_stab ? StabDuration : throwing ? ThrowDuration : 0.25f);
+                if (_stab)
+                {
+                    // 한 번 찌를 때마다 팔을 몸 뒤로 당겼다가(u 0~0.4) 어깨째 앞으로 길게 뻗는다(0.4~0.6).
+                    float t = Mathf.Clamp01(_attackT), u = t >= 1f ? 1f : Mathf.Repeat(t * 2f, 1f);
+                    float pull = Mathf.SmoothStep(0f, 1f, u / 0.4f), push = Mathf.SmoothStep(0f, 1f, (u - 0.4f) / 0.2f);
+                    bool first = t < 0.5f;
+                    lunge = Mathf.Lerp(Mathf.Lerp(first ? 0f : 0.42f, -0.16f, pull), 0.42f, push);
+                    armR = Mathf.Lerp(Mathf.Lerp(first ? 0f : -92f, 40f, pull), -92f, push);
+                    stretch = Mathf.Lerp(Mathf.Lerp(first ? 1f : 1.5f, 1f, pull), 1.5f, push);
+                    spreadR = 8f; pointing = true;
+                }
+                else if (WeaponKind == "bow" || WeaponKind == "crossbow")
                 {
                     // 두 팔을 앞으로 뻗어 활을 세워 겨눈다.
                     armR = -90f;
@@ -480,6 +498,20 @@ namespace Fantasy.Player
             bool aiming = _attackT < 1f && (WeaponKind == "bow" || WeaponKind == "crossbow");
             _armR.localRotation = Quaternion.Euler(armR, 0, aiming ? 0f : spreadR);
             ReachUp(reach);
+            _armR.localPosition += new Vector3(0f, 0f, lunge);
+            if (pointing)
+            {
+                _armR.localScale = new Vector3(1f, stretch, 1f);
+                var hand = _armR.Find("Hand");
+                if (hand != null) hand.localScale = new Vector3(0.19f, 0.19f / stretch, 0.19f);
+            }
+            // 찌를 때는 칼끝이 팔과 같은 방향(앞)을 본다. 끝나면 원래 쥔 각도로 돌린다.
+            if (Weapon != null && (pointing || _pointing))
+            {
+                Weapon.localRotation = Quaternion.Euler(pointing ? -armR : 15f, 0f, 0f);
+                Weapon.localScale = new Vector3(1f, 1f, pointing ? 1f / stretch : 1f);   // 늘인 팔을 따라 칼이 길어지지 않게
+            }
+            _pointing = pointing;
 
             // 옆에서 볼 때는 플레이어를 카메라 쪽으로 조금 돌려 얼굴이 보이게 한다.
             if (_stats != null && PlayerController.SideScroll)

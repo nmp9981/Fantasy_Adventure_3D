@@ -295,6 +295,25 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator DoubleStab_HitsNearestOnly_WhenArmReaches()
+        {
+            MakePlayer("thief");
+            _stats.Level = 30;                                 // 단검 착용 레벨
+            _stats.AddEquip("dagger_doruko"); Assert.IsTrue(_stats.Equip(_stats.Bag.Count - 1));
+            var skills = _player.AddComponent<PlayerSkills>();
+            var near = MakeEnemy(new Vector3(0, 0, 1.5f), 100000);
+            var next = MakeEnemy(new Vector3(0, 0, 2.3f), 100000);
+            yield return null;
+            _stats.Mp = 100;
+
+            Assert.IsTrue(skills.TryCast(1));
+            Assert.AreEqual(near.maxHp, near.Hp, "팔이 뻗기 전에는 맞지 않는다");
+            yield return new WaitForSeconds(0.5f);
+            Assert.Less(near.Hp, near.maxHp);
+            Assert.AreEqual(next.maxHp, next.Hp, "한 마리만 찌른다");
+        }
+
+        [UnityTest]
         public IEnumerator Skill_Cooldown_Mp_And_UnlockLevel_AreEnforced()
         {
             MakePlayer("mage");

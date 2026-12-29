@@ -288,7 +288,7 @@
           "pierce": false,
           "fxColor": "#e6e9ff"
         },
-        {"id": "double_stab", "name": "더블 스탭", "desc": "단검으로 앞의 적 하나를 두 번 찌른다. 단검이 있어야 한다.", "key": "X", "unlockLevel": 2, "mpCost": 8, "cooldown": 0.2, "type": "melee", "power": 0.9, "radius": 0, "range": 2.6, "pierce": false, "fxColor": "#ff6bd6", "maxTargets": 1, "shots": 2, "needWeapon": "dagger"},
+        {"id": "double_stab", "name": "더블 스탭", "desc": "단검으로 앞의 적 하나를 두 번 찌른다. 단검이 있어야 한다.", "key": "X", "unlockLevel": 2, "mpCost": 8, "cooldown": 0.2, "type": "melee", "power": 0.9, "radius": 0, "range": 2.6, "pierce": false, "fxColor": "#ff6bd6", "maxTargets": 1, "shots": 2, "shape": "stab", "needWeapon": "dagger"},
         {
           "id": "smoke_slash",
           "name": "연막 베기",

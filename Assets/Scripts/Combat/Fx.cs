@@ -111,7 +111,19 @@ namespace Fantasy.Combat
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = Mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            go.AddComponent<FxScratch>().Init(0.34f, color);
+            go.AddComponent<FxScratch>().Init(parent.name == "FxStab" ? 0.18f : 0.34f, color);
+        }
+
+        /// <summary>forward 방향으로 곧게 뻗는 찌르기 자국.</summary>
+        public static void Stab(Vector3 from, Vector3 forward, Color color)
+        {
+            var root = new GameObject("FxStab");
+            root.transform.position = from;
+            root.transform.rotation = Quaternion.FromToRotation(Vector3.down, forward);   // 자국은 아래(-Y)로 자란다
+            var edge = color; edge.a = 0.9f;
+            ClawMark(root.transform, Vector3.zero, 0.42f, 1.5f, edge);
+            ClawMark(root.transform, new Vector3(0f, -0.12f, -0.02f), 0.16f, 1.3f, Color.white);
+            Object.Destroy(root, 0.4f);
         }
 
         /// <summary>투사체 꼬리.</summary>

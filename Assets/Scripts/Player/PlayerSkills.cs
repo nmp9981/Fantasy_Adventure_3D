@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Fantasy.Combat;
@@ -59,7 +60,9 @@ namespace Fantasy.Player
             _s.Hp -= sk.hpCost;
             _readyAt[i] = Time.time + sk.cooldown;
 
-            GetComponent<HumanoidModel>()?.PlayAttack();
+            bool stab = sk.shape == "stab";
+            if (stab) GetComponent<HumanoidModel>()?.PlayStab();
+            else GetComponent<HumanoidModel>()?.PlayAttack();
             Color col = Fx.Parse(sk.fxColor);
             int dmg = Damage(i, sk);
 
@@ -104,7 +107,8 @@ namespace Fantasy.Player
         void Melee(SkillData sk, Color col, int dmg, int slot)
         {
             float halfH = _s.Class.attack.hitHeight * 0.5f;
-            Fx.Slash(transform.position, transform.forward, sk.range, _s.Class.attack.hitHeight, col);
+            bool stab = sk.shape == "stab";
+            if (!stab) Fx.Slash(transform.position, transform.forward, sk.range, _s.Class.attack.hitHeight, col);
             var targets = Enemy.All.FindAll(e =>
             {
                 Vector3 to = e.transform.position - transform.position;
@@ -112,12 +116,31 @@ namespace Fantasy.Player
                 return !e.Dead && Mathf.Abs(dy) <= halfH && to.magnitude <= sk.range && Vector3.Angle(transform.forward, to) <= 70f;
             });
             targets.Sort((a, b) => (a.transform.position - transform.position).sqrMagnitude.CompareTo((b.transform.position - transform.position).sqrMagnitude));
+            if (stab) { StartCoroutine(Stabs(sk, col, dmg, slot, targets.Count > 0 ? targets[0] : null)); return; }
             for (int n = 0; n < Mathf.Min(Mathf.Max(1, sk.maxTargets), targets.Count); n++)
             {
                 Fx.Burst(targets[n].transform.position + Vector3.up * 0.3f, col, 1.4f);
                 // 여러 번 치는 스킬은 숫자를 한 줄씩 위에 쌓는다. 중간에 죽으면 멈춘다.
                 for (int h = 0; h < Mathf.Max(1, sk.shots) && !targets[n].Dead; h++)
                     targets[n].Hit(n == 0 && h == 0 ? dmg : Damage(slot, sk), _s, h);
+            }
+        }
+
+        /// <summary>팔이 뻗는 순간마다 한 번씩 찌른다. 피해 숫자는 한 줄씩 위에 쌓인다.</summary>
+        IEnumerator Stabs(SkillData sk, Color col, int dmg, int slot, Enemy target)
+        {
+            float waited = 0f;
+            for (int h = 0; h < Mathf.Max(1, sk.shots); h++)
+            {
+                float at = h == 0 ? HumanoidModel.StabFirst : HumanoidModel.StabSecond;
+                yield return new WaitForSeconds(at - waited);
+                waited = at;
+                if (_s.Dead) yield break;
+                // 두 번째는 살짝 위를 찔러 두 자국이 겹치지 않게 한다.
+                Fx.Stab(transform.position + transform.forward * 0.6f + new Vector3(0f, -0.1f + 0.22f * h, -0.3f), transform.forward, col);
+                if (target == null || target.Dead) continue;
+                Fx.Burst(target.transform.position + Vector3.up * 0.3f, col, 0.9f);
+                target.Hit(h == 0 ? dmg : Damage(slot, sk), _s, h);
             }
         }
     }
