@@ -23,6 +23,8 @@ namespace Fantasy.Player
         Vector3 _lastPos; float _phase, _walk, _attackT = 1f;
 
         public Transform Head => _head;
+        /// <summary>두 눈 사이의 위치(월드). 1인칭 카메라가 놓이는 곳이다.</summary>
+        public Vector3 EyePosition => _head.TransformPoint(0f, -0.05f, 0.415f);
         /// <summary>머리 높이(몸 기준). 숨 쉴 때 이 값 위아래로 살짝 움직인다.</summary>
         const float HeadY = 0.5f;
 
@@ -517,8 +519,10 @@ namespace Fantasy.Player
             _pointing = pointing;
 
             // 옆에서 볼 때는 플레이어를 카메라 쪽으로 조금 돌려 얼굴이 보이게 한다.
+            // 1인칭에서는 눈이 보는 방향과 몸이 같아야 하므로 돌리지 않는다.
             if (_stats != null && PlayerController.SideScroll)
-                _legL.parent.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, 180f, 0f), FaceCamera);
+                _legL.parent.rotation = FollowCamera.FirstPerson ? transform.rotation
+                    : Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, 180f, 0f), FaceCamera);
 
             // 무적 중에는 깜빡인다.
             bool show = _stats == null || !_stats.Invincible || ((int)(Time.time * 12f) % 2 == 0);

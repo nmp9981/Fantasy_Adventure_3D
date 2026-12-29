@@ -63,9 +63,24 @@ namespace Fantasy.World
             }
         }
 
+        // 1인칭에서는 문틀과 빛이 옆에서 납작하게 보이지 않게, 플레이어가 있는 쪽을 향해 90도씩 돌린다.
+        // 이동 판정(Contains)은 월드 좌표라 회전의 영향을 받지 않는다.
+        void FacePlayer()
+        {
+            if (swirl == null) return;
+            float yaw = 0f;
+            if (FollowCamera.FirstPerson && _player != null)
+            {
+                var d = _player.transform.position - transform.position;
+                if (Mathf.Abs(d.x) > Mathf.Abs(d.z)) yaw = d.x > 0f ? -90f : 90f;
+            }
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
         void Update()
         {
             Animate();
+            FacePlayer();
             if (_used || Time.time < _enabledAt) return;
             if (_player == null) _player = FindFirstObjectByType<PlayerStats>();
             if (_player == null || !_player.Ready || _player.Dead) return;

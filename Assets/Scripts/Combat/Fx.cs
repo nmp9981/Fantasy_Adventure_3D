@@ -19,6 +19,17 @@ namespace Fantasy.Combat
             }
         }
 
+        /// <summary>납작한 이펙트가 바라볼 방향. 3인칭 옆면 시점에서는 회전이 없다.</summary>
+        public static Quaternion Facing =>
+            Fantasy.Player.FollowCamera.FirstPerson && Camera.main != null ? Camera.main.transform.rotation : Quaternion.identity;
+
+        /// <summary>화면 기준의 어긋남: x 는 오른쪽, y 는 위, z 는 화면 안쪽(음수면 카메라 쪽).</summary>
+        public static Vector3 Offset(float x, float y, float z) =>
+            Quaternion.Euler(0f, Facing.eulerAngles.y, 0f) * new Vector3(x, 0f, z) + Vector3.up * y;
+
+        // 1인칭에서는 섬광과 베기가 눈앞에서 터져 화면을 덮으므로 줄인다.
+        const float FirstPersonBurst = 0.4f, FirstPersonSlashAlpha = 0.3f;
+
         public static Color Parse(string hex) =>
             ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.white;
 
@@ -66,7 +77,8 @@ namespace Fantasy.Combat
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = Mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            go.AddComponent<FxFade>().Init(0.22f, color, 0.85f, 1.05f, 70f);
+            float alpha = Fantasy.Player.FollowCamera.FirstPerson ? FirstPersonSlashAlpha : 1f;
+            go.AddComponent<FxFade>().Init(0.22f, color, 0.85f, 1.05f, 70f, alpha);
         }
 
         /// <summary>커지면서 사라지는 구. 피격·시전 순간에 쓴다.</summary>
@@ -79,6 +91,7 @@ namespace Fantasy.Combat
             var r = go.GetComponent<MeshRenderer>();
             r.sharedMaterial = Mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (Fantasy.Player.FollowCamera.FirstPerson) size *= FirstPersonBurst;
             go.AddComponent<FxFade>().Init(0.25f, color, size * 0.4f, size, 0f);
         }
 
@@ -87,8 +100,8 @@ namespace Fantasy.Combat
         {
             var root = new GameObject("FxClaw");
             // 옆에서 보는 카메라(+Z 방향)를 향한 평면에 그린다. 몬스터에 가리지 않게 앞으로 당긴다.
-            root.transform.position = pos + new Vector3(0f, 0.25f, -0.7f);
-            root.transform.rotation = Quaternion.Euler(0f, 0f, mirror ? 38f : -38f);
+            root.transform.position = pos + Offset(0f, 0.25f, -0.7f);
+            root.transform.rotation = Facing * Quaternion.Euler(0f, 0f, mirror ? 38f : -38f);
             var edge = color * new Color(0.45f, 0.55f, 0.9f, 1f); edge.a = 1f;
             for (int i = -1; i <= 1; i++)
             {
@@ -119,7 +132,10 @@ namespace Fantasy.Combat
         {
             var root = new GameObject("FxStab");
             root.transform.position = from;
-            root.transform.rotation = Quaternion.FromToRotation(Vector3.down, forward);   // 자국은 아래(-Y)로 자란다
+            // 자국은 아래(-Y)로 자란다. 1인칭에서는 눕혀야 위에서 내려다보인다.
+            root.transform.rotation = Fantasy.Player.FollowCamera.FirstPerson
+                ? Quaternion.LookRotation(Vector3.up, -forward)
+                : Quaternion.FromToRotation(Vector3.down, forward);
             var edge = color; edge.a = 0.9f;
             ClawMark(root.transform, Vector3.zero, 0.42f, 1.5f, edge);
             ClawMark(root.transform, new Vector3(0f, -0.12f, -0.02f), 0.16f, 1.3f, Color.white);
@@ -236,11 +252,11 @@ namespace Fantasy.Combat
     /// <summary>시간에 따라 크기를 키우고 투명해지다 사라지는 이펙트.</summary> 선택적으로 좌우로 휘두른다.</summary>
     public class FxFade : MonoBehaviour
     {
-        float _dur, _t, _s0, _s1, _sweep; Color _color; Renderer _r; MaterialPropertyBlock _mpb; Quaternion _baseRot;
+        float _dur, _t, _s0, _s1, _sweep, _alpha = 1f; Color _color; Renderer _r; MaterialPropertyBlock _mpb; Quaternion _baseRot;
 
-        public void Init(float dur, Color color, float s0, float s1, float sweepDeg)
+        public void Init(float dur, Color color, float s0, float s1, float sweepDeg, float alpha = 1f)
         {
-            _dur = dur; _color = color; _s0 = s0; _s1 = s1; _sweep = sweepDeg;
+            _alpha = alpha; _dur = dur; _color = color; _s0 = s0; _s1 = s1; _sweep = sweepDeg;
             _r = GetComponent<Renderer>(); _mpb = new MaterialPropertyBlock(); _baseRot = transform.rotation;
             Apply(0f);
         }
@@ -258,7 +274,7 @@ namespace Fantasy.Combat
             transform.localScale = _sweep > 0f ? new Vector3(s, 1f, s) : Vector3.one * s;
             if (_sweep > 0f)
                 transform.rotation = _baseRot * Quaternion.Euler(0, Mathf.Lerp(-_sweep, _sweep, k), 0);
-            var c = _color; c.a = 1f - k * k;
+            var c = _color; c.a = (1f - k * k) * _alpha;
             _mpb.SetColor("_Color", c);
             _r.SetPropertyBlock(_mpb);
         }

@@ -7,6 +7,7 @@ namespace Fantasy.Player
     /// 이동: 좌우 방향키(또는 A/D)는 X 축, 위아래 방향키(위는 W 도)는 Z 축(깊이) 이동. Space 점프.
     /// SideScroll 이 켜져 있으면 카메라가 옆면 고정 시점이라 방향이 화면 기준 좌우·앞뒤로 일정하다.
     /// 끄면 카메라 기준 자유 이동으로 돌아간다.
+    /// 1인칭(F1)에서는 좌우 방향키로 돌고, 위아래 방향키로 앞뒤, A/D 로 옆걸음한다.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerController : MonoBehaviour
@@ -18,6 +19,8 @@ namespace Fantasy.Player
         public float jumpHeight = 1.6f;
         public float gravity = -25f;
         public float turnSpeed = 18f;
+        /// <summary>1인칭에서 좌우 방향키로 도는 속도(도/초).</summary>
+        public float firstPersonTurn = 150f;
 
         CharacterController _cc;
         float _vy;
@@ -54,7 +57,15 @@ namespace Fantasy.Player
             if (dead) input = Vector2.zero;
 
             Vector3 move;
-            if (SideScroll)
+            bool first = FollowCamera.FirstPerson;
+            if (first)
+            {
+                float turn = dead ? 0f : (kb.rightArrowKey.isPressed ? 1f : 0f) - (kb.leftArrowKey.isPressed ? 1f : 0f);
+                float side = dead ? 0f : (kb.dKey.isPressed ? 1f : 0f) - (kb.aKey.isPressed ? 1f : 0f);
+                transform.Rotate(0f, turn * firstPersonTurn * Time.deltaTime, 0f, Space.World);
+                move = Vector3.ClampMagnitude(transform.forward * input.y + transform.right * side, 1f);
+            }
+            else if (SideScroll)
             {
                 move = new Vector3(input.x, 0f, input.y);     // 오른쪽=+X, 위=+Z(화면 안쪽)
             }
@@ -66,7 +77,7 @@ namespace Fantasy.Player
                 move = fwd * input.y + right * input.x;
             }
 
-            if (move.sqrMagnitude > 0.001f)
+            if (!first && move.sqrMagnitude > 0.001f)
                 transform.rotation = Quaternion.Slerp(transform.rotation,
                     Quaternion.LookRotation(move), turnSpeed * Time.deltaTime);
 

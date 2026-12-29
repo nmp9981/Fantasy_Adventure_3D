@@ -77,7 +77,7 @@ namespace Fantasy.Combat
         {
             var go = new GameObject("FxBit");
             go.transform.position = pos;
-            go.transform.rotation = Quaternion.Euler(0f, 0f, roll);
+            go.transform.rotation = Fx.Facing * Quaternion.Euler(0f, 0f, roll);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = Solid;
@@ -96,7 +96,7 @@ namespace Fantasy.Combat
             for (int i = 0; i < count; i++)
             {
                 float a = (i + Random.value * 0.6f) * Mathf.PI * 2f / count;
-                var v = new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * speed * Random.Range(0.6f, 1.2f);
+                var v = Fx.Facing * new Vector3(Mathf.Cos(a), Mathf.Sin(a)) * speed * Random.Range(0.6f, 1.2f);
                 Bit(mesh, pos, color, One(size), One(size * 0.3f), life, v, roll: a * Mathf.Rad2Deg - 90f).Gravity = gravity;
             }
         }
@@ -108,35 +108,39 @@ namespace Fantasy.Combat
             b.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         }
 
+        // 1인칭에서는 눈앞에 보이도록 캐릭터 앞쪽을 가운데로 삼는다.
+        static Vector3 Center(Transform who) =>
+            who.position + (Fantasy.Player.FollowCamera.FirstPerson ? who.forward * 2.4f : Vector3.zero);
+
         /// <summary>버프: 발밑의 고리와 함께, 버프 종류를 나타내는 무늬가 떠오른다. 플레이어를 따라다닌다.</summary>
         public static void Buff(Transform who, string stat, Color color)
         {
-            Vector3 feet = who.position + Vector3.down * 0.92f;
+            Vector3 feet = Center(who) + Vector3.down * 0.92f;
             GroundRing(feet, color, 0.6f, 2.8f, 0.55f);
             GroundRing(feet, color, 0.4f, 2.0f, 0.55f, 0.15f);
             Mesh mesh = stat == "guard" || stat == "defense" ? Shield : stat == "hp" ? Cross : stat == "speed" || stat == "booster" ? Diamond : Arrow;
             for (int i = 0; i < 9; i++)
             {
                 float x = Mathf.Sin(i * 2.4f) * 0.85f, delay = i * 0.055f;
-                var at = who.position + new Vector3(x, -0.7f + (i % 3) * 0.2f, Front);
+                var at = Center(who) + Fx.Offset(x, -0.7f + (i % 3) * 0.2f, Front);
                 Bit(mesh, at, color, One(0.75f), One(0.45f), 0.6f, Vector3.up * 2.2f, delay).Follow(who);
-                Bit(mesh, at + Vector3.back * 0.02f, Color.white, One(0.32f), One(0.16f), 0.6f, Vector3.up * 2.2f, delay).Follow(who);
+                Bit(mesh, at + Fx.Offset(0, 0, -0.02f), Color.white, One(0.32f), One(0.16f), 0.6f, Vector3.up * 2.2f, delay).Follow(who);
             }
             if (stat == "guard" || stat == "defense")      // 앞을 가리는 큰 방패
-                Bit(Shield, who.position + new Vector3(0, 0.1f, Front - 0.05f), Fade(color, 0.6f), One(1.4f), One(2.5f), 0.6f);
+                Bit(Shield, Center(who) + Fx.Offset(0, 0.1f, Front - 0.05f), Fade(color, 0.6f), One(1.4f), One(2.5f), 0.6f);
         }
 
         /// <summary>힐: 초록 십자가가 감싸며 올라간다.</summary>
         public static void Heal(Transform who, Color color)
         {
-            Vector3 feet = who.position + Vector3.down * 0.92f;
+            Vector3 feet = Center(who) + Vector3.down * 0.92f;
             GroundRing(feet, color, 0.5f, 2.6f, 0.6f);
-            Bit(Disc, who.position + new Vector3(0, 0.1f, Front + 0.3f), Fade(color, 0.4f), One(1f), One(2.6f), 0.5f);
+            Bit(Disc, Center(who) + Fx.Offset(0, 0.1f, Front + 0.3f), Fade(color, 0.4f), One(1f), One(2.6f), 0.5f);
             for (int i = 0; i < 10; i++)
             {
-                var at = who.position + new Vector3(Mathf.Sin(i * 2.4f) * 0.8f, -0.6f + (i % 4) * 0.25f, Front);
+                var at = Center(who) + Fx.Offset(Mathf.Sin(i * 2.4f) * 0.8f, -0.6f + (i % 4) * 0.25f, Front);
                 Bit(Cross, at, new Color(0.2f, 0.8f, 0.35f), One(0.7f), One(0.4f), 0.7f, Vector3.up * 1.6f, i * 0.05f).Follow(who);
-                Bit(Cross, at + Vector3.back * 0.02f, Color.white, One(0.34f), One(0.18f), 0.7f, Vector3.up * 1.6f, i * 0.05f).Follow(who);
+                Bit(Cross, at + Fx.Offset(0, 0, -0.02f), Color.white, One(0.34f), One(0.18f), 0.7f, Vector3.up * 1.6f, i * 0.05f).Follow(who);
             }
         }
 
@@ -147,24 +151,25 @@ namespace Fantasy.Combat
             for (int i = 0; i < 3; i++) GroundRing(feet, color, 0.5f, radius * 2f, 0.6f, i * 0.12f);
             foreach (var e in targets)
                 for (int i = 0; i < 3; i++)
-                    Bit(Arrow, e.transform.position + new Vector3((i - 1) * 0.45f, e.Radius + 1.1f, Front), color, One(0.75f), One(0.55f), 0.8f, Vector3.down * 0.9f, i * 0.08f, roll: 180f);
+                    Bit(Arrow, e.transform.position + Fx.Offset((i - 1) * 0.45f, e.Radius + 1.1f, Front), color, One(0.75f), One(0.55f), 0.8f, Vector3.down * 0.9f, i * 0.08f, roll: 180f);
         }
 
         /// <summary>하늘에서 내리치는 벼락 한 줄기.</summary>
         public static void Lightning(Vector3 target, Color color)
         {
-            var points = new List<Vector3> { target + new Vector3(0f, 5f, Front) };
+            var points = new List<Vector3> { target + Fx.Offset(0f, 5f, Front) };
             for (int i = 1; i <= 6; i++)
-                points.Add(target + new Vector3(i == 6 ? 0f : (i % 2 == 0 ? 0.3f : -0.3f) * Random.Range(0.6f, 1.3f), 5f - i * 5f / 6f, Front));
+                points.Add(target + Fx.Offset(i == 6 ? 0f : (i % 2 == 0 ? 0.3f : -0.3f) * Random.Range(0.6f, 1.3f), 5f - i * 5f / 6f, Front));
             for (int i = 0; i < points.Count - 1; i++)
             {
                 Vector3 a = points[i], b = points[i + 1], d = b - a;
-                float roll = Mathf.Atan2(-d.x, d.y) * Mathf.Rad2Deg, length = d.magnitude * 1.25f + 0.15f;
+                Vector3 flat = Quaternion.Inverse(Fx.Facing) * d;
+                float roll = Mathf.Atan2(-flat.x, flat.y) * Mathf.Rad2Deg, length = d.magnitude * 1.25f + 0.15f;
                 Bit(Diamond, (a + b) / 2f + Vector3.forward * 0.02f, new Color(1f, 0.55f, 0.05f), new Vector3(1.5f, length, 1f), new Vector3(0.5f, length, 1f), 0.3f, roll: roll);
                 Bit(Diamond, (a + b) / 2f, color, new Vector3(0.95f, length, 1f), new Vector3(0.3f, length, 1f), 0.3f, roll: roll);
                 Bit(Diamond, (a + b) / 2f + Vector3.back * 0.02f, Color.white, new Vector3(0.4f, length, 1f), new Vector3(0.1f, length, 1f), 0.3f, roll: roll);
             }
-            Vector3 hit = target + new Vector3(0, 0, Front);
+            Vector3 hit = target + Fx.Offset(0, 0, Front);
             Bit(Disc, hit, Color.white, One(0.6f), One(2f), 0.18f);
             Spray(Diamond, hit, color, 8, 5f, 0.55f, 0.3f);
             GroundRing(target + Vector3.down * 0.4f, color, 0.4f, 2.4f, 0.35f);
@@ -206,18 +211,18 @@ namespace Fantasy.Combat
         /// <summary>맞는 순간.</summary>
         public static void Impact(string fx, Vector3 pos, Color color, Transform owner)
         {
-            Vector3 p = pos + new Vector3(0, 0, Front);
+            Vector3 p = pos + Fx.Offset(0, 0, Front);
             switch (fx)
             {
                 case "fire":
                     Bit(Disc, p, new Color(1f, 0.35f, 0.05f, 0.85f), One(0.6f), One(2.4f), 0.3f);
                     for (int i = 0; i < 7; i++)
-                        Bit(Diamond, p + new Vector3((i - 3) * 0.24f, -0.4f, -0.02f), i % 2 == 0 ? new Color(1f, 0.3f, 0.05f) : new Color(1f, 0.75f, 0.1f),
+                        Bit(Diamond, p + Fx.Offset((i - 3) * 0.24f, -0.4f, -0.02f), i % 2 == 0 ? new Color(1f, 0.3f, 0.05f) : new Color(1f, 0.75f, 0.1f),
                             new Vector3(1.1f, 1.4f, 1f), new Vector3(0.25f, 0.6f, 1f), 0.45f, Vector3.up * Random.Range(1.5f, 3f), i % 3 * 0.04f);
                     break;
                 case "poison":
                     for (int i = 0; i < 8; i++)
-                        Bit(Disc, p + new Vector3(Random.Range(-0.7f, 0.7f), Random.Range(-0.3f, 0.5f), -0.02f * i),
+                        Bit(Disc, p + Fx.Offset(Random.Range(-0.7f, 0.7f), Random.Range(-0.3f, 0.5f), -0.02f * i),
                             i % 3 == 0 ? new Color(0.55f, 0.2f, 0.7f, 0.75f) : new Color(0.35f, 0.7f, 0.15f, 0.75f),
                             One(0.3f), One(1.1f), 0.55f, Vector3.up * Random.Range(0.3f, 1.2f), i * 0.04f);
                     break;
@@ -225,10 +230,10 @@ namespace Fantasy.Combat
                     Spray(Diamond, p, new Color(0.3f, 0.65f, 1f), 8, 3f, 1f, 0.4f);
                     for (int i = 0; i < 5; i++)     // 발밑에 솟는 얼음 기둥
                     {
-                        var at = p + new Vector3((i - 2) * 0.35f, -0.45f + (i == 2 ? 0.2f : 0f), -0.02f);
+                        var at = p + Fx.Offset((i - 2) * 0.35f, -0.45f + (i == 2 ? 0.2f : 0f), -0.02f);
                         float height = i == 2 ? 2f : 1.3f;
                         Bit(Diamond, at, new Color(0.35f, 0.7f, 1f, 0.95f), new Vector3(1.3f, 0.1f, 1f), new Vector3(1.3f, height, 1f), 0.8f, roll: (2 - i) * 14f);
-                        Bit(Diamond, at + Vector3.back * 0.02f, Color.white, new Vector3(0.5f, 0.1f, 1f), new Vector3(0.5f, height * 0.7f, 1f), 0.8f, roll: (2 - i) * 14f);
+                        Bit(Diamond, at + Fx.Offset(0, 0, -1) * 0.02f, Color.white, new Vector3(0.5f, 0.1f, 1f), new Vector3(0.5f, height * 0.7f, 1f), 0.8f, roll: (2 - i) * 14f);
                     }
                     break;
                 case "holy":
@@ -236,17 +241,17 @@ namespace Fantasy.Combat
                     {
                         float length = i % 2 == 0 ? 3.4f : 2.2f;
                         Bit(Diamond, p, new Color(1f, 0.72f, 0.1f), new Vector3(1.1f, 0.6f, 1f), new Vector3(0.45f, length, 1f), 0.45f, roll: i * 45f);
-                        Bit(Diamond, p + Vector3.back * 0.02f, Color.white, new Vector3(0.5f, 0.4f, 1f), new Vector3(0.2f, length * 0.7f, 1f), 0.35f, roll: i * 45f);
+                        Bit(Diamond, p + Fx.Offset(0, 0, -1) * 0.02f, Color.white, new Vector3(0.5f, 0.4f, 1f), new Vector3(0.2f, length * 0.7f, 1f), 0.35f, roll: i * 45f);
                     }
                     Bit(Ring, p, new Color(1f, 0.85f, 0.3f), One(0.5f), One(2.6f), 0.4f);
                     Spray(Diamond, p, new Color(1f, 0.85f, 0.25f), 8, 3.5f, 0.45f, 0.35f);
                     break;
                 case "bomb":
                     Bit(Disc, p, new Color(1f, 0.45f, 0.05f, 0.85f), One(0.8f), One(4.2f), 0.3f);
-                    Bit(Disc, p + Vector3.back * 0.02f, new Color(1f, 0.85f, 0.25f), One(0.6f), One(2.4f), 0.22f);
-                    Bit(Ring, p + Vector3.back * 0.04f, Color.white, One(1f), One(5f), 0.35f);
+                    Bit(Disc, p + Fx.Offset(0, 0, -1) * 0.02f, new Color(1f, 0.85f, 0.25f), One(0.6f), One(2.4f), 0.22f);
+                    Bit(Ring, p + Fx.Offset(0, 0, -1) * 0.04f, Color.white, One(1f), One(5f), 0.35f);
                     for (int i = 0; i < 6; i++)
-                        Bit(Disc, p + new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(-0.3f, 0.8f), 0.02f), new Color(0.6f, 0.55f, 0.5f, 0.45f),
+                        Bit(Disc, p + Fx.Offset(Random.Range(-1.2f, 1.2f), Random.Range(-0.3f, 0.8f), 0.02f), new Color(0.6f, 0.55f, 0.5f, 0.45f),
                             One(0.35f), One(0.95f), 0.6f, Vector3.up * 0.8f, 0.12f);
                     Spray(Diamond, p, new Color(1f, 0.6f, 0.05f), 10, 7f, 0.75f, 0.4f, 6f);
                     break;
@@ -259,7 +264,7 @@ namespace Fantasy.Combat
                     Bit(Ring, p, color, One(2.4f), One(0.4f), 0.3f);
                     for (int i = 0; i < 7; i++)     // 빨려 나온 기운이 시전자에게 돌아간다
                     {
-                        var from = p + new Vector3(Random.Range(-0.6f, 0.6f), Random.Range(-0.5f, 0.6f), 0);
+                        var from = p + Fx.Offset(Random.Range(-0.6f, 0.6f), Random.Range(-0.5f, 0.6f), 0);
                         var c = i % 2 == 0 ? new Color(0.95f, 0.15f, 0.35f) : new Color(0.6f, 0.15f, 0.8f);
                         if (owner != null) Bit(Disc, from, c, One(0.42f), One(0.22f), 0.45f, delay: i * 0.04f).HomeTo(owner);
                     }
@@ -300,7 +305,7 @@ namespace Fantasy.Combat
             if (k >= 1f) { Destroy(gameObject); return; }
             if (_follow != null) { transform.position += _follow.position - _followFrom; _followFrom = _follow.position; }
             if (_home != null)
-                transform.position = Vector3.Lerp(_start, _home.position + new Vector3(0, 0.1f, -0.6f), k * k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.8f;
+                transform.position = Vector3.Lerp(_start, _home.position + (Fantasy.Player.FollowCamera.FirstPerson ? _home.forward * 0.9f + Vector3.up * 0.1f : new Vector3(0, 0.1f, -0.6f)), k * k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.8f;
             else
             {
                 _velocity += Vector3.down * Gravity * Time.deltaTime;

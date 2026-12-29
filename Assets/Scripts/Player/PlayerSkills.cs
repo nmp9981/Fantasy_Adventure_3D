@@ -186,7 +186,7 @@ namespace Fantasy.Player
                 waited = at;
                 if (_s.Dead) yield break;
                 // 찌를 때마다 높이를 바꿔 자국이 겹치지 않게 한다.
-                Fx.Stab(transform.position + transform.forward * 0.6f + new Vector3(0f, -0.1f + 0.22f * (h % 3), -0.3f), transform.forward, col);
+                Fx.Stab(transform.position + transform.forward * 0.6f + Fx.Offset(0f, -0.1f + 0.22f * (h % 3), -0.3f), transform.forward, col);
                 if (target == null || target.Dead) continue;
                 Fx.Burst(target.transform.position + Vector3.up * 0.3f, col, 0.9f);
                 target.Hit(h == 0 ? dmg : Damage(slot, sk), _s, h);

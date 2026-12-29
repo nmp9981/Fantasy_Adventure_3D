@@ -86,6 +86,44 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator F1_TogglesFirstPerson_ArrowsTurnAndWalk()
+        {
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.position = new Vector3(0, -0.5f, 0); floor.transform.localScale = new Vector3(50, 1, 50);
+            MakePlayer("warrior");
+            _player.transform.position = new Vector3(0, 1.1f, 0);
+            yield return new WaitForSeconds(0.6f);          // 바닥에 안착
+            var camGo = new GameObject("Cam") { tag = "MainCamera" };
+            var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<FollowCamera>();
+            float fov = cam.fieldOfView;
+            yield return null; yield return null;
+            var model = _player.GetComponent<HumanoidModel>();
+            var face = model.Head.GetComponentInChildren<Renderer>();
+            var shadow = face.shadowCastingMode;
+
+            yield return HoldFor(0.1f, Key.F1);
+            Assert.IsTrue(FollowCamera.FirstPerson, "F1 로 1인칭이 되어야 한다");
+            Assert.Less(Vector3.Distance(cam.transform.position, model.EyePosition), 0.05f, "카메라가 눈 위치여야 한다");
+            Assert.AreEqual(UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly, face.shadowCastingMode, "머리는 숨겨야 한다");
+
+            float yaw0 = _player.transform.eulerAngles.y;
+            yield return HoldFor(0.4f, Key.RightArrow);
+            Assert.Greater(Mathf.DeltaAngle(yaw0, _player.transform.eulerAngles.y), 30f, "오른쪽 방향키로 돌아야 한다");
+
+            Vector3 from = _player.transform.position, facing = _player.transform.forward;
+            yield return HoldFor(0.4f, Key.UpArrow);
+            Vector3 moved = _player.transform.position - from; moved.y = 0;
+            Assert.Greater(Vector3.Dot(moved, facing), 1f, "위 방향키로 보는 쪽으로 걸어야 한다 / " + Diag());
+
+            yield return HoldFor(0.1f, Key.F1);
+            Assert.IsFalse(FollowCamera.FirstPerson, "F1 을 다시 누르면 3인칭");
+            Assert.AreEqual(fov, cam.fieldOfView, 0.01f);
+            Assert.AreEqual(shadow, face.shadowCastingMode, "머리가 다시 보여야 한다");
+            Assert.AreEqual(1f, Mathf.Abs(_player.transform.forward.x), 0.01f, "옆면 시점에서는 좌우를 본다");
+        }
+
+        [UnityTest]
         public IEnumerator Alt_And_Space_Both_Jump()
         {
             var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
