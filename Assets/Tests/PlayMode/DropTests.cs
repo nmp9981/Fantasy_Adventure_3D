@@ -31,7 +31,7 @@ namespace Fantasy.Tests
             var table = DropTable.Values;
             var items = ItemDatabase.Load();
             Assert.AreEqual(43, table.monsters.Count);
-            Assert.AreEqual(41, table.monsters.Count(m => m.items.Count > 0));
+            Assert.AreEqual(42, table.monsters.Count(m => m.items.Count > 0));
             Assert.AreEqual(42, table.monsters.Count(m => m.etc.Count > 0));
             foreach (var m in table.monsters)
                 foreach (var d in m.etc)
@@ -40,7 +40,7 @@ namespace Fantasy.Tests
                     Assert.IsNotNull(Fantasy.UI.ItemUi.Icon(items.FindEtc(d.id).icon), d.id);
                     Assert.That(table.EtcChance(d), Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), m.kind + " " + d.id);
                 }
-            Assert.AreEqual(167, table.monsters.SelectMany(m => m.items).Select(i => i.id).Distinct().Count());
+            Assert.AreEqual(176, table.monsters.SelectMany(m => m.items).Select(i => i.id).Distinct().Count());
             foreach (var m in table.monsters)
                 foreach (var d in m.items)
                 {
@@ -59,6 +59,26 @@ namespace Fantasy.Tests
                 Assert.That(table.OreChance(o), Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), o.id);
             }
             Assert.IsEmpty(table.Of("없는 몬스터"));
+        }
+
+        [UnityTest]
+        public IEnumerator Claw_UsesTheStrongestStarInTheBag()
+        {
+            yield return FieldHelper.Open("e01");
+            var s = FieldHelper.Stats;
+            s.StartNew("thief");
+            while (s.Level < 10) s.AddExp(1000);
+            Assert.AreEqual("claw", s.WeaponKind);
+            int bare = s.TotalAttack;
+            Assert.IsNull(s.Star);
+            Assert.IsTrue(s.AddEquip("star_2070001"));
+            Assert.IsTrue(s.AddEquip("star_2070006"));
+            Assert.AreEqual("star_2070006", s.Star.id);
+            Assert.AreEqual(bare + 27 - 15, s.TotalAttack);
+            int slot = s.Bag.ToList().IndexOf(s.Star);
+            Assert.IsFalse(s.Equip(slot), "표창은 착용하지 않는다");
+            Assert.IsTrue(s.SellItem(slot));
+            Assert.AreEqual(bare + 17 - 15, s.TotalAttack);
         }
 
         [UnityTest]

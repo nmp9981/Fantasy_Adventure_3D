@@ -47,6 +47,7 @@ namespace Fantasy.UI
             Add("STR", item.str); Add("DEX", item.dex); Add("INT", item.intel); Add("LUK", item.luk);
             Add("공격력", item.attack); Add("마력", item.magicAttack); Add("물리방어력", item.defense); Add("마법방어력", item.magicDefense);
             Add("명중률", item.accuracy); Add("회피율", item.evasion); Add("이동속도", item.speed);
+            if (item.slot == "STAR") lines.Add(p.Star == item ? "(사용 중)" : "가장 센 표창이 자동으로 쓰인다");
             return new Tooltip { Title = item.name, Icon = ItemUi.Icon(item.icon), Reqs = reqs, Options = lines.ToArray() };
         }
 

@@ -66,7 +66,22 @@ namespace Fantasy.Player
         /// <summary>손재주: 네 능력치 합 / 4.</summary>
         public int Handicraft => (Stats.str + Stats.dex + Stats.intel + Stats.luk) / 4;
         /// <summary>총 공격력: 장비(무기·장갑) 공격력에, 아대를 끼면 표창 공격력을 더한다.</summary>
-        public int TotalAttack => EquipAttack + Buff(p => p.attack) + (WeaponKind == "claw" ? Fantasy.Combat.CombatRules.Values.shurikenAttack : 0);
+        public int TotalAttack => EquipAttack + Buff(p => p.attack) + (WeaponKind == "claw" ? StarAttack : 0);
+
+        /// <summary>지금 쓰는 표창: 가방에 있고 레벨이 되는 것 중 가장 센 것. 없으면 null.</summary>
+        public ItemData Star
+        {
+            get
+            {
+                ItemData best = null;
+                foreach (var item in _bag)
+                    if (item.slot == "STAR" && Level >= item.reqLevel && (best == null || item.attack > best.attack)) best = item;
+                return best;
+            }
+        }
+
+        /// <summary>표창 공격력. 가진 표창이 없어도 기본 표창(combat.json 의 shurikenAttack)은 던진다.</summary>
+        public int StarAttack => Mathf.Max(Fantasy.Combat.CombatRules.Values.shurikenAttack, Star?.attack ?? 0);
         /// <summary>아대의 스탯 공격력: (LUK × 무기 상수 / 10 + DEX + STR) × 총 공격력 / 100.</summary>
         public float ClawStatAttack =>
             (Stats.luk * Fantasy.Combat.CombatRules.Values.clawConstant / 10f + Stats.dex + Stats.str) * TotalAttack / 100f;
@@ -85,6 +100,7 @@ namespace Fantasy.Player
         {
             if (!Ready || Dead || index < 0 || index >= _bag.Count) return false;
             var item = _bag[index];
+            if (item.slot == "STAR") return false;          // 표창은 착용하지 않고 가방에서 바로 쓴다
             if (!MeetsRequirements(item)) { Refused = item; return false; }
             if (!item.Fits(Class.id)) return false;
             // 같은 부위의 것과 함께 입을 수 없는 것을 벗어 가방에 돌려놓는다. 넣을 자리가 모자라면 착용하지 않는다.

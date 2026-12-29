@@ -36,7 +36,7 @@ namespace Fantasy.Tests
                 // 검사: 검 23 + 도감 66 + 기본 7, 도적: 아대 10 + 단검 12, 궁수: 활 13 + 석궁 10, 마법사: 완드 13 + 스태프 14
                 int weapons = c.id == "warrior" ? 96 : c.id == "thief" ? 22 : c.id == "archer" ? 23 : 27;
                 // 도감 방어구·귀고리(공용 + 직업 전용)
-                int armors = c.id == "warrior" ? 126 : c.id == "thief" ? 108 : c.id == "archer" ? 106 : 102;
+                int armors = c.id == "warrior" ? 126 : c.id == "thief" ? 109 : c.id == "archer" ? 106 : 102;
                 Assert.AreEqual(30 + weapons + armors, stock.Count, c.id);
                 Assert.IsTrue(stock.TrueForAll(g => g.price > 0 && !string.IsNullOrEmpty(g.icon)), c.id);
                 Assert.AreEqual(weapons, stock.FindAll(g => _s.Items.Find(g.id)?.slot == "WEAPON").Count, c.id);
