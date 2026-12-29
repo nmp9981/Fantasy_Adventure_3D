@@ -60,6 +60,7 @@ namespace Fantasy.Player
             if (_s.Hp <= sk.hpCost || !_s.SpendMp(sk.mpCost)) return false;
             _s.Hp -= sk.hpCost;
             _readyAt[i] = Time.time + sk.cooldown;
+            Sfx.Play(sk.id);
 
             bool stab = sk.shape == "stab";
             if (stab) GetComponent<HumanoidModel>()?.PlayStab(sk.shots);
