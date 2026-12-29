@@ -126,6 +126,7 @@ namespace Fantasy.Player
         void OnEquipmentChanged()
         {
             RefreshStats();
+            Hp = Mathf.Min(Hp, MaxHp); Mp = Mathf.Min(Mp, MaxMp);      // 최대치를 올려 주던 장비를 벗었을 때
             var model = GetComponent<HumanoidModel>();
             if (model != null) RefreshLook(model);
         }
@@ -578,6 +579,7 @@ namespace Fantasy.Player
             Stats = Class.StatsAt(Level);
             Stats.str += _apStr + Sum(i => i.str); Stats.dex += _apDex + Sum(i => i.dex);
             Stats.intel += _apInt + Sum(i => i.intel); Stats.luk += _apLuk + Sum(i => i.luk);
+            Stats.hp += Sum(i => i.hp); Stats.mp += Sum(i => i.mp);
         }
 
         /// <summary>능력치 포인트 1 을 stat("STR", "DEX", "INT", "LUK")에 쓴다. 남은 포인트가 없으면 false.</summary>

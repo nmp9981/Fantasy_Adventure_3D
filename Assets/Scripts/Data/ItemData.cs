@@ -14,7 +14,9 @@ namespace Fantasy.Data
         /// <summary>무기의 세부 모양. 검: broad, katana, kukri, jewel, whip. 단검: razor, katar, trident, claw, curve.
         /// 아대: spike, fang, ring, wing, beetle. 도끼·둔기·창·폴암은 WeaponModel.NamedHaft 의 머리 모양.
         /// 활·석궁·완드·스태프는 WeaponModel 의 NamedBow, NamedCrossbow, NamedRod 모양.
-        /// 비우면 기본 모양. color 가 있는 무기에만 쓴다.</summary>
+        /// 비우면 기본 모양. 무기는 color 가 있을 때만 쓴다.
+        /// 방어구: 모자 helm, cone, hood, band, brim, feather. 상의 armor, 한벌옷 robe, 하의 skirt, 신발 boots, sandal,
+        /// 장갑 gauntlet, 귀고리 ring, star, 방패 tall, small, 망토 tank.</summary>
         public string look = "";
         /// <summary>두 손으로 드는 무기. 방패와 함께 착용할 수 없다.</summary>
         public bool twoHanded;
@@ -29,6 +31,8 @@ namespace Fantasy.Data
         public int attack, magicAttack, defense, magicDefense, str, dex, intel, luk;
         /// <summary>장비가 더하는 명중률, 회피율, 이동속도(%).</summary>
         public int accuracy, evasion, speed;
+        /// <summary>장비가 더하는 최대 HP·MP.</summary>
+        public int hp, mp;
         /// <summary>툴팁에 보일 장비 분류(예: 대검, 모자).</summary>
         public string category = "";
         /// <summary>착용 조건. 0 이면 조건이 없다.</summary>

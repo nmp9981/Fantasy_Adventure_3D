@@ -76,27 +76,71 @@ namespace Fantasy.Player
                     _worn.Remove(slot);
                 }
                 _wornId[slot] = item?.id;
-                if (item != null) _worn[slot] = BuildArmor(slot, ParseColor(item.color), ParseColor(item.trim));
+                if (item != null) _worn[slot] = BuildArmor(slot, item.look, ParseColor(item.color), ParseColor(item.trim));
             }
+            bool bare = equipped("CAP") == null;
+            foreach (Transform part in _head)
+                if (part.name == "Tuft" || part.name.StartsWith("HairShine")) part.gameObject.SetActive(bare);
             RefreshRenderers();
         }
 
         static Color ParseColor(string html) => ColorUtility.TryParseHtmlString(html, out var c) ? c : Color.gray;
 
         // 몸의 도형보다 조금 크게 덧씌운다. 팔다리에 붙인 것은 함께 움직인다.
-        List<GameObject> BuildArmor(string slot, Color color, Color trim)
+        List<GameObject> BuildArmor(string slot, string look, Color color, Color trim)
         {
             var parts = new List<GameObject>();
             var root = transform.Find("Model");
             void Add(Transform parent, PrimitiveType type, Vector3 pos, Vector3 scale, Color c)
                 => parts.Add(Part(parent, type, "Armor_" + slot, pos, scale, c).gameObject);
+            void Tilt(float x, float y, float z) => parts[parts.Count - 1].transform.localRotation = Quaternion.Euler(x, y, z);
             switch (slot)
             {
                 case "CAP":
-                    Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.27f, -0.05f), new Vector3(1.1f, 0.62f, 1.06f), color);
-                    Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.22f, -0.05f), new Vector3(1.11f, 0.035f, 1.07f), trim);
-                    Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.22f, 0.46f), new Vector3(0.56f, 0.09f, 0.3f), trim);
-                    Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.59f, -0.05f), Vector3.one * 0.13f, trim);
+                    switch (look)
+                    {
+                        case "helm":
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.25f, -0.06f), new Vector3(1.16f, 0.74f, 1.12f), color);
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.2f, -0.06f), new Vector3(1.19f, 0.05f, 1.15f), trim);
+                            Add(_head, PrimitiveType.Cube, new Vector3(0f, 0.6f, -0.06f), new Vector3(0.09f, 0.14f, 0.7f), trim);
+                            foreach (int side in new[] { -1, 1 })
+                                Add(_head, PrimitiveType.Sphere, new Vector3(side * 0.55f, 0f, -0.02f), new Vector3(0.14f, 0.34f, 0.3f), color);
+                            break;
+                        case "cone":
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.3f, -0.05f), new Vector3(1.34f, 0.03f, 1.3f), color);
+                            for (int i = 0; i < 4; i++)
+                                Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.4f + i * 0.14f, -0.05f - i * i * 0.012f),
+                                    new Vector3(0.82f - i * 0.2f, 0.075f, 0.82f - i * 0.2f), color);
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.36f, -0.05f), new Vector3(0.85f, 0.035f, 0.85f), trim);
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.93f, -0.19f), Vector3.one * 0.14f, trim);
+                            break;
+                        case "hood":
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.2f, -0.14f), new Vector3(1.18f, 0.9f, 1.06f), color);
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.27f, -0.1f), new Vector3(1.17f, 0.03f, 1.1f), trim);
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.22f, -0.68f), new Vector3(0.28f, 0.36f, 0.28f), color);
+                            break;
+                        case "band":
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.26f, -0.03f), new Vector3(1.1f, 0.05f, 1.06f), color);
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.3f, 0.5f), Vector3.one * 0.15f, trim);
+                            break;
+                        case "brim":
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.3f, -0.05f), new Vector3(1.55f, 0.03f, 1.5f), color);
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.34f, -0.05f), new Vector3(0.92f, 0.5f, 0.9f), color);
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.36f, -0.05f), new Vector3(0.94f, 0.035f, 0.92f), trim);
+                            break;
+                        case "feather":
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.32f, -0.06f), new Vector3(1.04f, 0.5f, 1.02f), color);
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.27f, 0.01f), new Vector3(1.24f, 0.025f, 1.3f), color);
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0.45f, 0.6f, -0.16f), new Vector3(0.09f, 0.46f, 0.18f), trim);
+                            Tilt(-35f, 0f, -20f);
+                            break;
+                        default:
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.27f, -0.05f), new Vector3(1.1f, 0.62f, 1.06f), color);
+                            Add(_head, PrimitiveType.Cylinder, new Vector3(0f, 0.22f, -0.05f), new Vector3(1.11f, 0.035f, 1.07f), trim);
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.22f, 0.46f), new Vector3(0.56f, 0.09f, 0.3f), trim);
+                            Add(_head, PrimitiveType.Sphere, new Vector3(0f, 0.59f, -0.05f), Vector3.one * 0.13f, trim);
+                            break;
+                    }
                     break;
                 case "CLOTHES":
                     Add(root, PrimitiveType.Capsule, new Vector3(0f, -0.18f, 0f), new Vector3(0.56f, 0.28f, 0.46f), color);
@@ -104,6 +148,12 @@ namespace Fantasy.Player
                     Add(root, PrimitiveType.Cylinder, new Vector3(0f, 0.02f, 0f), new Vector3(0.46f, 0.03f, 0.39f), trim);
                     foreach (var arm in new[] { _armL, _armR })
                         Add(arm, PrimitiveType.Capsule, new Vector3(0f, -0.17f, 0f), new Vector3(0.22f, 0.2f, 0.22f), color);
+                    if (look == "armor")
+                    {
+                        Add(root, PrimitiveType.Sphere, new Vector3(0f, -0.13f, 0.2f), new Vector3(0.34f, 0.24f, 0.1f), trim);
+                        foreach (var arm in new[] { _armL, _armR })
+                            Add(arm, PrimitiveType.Sphere, new Vector3(0f, -0.04f, 0f), new Vector3(0.31f, 0.2f, 0.31f), trim);
+                    }
                     break;
                 case "PANTS":
                     Add(root, PrimitiveType.Sphere, new Vector3(0f, -0.42f, 0f), new Vector3(0.53f, 0.24f, 0.43f), color);
@@ -112,12 +162,24 @@ namespace Fantasy.Player
                         Add(leg, PrimitiveType.Capsule, new Vector3(0f, -0.2f, 0f), new Vector3(0.27f, 0.23f, 0.29f), color);
                         Add(leg, PrimitiveType.Cylinder, new Vector3(0f, -0.36f, 0f), new Vector3(0.28f, 0.025f, 0.3f), trim);
                     }
+                    if (look == "skirt")
+                    {
+                        Add(root, PrimitiveType.Cylinder, new Vector3(0f, -0.48f, 0f), new Vector3(0.62f, 0.09f, 0.52f), color);
+                        Add(root, PrimitiveType.Cylinder, new Vector3(0f, -0.57f, 0f), new Vector3(0.64f, 0.02f, 0.54f), trim);
+                    }
                     break;
                 case "SHOES":
                     foreach (var leg in new[] { _legL, _legR })
                     {
-                        Add(leg, PrimitiveType.Sphere, new Vector3(0f, -0.49f, 0.06f), new Vector3(0.34f, 0.2f, 0.44f), color);
-                        Add(leg, PrimitiveType.Cylinder, new Vector3(0f, -0.41f, 0f), new Vector3(0.28f, 0.03f, 0.29f), trim);
+                        bool sandal = look == "sandal";
+                        Add(leg, PrimitiveType.Sphere, new Vector3(0f, sandal ? -0.54f : -0.49f, 0.06f),
+                            new Vector3(0.34f, sandal ? 0.09f : 0.2f, 0.44f), color);
+                        Add(leg, PrimitiveType.Cylinder, new Vector3(0f, sandal ? -0.47f : -0.41f, 0f), new Vector3(0.28f, 0.03f, 0.29f), trim);
+                        if (look == "boots")
+                        {
+                            Add(leg, PrimitiveType.Cylinder, new Vector3(0f, -0.36f, 0f), new Vector3(0.29f, 0.1f, 0.3f), color);
+                            Add(leg, PrimitiveType.Cylinder, new Vector3(0f, -0.26f, 0f), new Vector3(0.31f, 0.025f, 0.32f), trim);
+                        }
                     }
                     break;
                 case "GLOVES":
@@ -126,6 +188,9 @@ namespace Fantasy.Player
                         Add(arm, PrimitiveType.Sphere, HandPos, Vector3.one * 0.26f, color);
                         Add(arm, PrimitiveType.Cylinder, HandPos + new Vector3(0f, 0.11f, 0f), new Vector3(0.22f, 0.035f, 0.22f), trim);
                     }
+                    if (look == "gauntlet")
+                        foreach (var arm in new[] { _armL, _armR })
+                            Add(arm, PrimitiveType.Cylinder, HandPos + new Vector3(0f, 0.17f, 0f), new Vector3(0.25f, 0.07f, 0.25f), color);
                     break;
                 case "OVERALL":
                     Add(root, PrimitiveType.Capsule, new Vector3(0f, -0.2f, 0f), new Vector3(0.57f, 0.3f, 0.47f), color);
@@ -139,12 +204,32 @@ namespace Fantasy.Player
                         Add(leg, PrimitiveType.Capsule, new Vector3(0f, -0.2f, 0f), new Vector3(0.27f, 0.23f, 0.29f), color);
                         Add(leg, PrimitiveType.Cylinder, new Vector3(0f, -0.36f, 0f), new Vector3(0.28f, 0.025f, 0.3f), trim);
                     }
+                    if (look == "robe")
+                    {
+                        Add(root, PrimitiveType.Cylinder, new Vector3(0f, -0.54f, 0f), new Vector3(0.66f, 0.16f, 0.55f), color);
+                        Add(root, PrimitiveType.Cylinder, new Vector3(0f, -0.69f, 0f), new Vector3(0.68f, 0.022f, 0.57f), trim);
+                    }
                     break;
                 case "EARRING":
                     foreach (int side in new[] { -1, 1 })
                     {
                         Add(_head, PrimitiveType.Sphere, new Vector3(side * 0.55f, -0.27f, 0.06f), Vector3.one * 0.09f, color);
-                        Add(_head, PrimitiveType.Sphere, new Vector3(side * 0.56f, -0.37f, 0.06f), new Vector3(0.12f, 0.15f, 0.12f), trim);
+                        var drop = new Vector3(side * 0.56f, -0.37f, 0.06f);
+                        if (look == "ring")
+                        {
+                            Add(_head, PrimitiveType.Cylinder, drop, new Vector3(0.18f, 0.015f, 0.18f), color);
+                            Tilt(0f, 0f, 90f);
+                            Add(_head, PrimitiveType.Sphere, drop + new Vector3(side * 0.02f, -0.1f, 0f), Vector3.one * 0.06f, trim);
+                        }
+                        else if (look == "star")
+                        {
+                            foreach (float turn in new[] { 0f, 45f })
+                            {
+                                Add(_head, PrimitiveType.Cube, drop, new Vector3(0.05f, 0.13f, 0.13f), turn == 0f ? color : trim);
+                                Tilt(turn, 0f, 0f);
+                            }
+                        }
+                        else Add(_head, PrimitiveType.Sphere, drop, new Vector3(0.12f, 0.15f, 0.12f), trim);
                     }
                     break;
                 case "SHIELD":
@@ -157,12 +242,30 @@ namespace Fantasy.Player
                         Add(_armL, PrimitiveType.Cylinder, at + turn * new Vector3(0f, 0f, out_), new Vector3(size, thick, size), c);
                         parts[parts.Count - 1].transform.localRotation = turn * Quaternion.Euler(90f, 0f, 0f);
                     }
-                    Disc(0f, 0.5f, 0.022f, trim);
-                    Disc(0.02f, 0.39f, 0.022f, color);
+                    if (look == "tall")
+                    {
+                        Add(_armL, PrimitiveType.Cube, at, new Vector3(0.44f, 0.58f, 0.04f), trim);
+                        parts[parts.Count - 1].transform.localRotation = turn;
+                        Add(_armL, PrimitiveType.Cube, at + turn * new Vector3(0f, 0f, 0.02f), new Vector3(0.34f, 0.48f, 0.04f), color);
+                        parts[parts.Count - 1].transform.localRotation = turn;
+                    }
+                    else
+                    {
+                        float size = look == "small" ? 0.36f : 0.5f;
+                        Disc(0f, size, 0.022f, trim);
+                        Disc(0.02f, size * 0.78f, 0.022f, color);
+                    }
                     Add(_armL, PrimitiveType.Sphere, at + turn * new Vector3(0f, 0f, 0.05f), Vector3.one * 0.12f, trim);
                     break;
                 }
                 case "CAPE":
+                    if (look == "tank")
+                    {
+                        Add(root, PrimitiveType.Capsule, new Vector3(0f, -0.2f, -0.3f), new Vector3(0.3f, 0.24f, 0.3f), color);
+                        Add(root, PrimitiveType.Cylinder, new Vector3(0f, 0.07f, -0.3f), new Vector3(0.12f, 0.04f, 0.12f), trim);
+                        Add(root, PrimitiveType.Cylinder, new Vector3(0f, -0.2f, -0.3f), new Vector3(0.32f, 0.03f, 0.32f), trim);
+                        break;
+                    }
                     Add(root, PrimitiveType.Cube, new Vector3(0f, -0.26f, -0.27f), new Vector3(0.52f, 0.56f, 0.045f), color);
                     parts[parts.Count - 1].transform.localRotation = Quaternion.Euler(14f, 0f, 0f);
                     Add(root, PrimitiveType.Cube, new Vector3(0f, -0.52f, -0.338f), new Vector3(0.54f, 0.06f, 0.055f), trim);
@@ -196,6 +299,8 @@ namespace Fantasy.Player
         {
             var m = new Material(shader);
             m.SetFloat("_OutlineWidth", 0.022f);
+            m.SetFloat("_Rim", 0.34f);
+            m.SetFloat("_ShadowStrength", 0.15f);
             m.SetColor("_ShadeColor", new Color(0.87f, 0.75f, 0.83f));
             m.SetFloat("_Threshold", -0.15f);
             return m;
@@ -237,8 +342,21 @@ namespace Fantasy.Player
             Part(head, PrimitiveType.Sphere, "Face", Vector3.zero, new Vector3(1f, 0.93f, 0.92f), Skin);
             Part(head, PrimitiveType.Sphere, "Hair_Top", new Vector3(0, 0.2f, -0.08f), new Vector3(1.07f, 0.72f, 1f), Hair);
             Part(head, PrimitiveType.Sphere, "Hair_Back", new Vector3(0, -0.02f, -0.17f), new Vector3(1.04f, 0.9f, 0.7f), Hair);
-            for (int i = -1; i <= 1; i++)        // 앞머리 세 가닥
-                Part(head, PrimitiveType.Sphere, "Bang", new Vector3(i * 0.23f, 0.27f - Mathf.Abs(i) * 0.04f, 0.34f), new Vector3(0.3f, 0.2f, 0.16f), Hair);
+            // 앞머리: 끝이 비스듬히 흘러내리는 가닥 다섯 개. 가운데 가닥은 밝게 해서 결이 보이게 한다.
+            var hairLight = Color.Lerp(Hair, new Color(1f, 0.72f, 0.4f), 0.28f);
+            var hairDeep = Color.Lerp(Hair, Dark, 0.22f);
+            var bangs = new[] { (x: -0.34f, y: 0.22f, z: 0.31f, tilt: -28f), (x: -0.18f, y: 0.26f, z: 0.38f, tilt: -34f),
+                                (x: 0.01f, y: 0.28f, z: 0.4f, tilt: -40f), (x: 0.2f, y: 0.26f, z: 0.37f, tilt: 36f), (x: 0.34f, y: 0.21f, z: 0.3f, tilt: 26f) };
+            for (int i = 0; i < bangs.Length; i++)
+            {
+                var b = bangs[i];
+                Flat(head, "Bang", new Vector3(b.x, b.y, b.z), new Vector3(0.15f, 0.29f, 0.13f), i % 2 == 0 ? hairLight : Hair)
+                    .transform.localRotation = Quaternion.Euler(-18f, 0f, b.tilt);
+            }
+            // 뒤통수 아래로 뻗친 끝자락
+            for (int i = -2; i <= 2; i++)
+                Part(head, PrimitiveType.Sphere, "Nape", new Vector3(i * 0.17f, -0.32f + Mathf.Abs(i) * 0.04f, -0.3f), new Vector3(0.2f, 0.34f, 0.2f), hairDeep)
+                    .transform.localRotation = Quaternion.Euler(24f, 0f, i * 16f);
             Part(head, PrimitiveType.Sphere, "Tuft", new Vector3(0.08f, 0.57f, -0.02f), new Vector3(0.12f, 0.24f, 0.12f), Hair).transform.localRotation = Quaternion.Euler(0, 0, -35f);
             var white = Color.white;
             var iris = new Color(0.16f, 0.62f, 0.55f);
@@ -248,13 +366,18 @@ namespace Fantasy.Player
             {
                 string s = side < 0 ? "_L" : "_R";
                 float x = side * 0.2f;
-                Part(head, PrimitiveType.Sphere, "SideLock" + s, new Vector3(side * 0.45f, -0.08f, -0.02f), new Vector3(0.2f, 0.5f, 0.32f), Hair);
+                Part(head, PrimitiveType.Sphere, "SideLock" + s, new Vector3(side * 0.44f, 0.03f, 0.13f), new Vector3(0.15f, 0.42f, 0.18f), Hair)
+                    .transform.localRotation = Quaternion.Euler(0f, 0f, side * 9f);
+                Part(head, PrimitiveType.Sphere, "Ear" + s, new Vector3(side * 0.49f, -0.13f, -0.03f), new Vector3(0.11f, 0.2f, 0.15f), Skin);
+                Flat(head, "EarInner" + s, new Vector3(side * 0.538f, -0.135f, -0.02f), new Vector3(0.035f, 0.1f, 0.075f), Color.Lerp(Skin, new Color(0.9f, 0.45f, 0.45f), 0.45f));
+                // 윗눈꺼풀 선
+                Flat(head, "Lash" + s, new Vector3(x, 0.082f, 0.442f), new Vector3(0.23f, 0.032f, 0.045f), Dark).transform.localRotation = Quaternion.Euler(0f, side * 14f, side * -7f);
                 Flat(head, "Eye" + s, new Vector3(x, -0.05f, 0.415f), new Vector3(0.23f, 0.32f, 0.08f), Dark);
                 Flat(head, "Iris" + s, new Vector3(x, -0.1f, 0.44f), new Vector3(0.175f, 0.2f, 0.06f), iris);
                 Flat(head, "IrisLight" + s, new Vector3(x, -0.145f, 0.457f), new Vector3(0.12f, 0.085f, 0.045f), irisLight);
                 Flat(head, "Glint" + s, new Vector3(x + 0.045f, 0.04f, 0.465f), new Vector3(0.095f, 0.115f, 0.03f), white);
                 Flat(head, "GlintSmall" + s, new Vector3(x - 0.05f, -0.13f, 0.48f), new Vector3(0.042f, 0.042f, 0.02f), white);
-                Flat(head, "Brow" + s, new Vector3(x, 0.15f, 0.44f), new Vector3(0.15f, 0.03f, 0.03f), Color.Lerp(Hair, Dark, 0.3f));
+                Flat(head, "Brow" + s, new Vector3(x, 0.178f, 0.43f), new Vector3(0.13f, 0.022f, 0.03f), Color.Lerp(Hair, Dark, 0.3f));
                 Flat(head, "Cheek" + s, new Vector3(side * 0.33f, -0.22f, 0.32f), new Vector3(0.16f, 0.085f, 0.05f), new Color(1f, 0.58f, 0.66f));
             }
             Flat(head, "Mouth", new Vector3(0, -0.26f, 0.405f), new Vector3(0.1f, 0.055f, 0.04f), new Color(0.82f, 0.3f, 0.34f));
@@ -263,6 +386,27 @@ namespace Fantasy.Player
             Flat(head, "HairShine2", new Vector3(0.04f, 0.525f, 0.19f), new Vector3(0.09f, 0.05f, 0.08f), shine);
             foreach (int side in new[] { -1, 1 })
                 Part(root, PrimitiveType.Sphere, "Collar", new Vector3(side * 0.09f, 0.03f, 0.17f), new Vector3(0.19f, 0.09f, 0.1f), white).transform.localRotation = Quaternion.Euler(0, 0, side * 22f);
+
+            // 옷 마무리: 목, 앞섶, 밑단, 어깨 봉긋, 소맷동, 엄지, 바짓단, 신발 밑창과 발목띠
+            var cloth = new Color(0.97f, 0.94f, 0.86f);
+            var sole = new Color(0.93f, 0.86f, 0.72f);
+            Part(root, PrimitiveType.Cylinder, "Neck", new Vector3(0, 0.06f, 0), new Vector3(0.19f, 0.06f, 0.18f), Skin);
+            Flat(root, "Placket", new Vector3(0, -0.13f, 0.188f), new Vector3(0.13f, 0.34f, 0.045f), cloth);
+            for (int i = 0; i < 3; i++)
+                Flat(root, "Button", new Vector3(0, -0.06f - i * 0.08f, 0.213f), Vector3.one * 0.032f, new Color(1f, 0.82f, 0.3f));
+            Part(root, PrimitiveType.Cylinder, "Hem", new Vector3(0, -0.385f, 0), new Vector3(0.5f, 0.022f, 0.41f), cloth);
+            foreach (var arm in new[] { _armL, _armR })
+            {
+                outfit.Add(Part(arm, PrimitiveType.Sphere, "Shoulder", new Vector3(0, -0.06f, 0), new Vector3(0.205f, 0.19f, 0.205f), Color.white));
+                Part(arm, PrimitiveType.Cylinder, "Cuff", new Vector3(0, -0.345f, 0), new Vector3(0.19f, 0.028f, 0.19f), cloth);
+                Part(arm, PrimitiveType.Sphere, "Thumb", HandPos + new Vector3(0, 0.02f, 0.085f), Vector3.one * 0.085f, Skin);
+            }
+            foreach (var leg in new[] { _legL, _legR })
+            {
+                Part(leg, PrimitiveType.Cylinder, "PantsCuff", new Vector3(0, -0.385f, 0), new Vector3(0.245f, 0.025f, 0.265f), Color.Lerp(pants, Dark, 0.35f));
+                Part(leg, PrimitiveType.Cylinder, "BootTop", new Vector3(0, -0.425f, 0), new Vector3(0.265f, 0.035f, 0.285f), Color.Lerp(Boot, sole, 0.25f));
+                Part(leg, PrimitiveType.Sphere, "Sole", new Vector3(0, -0.545f, 0.055f), new Vector3(0.3f, 0.07f, 0.39f), sole);
+            }
 
             _outfit = outfit.ToArray();
             _all = root.GetComponentsInChildren<Renderer>();

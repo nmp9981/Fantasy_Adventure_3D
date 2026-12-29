@@ -38,6 +38,7 @@ namespace Fantasy.World
             m.SetColor("_BaseColor", col); m.color = col;
             m.SetColor("_ShadeColor", Color.Lerp(col, c.tint, c.mix));
             m.SetFloat("_Softness", 0.09f); m.SetFloat("_Threshold", -0.08f);   // 명암 경계를 부드럽게
+            m.SetFloat("_Mottle", 0.09f); m.SetFloat("_Grade", 0.2f);
             c.cache[hex] = m; c.mats.list.Add(m);
             return m;
         }
@@ -49,7 +50,7 @@ namespace Fantasy.World
             if (c.cache.TryGetValue(key, out var m)) return m;
             m = new Material(plain);
             var col = plain.GetColor("_BaseColor");
-            m.SetFloat("_OutlineWidth", 0.028f);
+            m.SetFloat("_OutlineWidth", 0.028f); m.SetFloat("_Rim", 0.2f);
             m.SetColor("_OutlineColor", Color.Lerp(col, new Color(0.14f, 0.08f, 0.16f), 0.62f));
             c.cache[key] = m; c.mats.list.Add(m);
             return m;
@@ -73,7 +74,7 @@ namespace Fantasy.World
             go.transform.position = pos; go.transform.localScale = scale;
             if (rotY != 0f) go.transform.rotation = Quaternion.Euler(0, rotY, 0);
             bool flat = name == "GroundPatch" || name == "Path" || name == "PathRim" || name == "FallenLeaf"
-                     || name.StartsWith("Grass") || name == "Vine" || name == "Petal" || name == "Cloud";
+                     || name.StartsWith("Grass") || name == "Vine" || name == "Petal" || name == "Cloud" || name == "Bush";
             bool round = t != PrimitiveType.Cube && m.shader == c.toon.shader && !flat && Mathf.Min(scale.x, scale.z) > 0.18f && scale.y > 0.06f;
             go.GetComponent<MeshRenderer>().sharedMaterial = round ? Outlined(c, m) : m;
             if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
@@ -97,9 +98,14 @@ namespace Fantasy.World
             foreach (var p in d.pieces) Piece(c, p);
             foreach (var r in d.props) Scatter(c, r);
             Meadow(c);
+            Flowers(c);
+            Ridge(c);
+            EndFoliage(c);
+            FarHills(c);
             Clouds(c);
             FrontWall(c);
             CombineScenery(c);
+            Sky(c);
             Monsters(c);
             Portals(c);
             foreach (var n in d.npcs)
@@ -182,6 +188,133 @@ namespace Fantasy.World
                 }
                 Puff(0f, 0.3f, 4.2f); Puff(-2.2f, -0.2f, 3f); Puff(2.3f, -0.15f, 3.2f); Puff(0.9f, 0.9f, 2.6f);
             }
+        }
+
+        static string Mix(string a, string b, float t)
+            => "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Hex(a, Color.gray), Hex(b, Color.gray), t));
+
+        static void NoShadow(GameObject go)
+        {
+            var r = go.GetComponent<MeshRenderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+        }
+
+        /// <summary>바깥 맵(구름이 있는 맵)의 풀밭에 작은 꽃 무리를 놓는다.</summary>
+        static void Flowers(Ctx c)
+        {
+            var t = c.data.theme;
+            if (t.clouds <= 0) return;
+            var rng = new System.Random(t.patchSeed + 23);
+            float R() => (float)rng.NextDouble();
+            string[] petals = { "#FFFFFF", "#FF9EC0", "#FFE25A", "#C9A8FF" };
+            for (int i = 0; i < 46; i++)
+            {
+                float x = Mathf.Lerp(-44f, 44f, R()), z = Mathf.Lerp(-9f, 9f, R());
+                if (Mathf.Abs(z) < 2.6f) continue;
+                string petal = petals[rng.Next(petals.Length)];
+                for (int k = 0; k < 3; k++)
+                {
+                    var at = new Vector3(x + (k - 1) * 0.26f + R() * 0.1f, 0.14f + R() * 0.08f, z + (k == 1 ? 0.2f : 0f));
+                    Prim(c, PrimitiveType.Sphere, "Petal", at, new Vector3(0.17f, 0.08f, 0.17f), Toon(c, petal), false);
+                    Prim(c, PrimitiveType.Sphere, "Petal", at + Vector3.up * 0.04f, Vector3.one * 0.065f, Toon(c, "#FFB52E"), false);
+                }
+            }
+        }
+
+        /// <summary>뒤쪽 벽 윗선을 둥근 덤불로 덮어 상자 모서리가 그대로 보이지 않게 한다.</summary>
+        static void Ridge(Ctx c)
+        {
+            var t = c.data.theme;
+            if (t.clouds <= 0) return;
+            var rng = new System.Random(t.patchSeed + 31);
+            float R() => (float)rng.NextDouble();
+            var walls = new List<Bounds>();
+            foreach (Transform child in c.root)
+                if (child.name.EndsWith("Cap") && child.position.z >= c.data.halfDepth && child.position.y > 1.6f
+                    && child.TryGetComponent<MeshRenderer>(out var r)) walls.Add(r.bounds);
+            foreach (var b in walls)
+            {
+                string leaf = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Hex(t.ground, Color.green), new Color(0.1f, 0.45f, 0.25f), 0.3f));
+                for (float x = b.min.x + 0.5f; x < b.max.x; x += 0.9f + R() * 0.6f)
+                {
+                    float w = 1.2f + R() * 1.1f;
+                    var bush = Prim(c, PrimitiveType.Sphere, "Bush", new Vector3(x, b.max.y - 0.05f, b.min.z + 0.45f + R() * 0.3f),
+                                    new Vector3(w, w * 0.62f, w * 0.6f), Toon(c, R() < 0.35f ? Mix(leaf, "#FFFFFF", 0.14f) : leaf), false);
+                    NoShadow(bush);
+                }
+            }
+        }
+
+        /// <summary>맵 좌우 끝의 높은 벽은 안쪽 면 위쪽을 잎 덩어리로 덮어 숲 가장자리처럼 보이게 한다.</summary>
+        static void EndFoliage(Ctx c)
+        {
+            var t = c.data.theme;
+            if (t.clouds <= 0) return;
+            var rng = new System.Random(t.patchSeed + 37);
+            float R() => (float)rng.NextDouble();
+            var walls = new List<Bounds>();
+            foreach (Transform child in c.root)
+                if (child.name.EndsWith("Cap") && Mathf.Abs(child.position.x) >= c.data.halfWidth && child.position.y > 4f
+                    && child.TryGetComponent<MeshRenderer>(out var r)) walls.Add(r.bounds);
+            string leaf = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Hex(t.ground, Color.green), new Color(0.1f, 0.45f, 0.25f), 0.45f));
+            foreach (var b in walls)
+            {
+                float face = b.center.x > 0f ? b.min.x : b.max.x;
+                for (float z = b.min.z + 0.8f; z < b.max.z; z += 1.3f)
+                    for (float y = b.max.y; y > 3.6f; y -= 1.3f)
+                    {
+                        float w = 1.5f + R() * 1.1f;
+                        var m = Toon(c, R() < 0.3f ? Mix(leaf, "#FFFFFF", 0.14f) : leaf);
+                        NoShadow(Prim(c, PrimitiveType.Sphere, "Bush", new Vector3(face, y + R() * 0.4f, z + R() * 0.5f),
+                                      new Vector3(w * 0.6f, w * 0.8f, w), m, false));
+                    }
+            }
+        }
+
+        /// <summary>멀리 두 겹의 둥근 언덕. 뒤의 것일수록 하늘색에 가까워 거리가 느껴진다.</summary>
+        static void FarHills(Ctx c)
+        {
+            var t = c.data.theme;
+            if (t.clouds <= 0 || string.IsNullOrEmpty(t.sky)) return;
+            var rng = new System.Random(t.patchSeed + 41);
+            float R() => (float)rng.NextDouble();
+            var layers = new[] { (z: 34f, fade: 0.42f, height: 9f, step: 15f), (z: 52f, fade: 0.68f, height: 16f, step: 21f) };
+            foreach (var layer in layers)
+            {
+                var color = Mix(t.ground, t.sky, layer.fade);
+                var m = Toon(c, color);
+                m.SetColor("_ShadeColor", Hex(Mix(color, t.shadeTint, 0.16f), Color.gray));
+                m.SetFloat("_Grade", 0f);
+                for (float x = -84f; x <= 84f; x += layer.step)
+                {
+                    float h = layer.height * (0.7f + R() * 0.55f), w = layer.step * (1.5f + R() * 0.5f);
+                    NoShadow(Prim(c, PrimitiveType.Sphere, "Cloud", new Vector3(x + R() * 5f, -1f, layer.z + R() * 3f),
+                                  new Vector3(w, h * 2f, 6f), m, false));
+                }
+            }
+        }
+
+        /// <summary>가장 뒤에 하늘 그라데이션 판을 세운다. 카메라 배경색(theme.sky)은 그대로 둔다.</summary>
+        static void Sky(Ctx c)
+        {
+            var t = c.data.theme;
+            var shader = Resources.Load<Shader>("Shaders/SkyGradient");
+            if (string.IsNullOrEmpty(t.sky) || shader == null) return;
+            var sky = Hex(t.sky, Color.cyan);
+            Color.RGBToHSV(sky, out float h, out float s, out float v);
+            var m = new Material(shader);
+            m.SetColor("_Bottom", Color.Lerp(sky, Color.white, v > 0.5f ? 0.6f : 0.15f));
+            m.SetColor("_Top", Color.HSVToRGB(Mathf.Repeat(h + 0.02f, 1f), Mathf.Clamp01(s * 1.45f), v * 0.93f));
+            c.mats.list.Add(m);
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "SkyBackdrop";
+            Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.transform.SetParent(c.root, false);
+            quad.transform.position = new Vector3(0f, 26f, 70f);
+            quad.transform.localScale = new Vector3(320f, 70f, 1f);
+            var r = quad.GetComponent<MeshRenderer>();
+            r.sharedMaterial = m;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
         }
 
         static void FrontWall(Ctx c)
