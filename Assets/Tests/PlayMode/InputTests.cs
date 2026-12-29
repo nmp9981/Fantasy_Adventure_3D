@@ -112,6 +112,7 @@ namespace Fantasy.Tests
             MakePlayer("warrior");
             var go = new GameObject("TestEnemy"); go.transform.position = new Vector3(2f, 0, 0);
             var e = go.AddComponent<Enemy>(); e.speed = 0; e.touchDamage = 0;
+            e.expReward = 0;                                // 적이 죽어도 레벨업으로 MP 가 다시 차지 않게
             yield return null;
             int mp0 = _stats.Mp;
             yield return HoldFor(0.1f, Key.Z);
