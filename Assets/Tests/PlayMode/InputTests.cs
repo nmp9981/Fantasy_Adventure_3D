@@ -124,6 +124,18 @@ namespace Fantasy.Tests
         }
 
         [UnityTest]
+        public IEnumerator O_OpensSoundWindow_EscClosesIt()
+        {
+            MakePlayer("warrior");
+            var hud = new GameObject("Hud").AddComponent<Fantasy.UI.GameHUD>();
+            yield return null;
+            yield return HoldFor(0.1f, Key.O);
+            Assert.IsTrue(hud.SoundOpen);
+            yield return HoldFor(0.1f, Key.Escape);
+            Assert.IsFalse(hud.SoundOpen);
+        }
+
+        [UnityTest]
         public IEnumerator Alt_And_Space_Both_Jump()
         {
             var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -156,6 +168,35 @@ namespace Fantasy.Tests
             yield return HoldFor(0.1f, Key.Z);
             Assert.Less(_stats.Mp, mp0, "Z 키로 스킬이 나가 MP 가 줄어야 한다");
             Assert.Less(e.Hp, e.maxHp, "범위 스킬이 적을 맞혀야 한다");
+        }
+
+        [UnityTest]
+        public IEnumerator BoundKeys_CastSkill_AndDrinkPotion()
+        {
+            string saved = PlayerPrefs.HasKey(KeyBindings.PrefKey) ? PlayerPrefs.GetString(KeyBindings.PrefKey) : null;
+            KeyBindings.ResetToDefault();
+            KeyBindings.Set(Key.F, KeyBindings.Skill(0));
+            KeyBindings.Set(Key.Delete, KeyBindings.Potion("potion_red"));
+            try
+            {
+                MakePlayer("warrior");
+                yield return null;
+                int mp0 = _stats.Mp;
+                yield return HoldFor(0.1f, Key.Z);
+                Assert.AreEqual(mp0, _stats.Mp, "옮긴 뒤의 Z 는 비어 있다");
+                yield return HoldFor(0.1f, Key.F);
+                Assert.Less(_stats.Mp, mp0, "F 로 스킬이 나가야 한다");
+                _stats.Hp = 1;
+                int count = _stats.PotionCount("potion_red");
+                yield return HoldFor(0.1f, Key.Delete);
+                Assert.AreEqual(count - 1, _stats.PotionCount("potion_red"), "Delete 로 물약을 마셔야 한다");
+                Assert.Greater(_stats.Hp, 1);
+            }
+            finally
+            {
+                if (saved == null) PlayerPrefs.DeleteKey(KeyBindings.PrefKey); else PlayerPrefs.SetString(KeyBindings.PrefKey, saved);
+                KeyBindings.Reload();
+            }
         }
 
         [UnityTest]

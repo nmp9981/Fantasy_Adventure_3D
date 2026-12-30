@@ -1,4 +1,5 @@
 using UnityEngine;
+using Fantasy.Combat;
 using Fantasy.Data;
 
 namespace Fantasy.World
@@ -9,12 +10,13 @@ namespace Fantasy.World
     /// </summary>
     public class Bgm : MonoBehaviour
     {
-        /// <summary>배경 음악 크기(0~1). 효과음이 묻히지 않게 작게 둔다.</summary>
-        public const float Volume = 0.35f;
+        /// <summary>설정 음량이 100% 일 때의 크기. 효과음이 묻히지 않게 1 보다 작게 둔다.</summary>
+        public const float Volume = 0.7f;
         const float FadeSeconds = 1.5f;
 
         static Bgm _instance;
         AudioSource _now, _before;
+        float _nowFade, _beforeFade;      // 곡이 넘어가는 정도(0~1). 설정 음량은 여기에 곱한다.
 
         /// <summary>지금 틀고 있는 곡 이름. 없으면 null.</summary>
         public static string Current { get; private set; }
@@ -56,15 +58,19 @@ namespace Fantasy.World
         void Switch(AudioClip clip)
         {
             (_now, _before) = (_before, _now);
+            _beforeFade = _nowFade; _nowFade = 0f;
             _now.clip = clip; _now.volume = 0f; _now.Play();
         }
 
         void Update()
         {
-            float step = Volume * Time.unscaledDeltaTime / FadeSeconds;
-            _now.volume = Mathf.MoveTowards(_now.volume, Volume, step);
-            _before.volume = Mathf.MoveTowards(_before.volume, 0f, step);
-            if (_before.volume <= 0f && _before.isPlaying) _before.Stop();
+            float step = Time.unscaledDeltaTime / FadeSeconds;
+            _nowFade = Mathf.MoveTowards(_nowFade, 1f, step);
+            _beforeFade = Mathf.MoveTowards(_beforeFade, 0f, step);
+            float level = Volume * SoundSettings.BgmLevel;      // 설정을 바꾸면 바로 반영된다
+            _now.volume = _nowFade * level;
+            _before.volume = _beforeFade * level;
+            if (_beforeFade <= 0f && _before.isPlaying) _before.Stop();
         }
 
         void OnDestroy() { if (_instance == this) { _instance = null; Current = null; } }

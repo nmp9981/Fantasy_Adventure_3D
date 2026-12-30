@@ -6,9 +6,6 @@ namespace Fantasy.Combat
     /// <summary>효과음 재생. 파일은 Resources/Sfx/{이름}.wav 이고, 스킬 효과음의 이름은 스킬 id 와 같다.</summary>
     public static class Sfx
     {
-        /// <summary>효과음 크기(0~1).</summary>
-        public const float Volume = 0.6f;
-
         static readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         static AudioSource _source;
 
@@ -37,7 +34,7 @@ namespace Fantasy.Combat
                 _source.spatialBlend = 0f;        // 위치와 상관없이 같은 크기로 들린다
             }
             Last = name;
-            _source.PlayOneShot(clip, Volume);
+            _source.PlayOneShot(clip, SoundSettings.SfxVolume);
         }
     }
 }

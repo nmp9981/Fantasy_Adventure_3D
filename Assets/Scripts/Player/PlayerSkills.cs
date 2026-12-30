@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,7 +7,7 @@ using Fantasy.Data;
 namespace Fantasy.Player
 {
     /// <summary>
-    /// 직업별 스킬. classes.json 의 skills 순서대로 슬롯 0,1,… 이고 각 스킬의 key(Z, X …)로 시전한다.
+    /// 직업별 스킬. classes.json 의 skills 순서대로 슬롯 0,1,… 이고, KeyBindings 에 배치한 키로 시전한다(물약도 같다).
     /// MP 를 소모하고, 쿨다운이 있으며, unlockLevel 이 되어야 쓸 수 있다.
     /// </summary>
     public class PlayerSkills : MonoBehaviour
@@ -39,10 +38,17 @@ namespace Fantasy.Player
         void Update()
         {
             var kb = Keyboard.current;
-            if (kb == null || !_s.Ready) return;
-            for (int i = 0; i < Count; i++)
-                if (Enum.TryParse<Key>(Get(i).key, true, out var k) && kb[k].wasPressedThisFrame)
-                    TryCast(i);
+            if (kb == null || !_s.Ready || KeyBindings.Blocked) return;
+            foreach (var key in KeyBindings.Bindable)
+                if (kb[key].wasPressedThisFrame) Run(KeyBindings.Get(key));
+        }
+
+        /// <summary>키에 배치한 동작 하나를 한다: 스킬 시전 또는 물약 사용.</summary>
+        void Run(string action)
+        {
+            int slot = KeyBindings.SkillSlot(action);
+            if (slot >= 0) TryCast(slot);
+            else if (KeyBindings.PotionId(action) is string id) _s.UsePotion(id);
         }
 
         /// <summary>슬롯 i 스킬 한 번(한 발)의 피해.</summary>

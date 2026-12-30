@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Fantasy.Combat;
 using Fantasy.Data;
 using Fantasy.World;
 
@@ -10,6 +11,30 @@ namespace Fantasy.Tests
 {
     public class BgmTests
     {
+        float _bgm, _sfx; bool _on;
+
+        // 설정은 이 컴퓨터에 남으므로 테스트 뒤에 되돌린다.
+        [SetUp] public void Keep() { _bgm = SoundSettings.BgmVolume; _sfx = SoundSettings.SfxVolume; _on = SoundSettings.BgmOn; }
+        [TearDown] public void Restore() { SoundSettings.BgmVolume = _bgm; SoundSettings.SfxVolume = _sfx; SoundSettings.BgmOn = _on; }
+
+        [UnityTest]
+        public IEnumerator VolumeAndMute_ApplyToTheMusic()
+        {
+            yield return FieldHelper.Open("henesys");
+            SoundSettings.BgmOn = true; SoundSettings.BgmVolume = 1f;
+            yield return new WaitForSeconds(1.8f);
+            var source = Object.FindFirstObjectByType<Bgm>().GetComponents<AudioSource>().First(a => a.isPlaying);
+            Assert.AreEqual(Bgm.Volume, source.volume, 0.01f);
+            SoundSettings.BgmVolume = 0.5f; yield return null; yield return null;
+            Assert.AreEqual(Bgm.Volume * 0.5f, source.volume, 0.01f);
+            SoundSettings.BgmOn = false; yield return null; yield return null;
+            Assert.AreEqual(0f, source.volume);
+            SoundSettings.BgmOn = true; yield return null; yield return null;
+            Assert.AreEqual(Bgm.Volume * 0.5f, source.volume, 0.01f, "다시 켜면 설정한 음량으로 돌아온다");
+            SoundSettings.SfxVolume = 3f;
+            Assert.AreEqual(1f, SoundSettings.SfxVolume, "음량은 0~1 로 제한한다");
+        }
+
         [Test]
         public void EveryMap_HasATrack()
         {

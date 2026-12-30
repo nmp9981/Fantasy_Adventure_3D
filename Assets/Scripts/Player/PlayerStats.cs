@@ -229,6 +229,12 @@ namespace Fantasy.Player
         /// <summary>가방의 물약. 다 마신 칸은 없어진다.</summary>
         public IReadOnlyList<PotionStack> Potions => _potions;
 
+        /// <summary>가방에 남은 id 물약의 수.</summary>
+        public int PotionCount(string id) => _potions.Find(k => k.data.id == id)?.count ?? 0;
+
+        /// <summary>id 물약을 하나 쓴다. 가방에 없으면 false.</summary>
+        public bool UsePotion(string id) => UsePotion(_potions.FindIndex(k => k.data.id == id));
+
         /// <summary>index 번째 소비 아이템을 하나 쓴다. 효과가 없을 상황(가득 참, 마을에서 귀환)이면 쓰지 않는다.</summary>
         public bool UsePotion(int index)
         {

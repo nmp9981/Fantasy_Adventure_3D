@@ -27,6 +27,12 @@ namespace Fantasy.UI
         /// <summary>미니맵이 켜져 있는가.</summary>
         public bool MiniMapOpen { get; private set; } = true;
 
+        /// <summary>키 설정 창이 열려 있는가.</summary>
+        public bool KeysOpen { get; private set; }
+
+        /// <summary>소리 설정 창이 열려 있는가.</summary>
+        public bool SoundOpen { get; private set; }
+
         /// <summary>월드맵 창이 열려 있는가.</summary>
         public bool WorldMapOpen { get; private set; }
 
@@ -78,7 +84,7 @@ namespace Fantasy.UI
             return false;
         }
 
-        void OnDisable() { CloseShop(); CloseTalk(); }
+        void OnDisable() { CloseShop(); CloseTalk(); KeyBindings.Blocked = false; }
 
         /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
         void EnsurePlayer()
@@ -93,6 +99,10 @@ namespace Fantasy.UI
             if (kb == null || player == null) return;
             UpdateIme(kb);
             if (!player.Ready) return;
+            // 상점·대화·키 설정 창이 떠 있으면 배치한 스킬·물약 키를 받지 않는다.
+            KeyBindings.Blocked = Shop != null || Talk != null || KeysOpen;
+            if (KeysOpen && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame || player.Dead)) { KeysOpen = false; return; }
+            if (kb.pKey.wasPressedThisFrame && !player.Dead && Shop == null && Talk == null) { KeysOpen = true; WorldMapOpen = false; }
             // 월드맵이 떠 있으면 Esc 는 월드맵만 닫는다. 쓰러지면 닫아 부활 창이 보이게 한다.
             if (WorldMapOpen && (kb.escapeKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame || player.Dead)) { WorldMapOpen = false; return; }
             if (kb.wKey.wasPressedThisFrame && !player.Dead && Shop == null && Talk == null) WorldMapOpen = true;
@@ -112,6 +122,7 @@ namespace Fantasy.UI
             if (kb.iKey.wasPressedThisFrame) ItemOpen = !ItemOpen;
             if (kb.eKey.wasPressedThisFrame) EquipOpen = !EquipOpen;
             if (kb.mKey.wasPressedThisFrame) MiniMapOpen = !MiniMapOpen;
+            if (kb.oKey.wasPressedThisFrame || (SoundOpen && kb.escapeKey.wasPressedThisFrame)) { SoundOpen = !SoundOpen; if (!SoundOpen) PlayerPrefs.Save(); }
             if (player.Refused != null && (kb.escapeKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame
                 || kb.numpadEnterKey.wasPressedThisFrame)) player.DismissRefusal();
             if (kb.f5Key.wasPressedThisFrame) { player.Save(); Toast("저장했습니다"); }
@@ -150,7 +161,7 @@ namespace Fantasy.UI
             DrawStatusBar(W);
             DrawBuffs(W);
 
-            GUI.Label(new Rect(W - 1340, 12, 1320, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / Z·X·C·V 스킬 / K 스킬창 / I 아이템창 / E 장비창 / Q 퀘스트 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / F1 시점 / S 능력치 / M 미니맵 / W 월드맵 / F5 저장 / F9 불러오기", RightAligned());
+            GUI.Label(new Rect(W - 1470, 12, 1450, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / P 키설정 / K 스킬창 / I 아이템창 / E 장비창 / Q 퀘스트 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / F1 시점 / S 능력치 / M 미니맵 / O 소리 / W 월드맵 / F5 저장 / F9 불러오기", RightAligned());
             if (MiniMapOpen && !WorldMapOpen) MiniMap.Draw(player);
             if (Shop != null)
             {
@@ -163,6 +174,12 @@ namespace Fantasy.UI
             if (Talk != null)
             {
                 if (!Talk.Draw(player.Quests, W)) CloseTalk();
+                DrawFeed(W);
+                return;
+            }
+            if (KeysOpen)
+            {
+                KeysOpen = KeyWindow.Draw(player, W);
                 DrawFeed(W);
                 return;
             }
@@ -183,6 +200,7 @@ namespace Fantasy.UI
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
             if (QuestOpen) QuestWindow.Draw(player, W);
+            if (SoundOpen) SoundOpen = SoundWindow.Draw(W);
             DrawFeed(W);
             if (player.Refused != null) DrawNotice(W);
             else ItemUi.DrawTooltip();
