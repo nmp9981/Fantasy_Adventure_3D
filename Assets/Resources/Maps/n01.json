@@ -148,7 +148,7 @@
    "sx": 2.618,
    "sy": 1.87,
    "sz": 1.87,
-   "color": null,
+   "color": "#7E8B72",
    "collider": true
   },
   {
@@ -160,7 +160,7 @@
    "sx": 2.828,
    "sy": 2.02,
    "sz": 2.02,
-   "color": null,
+   "color": "#7E8B72",
    "collider": true
   },
   {
@@ -172,7 +172,7 @@
    "sx": 2.492,
    "sy": 1.78,
    "sz": 1.78,
-   "color": null,
+   "color": "#7E8B72",
    "collider": true
   },
   {
@@ -184,7 +184,7 @@
    "sx": 2.044,
    "sy": 1.46,
    "sz": 1.46,
-   "color": null,
+   "color": "#7E8B72",
    "collider": true
   },
   {
@@ -354,7 +354,7 @@
    "minScale": 0.35,
    "maxScale": 0.75,
    "colors": [
-    null
+    "#7E8B72"
    ]
   },
   {

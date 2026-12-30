@@ -55,6 +55,18 @@ namespace Fantasy.Tests
             ("r01", 10), ("r02", 10), ("r03", 12), ("r04", 12), ("r05", 10), ("r06", 12), ("r07", 12), ("r08", 10), ("r09", 12), ("r10", 11), ("r11", 14),
             ("m01", 10), ("m02", 12), ("m03", 10), ("m04", 10), ("m05", 12), ("m06", 9), ("m07", 9), ("m08", 5), ("m09", 8), ("m10", 9), ("m11", 10), ("m12", 10), ("m13", 14), ("m14", 14), ("m15", 10), ("m16", 8) };
 
+        [Test]
+        public void EveryMap_GivesAColor_ToEveryPieceAndProp()
+        {
+            foreach (var (id, _) in Maps)
+            {
+                var data = JsonUtility.FromJson<MapData>(Resources.Load<TextAsset>("Maps/" + id).text);
+                foreach (var p in data.pieces) Assert.IsNotEmpty(p.color, $"{id} {p.name}: 색이 없으면 분홍색으로 보인다");
+                foreach (var r in data.props)
+                    foreach (var color in r.colors ?? Array.Empty<string>()) Assert.IsNotEmpty(color, $"{id} {r.kind}");
+            }
+        }
+
         [UnityTest]
         public IEnumerator Field_StartsInForest_ByDefault()
         {

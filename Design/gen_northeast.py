@@ -378,14 +378,14 @@ def pieces(index, style):
     # 양옆 뒤쪽의 작은 바위(맵 색을 따른다)
     for k, x in enumerate((-33, -28, 29, 34)):
         r = round(rng.uniform(1.1, 2.2), 2)
-        out.append(shape('sphere', 'SideRock%d' % k, x, r * 0.3, 8.8, r * 1.4, r, r, wall, True))
+        out.append(shape('sphere', 'SideRock%d' % k, x, r * 0.3, 8.8, r * 1.4, r, r, wall or '#7E8B72', True))   # 벽 색이 없는 정글은 이끼 바위색
     return out + landmark(style)
 
 def props(index, style):
     s = 800 + index * 10
     path = LOOK[style][2]
     out = [dict(kind='boulder', count={'rubble': 26, 'quarry': 22, 'blackquarry': 18, 'under': 16}.get(style, 8), seed=s, zMax=9.6,
-                avoidZ=3.5, minScale=0.35, maxScale=0.75, colors=[LOOK[style][4]])]
+                avoidZ=3.5, minScale=0.35, maxScale=0.75, colors=[LOOK[style][4] or '#7E8B72'])]
     out.append(dict(kind='grass', count={'jungle': 80, 'bluecap': 60, 'roots': 50, 'rubble': 30}.get(style, 8), seed=s + 1, zMax=9.5,
                     colors=[LOOK[style][1], LOOK[style][0]]))
     if style in ('jungle', 'bluecap', 'roots', 'rubble'):
