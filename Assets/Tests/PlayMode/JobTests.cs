@@ -120,6 +120,23 @@ namespace Fantasy.Tests
             var master = QuestNpc.All.Find(n => n.jobMaster);
             Assert.IsNotNull(master, "리스항구에 전직관이 있다");
 
+            Assert.AreEqual(8, _s.Level, "새 캐릭터는 Lv.8 로 시작한다");
+            Assert.AreEqual(35, _s.AbilityPoints, "Lv.8 까지의 능력치 포인트");
+            Assert.AreEqual(_s.MaxHp, _s.Hp);
+
+            // 전직관은 몸을 한 번 클릭하면 대화창이 열린다.
+            var camera = new GameObject("JobCamera", typeof(Camera)) { tag = "MainCamera" };
+            camera.transform.position = master.transform.position + new Vector3(0f, 1f, -8f);
+            var hud = camera.AddComponent<GameHUD>();
+            yield return null;
+            var cam = Camera.main;
+            Assert.IsFalse(hud.JobMasterAt(Vector2.zero), "전직관이 없는 곳");
+            Assert.IsTrue(hud.JobMasterAt(cam.WorldToScreenPoint(master.transform.position)));
+            Assert.IsInstanceOf<JobDialog>(hud.Talk);
+            hud.CloseTalk();
+            Object.DestroyImmediate(camera);
+
+            _s.Level = 7;
             var early = new JobDialog(master, _s);
             Assert.AreEqual(0, early.Choices.Count);
             StringAssert.Contains("Lv.10", early.Words);

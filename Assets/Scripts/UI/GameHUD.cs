@@ -94,6 +94,22 @@ namespace Fantasy.UI
             return false;
         }
 
+        // 전직관의 이름과 머리 위 표시가 그려진 자리(HUD 좌표).
+        Rect _jobTag;
+
+        /// <summary>화면의 점(왼쪽 아래가 0)에 전직관의 몸·이름·표시가 있으면 대화창을 연다. 한 번 클릭으로 연다.</summary>
+        public bool JobMasterAt(Vector2 screenPoint)
+        {
+            var cam = Camera.main;
+            if (cam == null) return false;
+            float s = Screen.height / 1024f;
+            var gui = new Vector2(screenPoint.x / s, (Screen.height - screenPoint.y) / s);
+            var ray = cam.ScreenPointToRay(screenPoint);
+            foreach (var npc in QuestNpc.All)
+                if (npc.jobMaster && (npc.Hit(ray) || _jobTag.Contains(gui))) { OpenTalk(npc); return Talk != null; }
+            return false;
+        }
+
         void OnDisable() { CloseShop(); CloseTalk(); KeyBindings.Blocked = false; }
 
         /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
@@ -225,10 +241,13 @@ namespace Fantasy.UI
             if (player.Refused != null) DrawNotice(W);
             else ItemUi.DrawTooltip();
 
-            // 창이 쓰지 않은 더블클릭이 상인 위였으면 상점을 연다.
+            // 창이 쓰지 않은 클릭이 전직관 위였으면 대화창을, 더블클릭이 상인·교관 위였으면 그 창을 연다.
             var e = Event.current;
-            if (e.type == EventType.MouseDown && e.button == 0 && e.clickCount == 2
-                && ShopAt(new Vector2(e.mousePosition.x * s, Screen.height - e.mousePosition.y * s))) e.Use();
+            if (e.type == EventType.MouseDown && e.button == 0)
+            {
+                var point = new Vector2(e.mousePosition.x * s, Screen.height - e.mousePosition.y * s);
+                if (JobMasterAt(point) || (e.clickCount == 2 && ShopAt(point))) e.Use();
+            }
 
             if (player.Dead)
             {
@@ -292,15 +311,19 @@ namespace Fantasy.UI
                 _npcName = Style(17, TextAnchor.MiddleCenter, Color.white);
             }
             foreach (var npc in ShopNpc.All) DrawName(cam, s, npc.transform.position, npc.displayName);
+            _jobTag = default;
             foreach (var npc in QuestNpc.All)
             {
                 var r = DrawName(cam, s, npc.transform.position, npc.displayName);
                 // 퀘스트 상태에 따라 책(완료 가능)·전구(시작 전)·말풍선(진행 중)을 이름 위에 띄운다.
                 var icon = npc.jobMaster ? (player.CanAdvance ? "quest_mark_new" : null) : player.Quests.Mark();
                 var mark = icon != null ? ItemUi.Icon(icon) : null;
+                if (npc.jobMaster) _jobTag = r;
                 if (r.width <= 0f || mark == null) continue;
                 float w = mark.width * MarkScale, h = mark.height * MarkScale;
-                GUI.DrawTexture(new Rect(r.center.x - w / 2f, r.y - h - 2f, w, h), mark);
+                var at = new Rect(r.center.x - w / 2f, r.y - h - 2f, w, h);
+                GUI.DrawTexture(at, mark);
+                if (npc.jobMaster) _jobTag = Rect.MinMaxRect(r.xMin, at.yMin, r.xMax, r.yMax);
             }
         }
 

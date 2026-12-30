@@ -2,6 +2,7 @@
   "maxLevel": 100,
   "startClass": "beginner",
   "startMap": "lith",
+  "startLevel": 8,
   "firstJobLevel": 10,
   "secondJobLevel": 30,
   "apPerLevel": 5,

@@ -156,6 +156,8 @@ namespace Fantasy.Data
         public int maxLevel = 100;
         /// <summary>캐릭터를 만들면 갖는 직업과 시작하는 맵.</summary>
         public string startClass = "beginner", startMap = "lith";
+        /// <summary>새로 만든 캐릭터의 레벨. 그 레벨까지의 능력치 포인트를 갖고 시작한다.</summary>
+        public int startLevel = 8;
         /// <summary>1차·2차 전직을 할 수 있는 레벨.</summary>
         public int firstJobLevel = 10, secondJobLevel = 30;
         /// <summary>c 직업으로 1차 전직할 수 있는 레벨.</summary>

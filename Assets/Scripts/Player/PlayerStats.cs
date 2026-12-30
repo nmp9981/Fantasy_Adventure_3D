@@ -505,6 +505,8 @@ namespace Fantasy.Player
         public void CreateCharacter(string characterName)
         {
             StartNew(Db.startClass, characterName);
+            Level = Db.startLevel;
+            Recalc(true);
             var loader = Fantasy.World.MapLoader.Instance;
             if (loader != null) loader.Load(Db.startMap);
         }
