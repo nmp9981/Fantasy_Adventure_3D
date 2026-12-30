@@ -10,7 +10,7 @@ namespace Fantasy.Combat
     /// <summary>직선으로 날아가 적에게 피해를 주는 투사체. 꼬리 이펙트가 따라온다. pierce 면 적을 관통한다.</summary>
     public class Projectile : MonoBehaviour
     {
-        Vector3 _dir; float _left; int _dmg; PlayerStats _owner; Color _color; bool _pierce; Shape _shape;
+        Vector3 _dir; float _left; Blow _blow; PlayerStats _owner; Color _color; bool _pierce; Shape _shape;
         readonly HashSet<Enemy> _hit = new HashSet<Enemy>();
         const float Speed = 22f, AimHeight = 0.3f;
 
@@ -19,7 +19,7 @@ namespace Fantasy.Combat
         /// <summary>함께 던진 투사체 묶음. 묶음 전체가 한 마리만 맞힌다.</summary>
         public Volley Volley { get; set; }
         /// <summary>맞히면 줄 피해.</summary>
-        public int Damage => _dmg;
+        public Blow Damage => _blow;
         /// <summary>맞혀서 피해를 줬을 때 부른다(맞은 적, 실제 피해).</summary>
         public System.Action<Enemy, int> OnHit { get; set; }
 
@@ -54,7 +54,7 @@ namespace Fantasy.Combat
         }
 
         /// <summary>투사체를 쏜다. shape 에 따라 빛 구슬·화살·표창이 날아간다.</summary>
-        public static Projectile Spawn(Vector3 pos, Vector3 dir, float range, int dmg, PlayerStats owner, Color color, bool pierce = false, Shape shape = Shape.Orb)
+        public static Projectile Spawn(Vector3 pos, Vector3 dir, float range, Blow blow, PlayerStats owner, Color color, bool pierce = false, Shape shape = Shape.Orb)
         {
             Vector3 aimed = AutoAim(pos, dir, range, owner);
             if (shape == Shape.Claw && aimed == dir) Fx.Claw(pos + dir.normalized * ClawReach, color, false);
@@ -81,7 +81,7 @@ namespace Fantasy.Combat
                 go.GetComponent<TrailRenderer>().widthMultiplier = 0.08f;
             }
             var p = go.AddComponent<Projectile>();
-            p._dir = dir.normalized; p._left = range; p._dmg = dmg; p._owner = owner; p._color = color; p._pierce = pierce; p._shape = shape;
+            p._dir = dir.normalized; p._left = range; p._blow = blow; p._owner = owner; p._color = color; p._pierce = pierce; p._shape = shape;
             // 표창은 팔을 젖혔다가 손을 놓는 순간에 나간다. 그때까지는 보이지도 맞지도 않는다.
             if (shape == Shape.Shuriken && owner != null && owner.GetComponent<HumanoidModel>() != null)
             {
@@ -143,7 +143,7 @@ namespace Fantasy.Combat
                 {
                     int before = e.Hp;
                     Enemy.QuietHit = _fx != null;
-                    e.Hit(_dmg, _owner, Line);
+                    e.Hit(_blow, _owner, Line);
                     if (before > e.Hp) OnHit?.Invoke(e, before - e.Hp);
                     Enemy.QuietHit = false;
                     if (_fx != null) SkillFx.Impact(_fx, e.transform.position + Vector3.up * AimHeight, _color, _owner != null ? _owner.transform : null);

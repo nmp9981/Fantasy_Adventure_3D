@@ -31,7 +31,8 @@ namespace Fantasy.Tests
         public void Claw_StatAttack_AndLuckySeven()
         {
             Assert.AreEqual(25, _s.TotalAttack, "가니어 10 + 표창 15");
-            Assert.AreEqual((9 * 3.6f + 8 + 4) * 25 / 100f, _s.ClawStatAttack, 0.001f);
+            _s.StatAttack(out _, out float claw);
+            Assert.AreEqual((9 * 3.6f + 8 + 4) * 25 / 100f, claw, 0.001f);
             _s.LuckyRange(1.5f, out float min, out float max);
             Assert.AreEqual(2.5f * 9 * 25 * 1.5f / 100f, min, 0.001f);
             Assert.AreEqual(5.0f * 9 * 25 * 1.5f / 100f, max, 0.001f);
@@ -46,8 +47,8 @@ namespace Fantasy.Tests
             Assert.AreEqual(((3 * 4 + 8) / 9).ToString(), detail[1].Value, "물리방어력");
             Assert.AreEqual("4", detail[2].Value, "마력");
             Assert.AreEqual("4", detail[3].Value, "마법방어력");
-            Assert.AreEqual("10.9", detail[4].Value, "명중률 (8×8 + 5×9) / 10");
-            Assert.AreEqual("4.5", detail[5].Value, "회피율");
+            Assert.AreEqual("7.5", detail[4].Value, "명중률 8×0.6 + 9×0.3");
+            Assert.AreEqual("6.5", detail[5].Value, "회피율 8×0.25 + 9×0.5");
             Assert.AreEqual(((4 + 8 + 4 + 9) / 4).ToString(), detail[6].Value, "손재주");
         }
     }

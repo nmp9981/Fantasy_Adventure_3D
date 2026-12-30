@@ -51,17 +51,23 @@ namespace Fantasy.Player
             else if (KeyBindings.PotionId(action) is string id) _s.UsePotion(id);
         }
 
-        /// <summary>슬롯 i 스킬 한 번(한 발)의 피해.</summary>
-        int Damage(int i, SkillData sk) => sk.formula == "lucky"
-            ? _s.LuckyDamage(_s.SkillPower(i))
-            : Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * _s.SkillPower(i)));
+        /// <summary>슬롯 i 스킬 한 번(한 발)의 공격.</summary>
+        Blow Damage(int i, SkillData sk) => Damage(sk, sk.directPower > 0f ? sk.directPower : _s.SkillPower(i));
+
+        Blow Damage(SkillData sk, float percent)
+        {
+            var blow = sk.formula == "lucky" ? _s.LuckyBlow(percent) : _s.MakeBlow(percent, sk.shape == "stab");
+            blow.critMultiplies = sk.critMultiplies;
+            return blow;
+        }
 
         /// <summary>슬롯 i 의 스킬을 시전한다. 해금·MP·쿨다운 조건이 맞으면 true. 입력과 분리해 테스트할 수 있다.</summary>
         public bool TryCast(int i)
         {
             var sk = Get(i);
             if (sk == null || _s.Dead || _s.WeaponKind == null || (!string.IsNullOrEmpty(sk.needWeapon) && sk.needWeapon != _s.WeaponKind) || !IsUnlocked(i) || Time.time < _readyAt[i]) return false;
-            if (sk.type == "heal" && _s.Hp >= _s.MaxHp) return false;      // 가득 차 있으면 MP 를 쓰지 않는다
+            // 가득 차 있고 주변에 언데드도 없으면 MP 를 쓰지 않는다
+            if (sk.type == "heal" && _s.Hp >= _s.MaxHp && Undead(sk.radius).Count == 0) return false;
             // HP 를 쓰는 스킬로 죽지는 않는다. HP 가 모자라면 MP 도 쓰지 않는다.
             if (_s.Hp <= sk.hpCost || !_s.SpendMp(sk.mpCost)) return false;
             _s.Hp -= sk.hpCost;
@@ -72,7 +78,7 @@ namespace Fantasy.Player
             if (stab) GetComponent<HumanoidModel>()?.PlayStab(sk.shots);
             else GetComponent<HumanoidModel>()?.PlayAttack();
             Color col = Fx.Parse(sk.fxColor);
-            int dmg = Damage(i, sk);
+            Blow dmg = Damage(i, sk);
 
             if (sk.type == "buff")
             {
@@ -81,8 +87,16 @@ namespace Fantasy.Player
             }
             else if (sk.type == "heal")
             {
-                _s.Heal(Mathf.RoundToInt(_s.MaxHp * _s.SkillPower(i)));
+                // 대상은 자신과 주변의 언데드(가까운 순, 합쳐 6까지). 대상이 많을수록 하나당 양이 줄어든다.
+                var undead = Undead(sk.radius);
+                var heal = _s.HealBlow(1 + undead.Count, _s.SkillPower(i));
+                _s.Heal(Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(heal.min, heal.max, CombatRules.Roll()))));
                 SkillFx.Heal(transform, col);
+                foreach (var e in undead)
+                {
+                    Fx.Burst(e.transform.position + Vector3.up * 0.3f, col, 1.4f);
+                    e.Hit(heal, _s);
+                }
             }
             else if (sk.type == "debuff")
             {
@@ -118,13 +132,14 @@ namespace Fantasy.Player
                 for (int n = 0; n < Mathf.Max(1, sk.shots); n++)
                 {
                     // 발마다 피해를 따로 굴린다.
-                    int each = n == 0 ? dmg : Damage(i, sk);
+                    Blow each = n == 0 ? dmg : Damage(i, sk);
                     var shot = Projectile.Spawn(muzzle - transform.forward * (gap * n), transform.forward,
                         sk.range + gap * n, each, _s, col, sk.pierce, shape);
                     shot.Line = n;
                     shot.Volley = volley;
                     shot.Dress(sk.fx);
-                    if (!string.IsNullOrEmpty(sk.effect)) shot.OnHit = (e, dealt) => OnShotHit(sk, col, each, e, dealt);
+                    Blow around = sk.directPower > 0f ? Damage(sk, _s.SkillPower(i)) : each;     // 주변 대상의 피해
+                    if (!string.IsNullOrEmpty(sk.effect)) shot.OnHit = (e, dealt) => OnShotHit(sk, col, around, e, dealt);
                 }
             }
             return true;
@@ -144,8 +159,16 @@ namespace Fantasy.Player
             return list;
         }
 
+        /// <summary>힐이 닿는 언데드. 자신까지 6 대상이므로 가까운 5마리까지다.</summary>
+        System.Collections.Generic.List<Enemy> Undead(float radius)
+        {
+            var list = InRadius(radius).FindAll(e => e.undead);
+            if (list.Count > 5) list.RemoveRange(5, list.Count - 5);
+            return list;
+        }
+
         /// <summary>추가 효과가 있는 투사체가 target 에 dealt 만큼 피해를 줬을 때.</summary>
-        void OnShotHit(SkillData sk, Color col, int dmg, Enemy target, int dealt)
+        void OnShotHit(SkillData sk, Color col, Blow dmg, Enemy target, int dealt)
         {
             switch (sk.effect)
             {
@@ -160,7 +183,7 @@ namespace Fantasy.Player
         }
 
         /// <summary>전방 부채꼴의 적을 가까운 것부터 maxTargets 마리까지 친다. 한 마리마다 피해를 따로 굴린다.</summary>
-        void Melee(SkillData sk, Color col, int dmg, int slot)
+        void Melee(SkillData sk, Color col, Blow dmg, int slot)
         {
             float halfH = _s.Class.attack.hitHeight * 0.5f;
             bool stab = sk.shape == "stab";
@@ -183,7 +206,7 @@ namespace Fantasy.Player
         }
 
         /// <summary>팔이 뻗는 순간마다 한 번씩 찌른다. 피해 숫자는 한 줄씩 위에 쌓인다.</summary>
-        IEnumerator Stabs(SkillData sk, Color col, int dmg, int slot, Enemy target)
+        IEnumerator Stabs(SkillData sk, Color col, Blow dmg, int slot, Enemy target)
         {
             float waited = 0f;
             for (int h = 0; h < Mathf.Max(1, sk.shots); h++)

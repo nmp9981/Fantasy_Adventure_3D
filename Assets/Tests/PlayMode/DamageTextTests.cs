@@ -87,6 +87,7 @@ namespace Fantasy.Tests
             var player = MakePlayer();
             var e = MakeEnemy();
             yield return null;
+            e.evasion = 100f;                               // 명중률이 모자라게
             CombatRules.Roll = () => 0f;
             e.Hit(100, player);
             Assert.AreEqual(DamageKind.MissAttack, Only().Kind);

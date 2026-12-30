@@ -100,7 +100,7 @@ namespace Fantasy.Tests
 
             CombatRules.Roll = () => 0.9f;          // 빗나감·치명타 없음, 메소(65%) 없음
             red.Hit(10, stats);
-            Assert.AreEqual(red.maxHp - 7, red.Hp, "물리 방어력 3 만큼 줄어야 한다");
+            Assert.AreEqual(red.maxHp - 8, red.Hp, "10 × (1 - 0.01×D) - 방어력 3 × 0.5~0.6");
 
             int before = MesoDrop.All.Count;
             red.Hit(1000, stats);

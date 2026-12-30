@@ -40,7 +40,8 @@ namespace Fantasy.Tests
             var shots = Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None);
             Assert.AreEqual(2, shots.Length, "표창 두 개");
             Assert.IsTrue(shots.All(p => p.transform.Find("Blade_Up") != null), "표창 모양");
-            int total = shots.Sum(p => p.Damage);
+            // 방어 0, 같은 레벨 이하: 굴림값 0.99 로 최소~최대 사이를 고른다.
+            int total = shots.Sum(p => Mathf.RoundToInt(Mathf.Lerp(p.Damage.min, p.Damage.max, 0.99f) * p.Damage.percent));
 
             yield return new WaitForSeconds(0.45f);
             CombatRules.Roll = roll;

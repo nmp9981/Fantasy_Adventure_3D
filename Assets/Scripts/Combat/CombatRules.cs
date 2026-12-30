@@ -6,13 +6,20 @@ namespace Fantasy.Combat
     /// <summary>명중·치명타 판정. 확률은 Resources/Game/combat.json 에서 읽는다.</summary>
     public static class CombatRules
     {
+        /// <summary>무기 상수. min 과 max 가 다르면 모션(찌르기·베기)에 따라 하나를 쓴다. 창은 찌를 때 max 다.</summary>
+        [Serializable]
+        public class Weapon { public string kind; public float min, max; public bool stabUsesMax; }
+
+        /// <summary>kind 무기의 상수.</summary>
+        public static Weapon Constants(string kind) =>
+            Array.Find(Values.weapons, w => w.kind == kind) ?? new Weapon { kind = kind, min = 1f, max = 1f };
+
         /// <summary>combat.json 의 값.</summary>
         [Serializable]
         public class Data
         {
             public float critChance = 0.2f;
             public float critMultiplier = 1.5f;
-            public float attackMissChance = 0.05f;
             public float enemyMissChance = 0.1f;
             /// <summary>투사체 판정의 가로 반지름(m). 세로는 이 값의 1.5배.</summary>
             public float projectileRadius = 1.5f;
@@ -32,8 +39,14 @@ namespace Fantasy.Combat
             public float unarmedPower = 0.5f;
             /// <summary>단검의 근접 사거리(m). 단검을 든 도적은 던지지 않고 벤다.</summary>
             public float daggerRange = 2.2f;
-            /// <summary>아대의 무기 상수. 스탯 공격력의 LUK 에 상수/10 을 곱한다.</summary>
-            public float clawConstant = 36f;
+            /// <summary>무기별 상수(주스탯에 곱한다). 목록에 없는 무기는 1.</summary>
+            public Weapon[] weapons = new Weapon[0];
+            /// <summary>2차 마스터리를 찍지 않은 숙련도.</summary>
+            public float mastery = 0.1f;
+            /// <summary>마법의 스킬 공격력 = 스킬 퍼데미지(1.0 = 100%) × 이 값.</summary>
+            public float magicSkillBase = 22f;
+            /// <summary>찌르기·베기가 갈리는 무기가 기본 공격에서 찌를 확률.</summary>
+            public float stabChance = 0.5f;
             /// <summary>표창의 공격력.</summary>
             public int shurikenAttack = 15;
             /// <summary>럭키세븐 최소·최대 피해의 LUK 배율.</summary>

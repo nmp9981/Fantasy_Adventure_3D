@@ -20,6 +20,8 @@ namespace Fantasy.Data
         public int speed;
         /// <summary>회피율(%). 플레이어 공격의 빗나감 확률에 더한다.</summary>
         public float evasion;
+        /// <summary>언데드는 힐에 피해를 입는다.</summary>
+        public bool undead;
         /// <summary>떨어뜨리는 메소의 가운데 값과 확률.</summary>
         public int meso;
         public float mesoChance = 1f;

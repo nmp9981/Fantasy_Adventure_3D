@@ -19,8 +19,10 @@ namespace Fantasy.Combat
         public int defense, magicDefense;
         /// <summary>한 번의 피해가 이 값 이상이면 밀려난다.</summary>
         public int knockbackDamage;
-        /// <summary>회피율(%).</summary>
+        /// <summary>회피율.</summary>
         public float evasion;
+        /// <summary>언데드는 힐에 피해를 입는다.</summary>
+        public bool undead;
         /// <summary>쓰러질 때 물약을 떨어뜨릴 확률과 그 종류(items.json 의 id). 종류가 없으면 떨어뜨리지 않는다.</summary>
         public float potionChance;
         public string[] potions;
@@ -45,7 +47,7 @@ namespace Fantasy.Combat
         {
             kind = m.kind; level = m.level; maxHp = m.hp; mp = m.mp; expReward = m.exp;
             touchDamage = m.attack; defense = m.defense; magicDefense = m.magicDefense;
-            knockbackDamage = m.knockback; evasion = m.evasion;
+            knockbackDamage = m.knockback; evasion = m.evasion; undead = m.undead;
             speed = db.WorldSpeed(m, playerSpeed);
             mesoMin = db.MesoMin(m); mesoMax = db.MesoMax(m); mesoChance = m.mesoChance;
             attackRange = Mathf.Max(attackRange, db.WorldHeight(m) * 0.5f + 0.8f);
@@ -182,21 +184,23 @@ namespace Fantasy.Combat
             return best;
         }
 
-        /// <summary>플레이어의 공격 한 번. 빗나감과 치명타를 판정한 뒤 피해를 준다.</summary>
-        public void Hit(int damage, PlayerStats by, int line = 0)
+        /// <summary>플레이어의 공격 한 번. 명중·치명타를 판정하고 방어력을 적용해 피해를 준다. int 를 넘기면 그 크기의 물리 공격이다.</summary>
+        public void Hit(Blow blow, PlayerStats by, int line = 0)
         {
             if (Dead) return;
             var rules = CombatRules.Values;
-            if (CombatRules.Chance(rules.attackMissChance + evasion / 100f))
+            bool known = by != null && by.Ready;
+            int gap = known ? DamageFormula.LevelGap(level, by.Level) : 0;
+            float hit = known ? DamageFormula.HitChance(by.Accuracy, DamageFormula.RequiredAccuracy(gap, evasion)) : 1f;
+            if (CombatRules.Chance(1f - hit))
             {
                 DamageText.ShowMiss(TextPosition + Vector3.up * (LineHeight * line), DamageKind.MissAttack);
                 return;
             }
             bool crit = CombatRules.Chance(rules.critChance);
-            int raw = crit ? Mathf.RoundToInt(damage * rules.critMultiplier) : damage;
-            // 마법사의 공격은 마법 방어력으로, 나머지는 물리 방어력으로 줄인다.
-            int guard = by != null && by.Ready && by.Class.id == "mage" ? magicDefense : defense;
-            TakeDamage(Mathf.Max(1, raw - guard), by, crit, line);
+            float dealt = DamageFormula.Damage(blow, gap, defense, magicDefense, CombatRules.Roll());
+            if (crit) dealt *= DamageFormula.CritFactor(blow, known ? by.CritDamage : rules.critMultiplier);
+            TakeDamage(Mathf.Max(1, Mathf.RoundToInt(dealt)), by, crit, line);
         }
 
         Vector3 TextPosition => transform.position + Vector3.up * (Radius + 0.8f);

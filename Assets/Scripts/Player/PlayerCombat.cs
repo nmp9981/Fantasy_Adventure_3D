@@ -38,11 +38,15 @@ namespace Fantasy.Player
                 if (f.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(f);
             }
 
-            GetComponent<HumanoidModel>()?.PlayAttack();
-            Color col = Fx.Parse(a.fxColor);
             string weapon = _s.WeaponKind;
-            if (weapon == null) { Strike(CombatRules.Values.unarmedRange, a.hitHeight, col); return true; }
-            if (weapon == "dagger") { Strike(CombatRules.Values.daggerRange, a.hitHeight, col); return true; }
+            // 도끼·둔기·폴암·창은 찌르기와 베기의 무기 상수가 다르다.
+            var constants = CombatRules.Constants(weapon);
+            bool stab = constants.min != constants.max && Random.value < CombatRules.Values.stabChance;
+            if (stab) GetComponent<HumanoidModel>()?.PlayStab(1);
+            else GetComponent<HumanoidModel>()?.PlayAttack();
+            Color col = Fx.Parse(a.fxColor);
+            if (weapon == null) { Strike(CombatRules.Values.unarmedRange, a.hitHeight, col, stab); return true; }
+            if (weapon == "dagger") { Strike(CombatRules.Values.daggerRange, a.hitHeight, col, stab); return true; }
             if (a.closeRange > 0f && SwingAtClose(a, col)) { GetComponent<HumanoidModel>()?.PlaySwing(); return true; }   // 붙은 적은 던지지 않고 휘둘러 친다
             if (a.ranged)
             {
@@ -51,14 +55,14 @@ namespace Fantasy.Player
                 var shape = weapon == "bow" || weapon == "crossbow" ? Projectile.Shape.Arrow : weapon == "claw" ? Projectile.Shape.Shuriken : Projectile.Shape.Orb;
                 if (shape == Projectile.Shape.Orb) Fx.Burst(muzzle, col, 1.2f);
                 else muzzle += Vector3.up * 0.2f;
-                Projectile.Spawn(muzzle, transform.forward, a.range, _s.AttackDamage(), _s, col, false, shape);
+                Projectile.Spawn(muzzle, transform.forward, a.range, _s.MakeBlow(), _s, col, false, shape);
             }
-            else Strike(a.range, a.hitHeight, col);
+            else Strike(a.range, a.hitHeight, col, stab);
             return true;
         }
 
         /// <summary>전방 부채꼴에서 가장 가까운 적 하나를 친다.</summary>
-        void Strike(float range, float hitHeight, Color col)
+        void Strike(float range, float hitHeight, Color col, bool stab)
         {
             Fx.Slash(transform.position, transform.forward, range, hitHeight, col);
             var target = Enemy.Nearest(transform.position, e =>
@@ -67,7 +71,7 @@ namespace Fantasy.Player
                 float dy = to.y; to.y = 0;
                 return Mathf.Abs(dy) <= hitHeight * 0.5f && to.magnitude <= range && Vector3.Angle(transform.forward, to) <= 70f;
             });
-            if (target != null) target.Hit(_s.AttackDamage(), _s);
+            if (target != null) target.Hit(_s.MakeBlow(1f, stab), _s);
         }
 
         /// <summary>앞쪽에 틈이 closeRange 이하인 적이 있으면 휘둘러 치고 true.</summary>
@@ -86,7 +90,7 @@ namespace Fantasy.Player
             });
             if (target == null) return false;
             Fx.Slash(transform.position, transform.forward, 1.4f, a.hitHeight, col);
-            target.Hit(Mathf.Max(1, Mathf.RoundToInt(_s.AttackDamage() * a.closePower)), _s);
+            target.Hit(_s.MakeBlow(a.closePower), _s);
             return true;
         }
     }

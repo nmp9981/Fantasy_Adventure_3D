@@ -101,10 +101,11 @@ namespace Fantasy.Player
         public int MagicDefense => (Ready ? Stats.intel : 0) + Sum(i => i.magicDefense) + Buff(p => p.magicDefense);
         /// <summary>마력: INT + 장비 마력.</summary>
         public int MagicPower => Stats.intel + EquipMagicAttack + Buff(p => p.magicAttack);
-        /// <summary>명중률: (8×DEX + 5×LUK) / 10.</summary>
-        public float Accuracy => (8 * Stats.dex + 5 * Stats.luk) / 10f + Sum(i => i.accuracy) + Buff(p => p.accuracy);
-        /// <summary>회피율: 5×LUK / 10.</summary>
-        public float Evasion => 5 * Stats.luk / 10f + Sum(i => i.evasion) + Buff(p => p.evasion);
+        /// <summary>명중률: 궁수·도적은 DEX×0.6 + LUK×0.3, 그 밖은 DEX×0.8 + LUK×0.5. 여기에 장비·버프 명중률.</summary>
+        public float Accuracy => (Class != null && (Class.attack.mainStat == "dex" || Class.attack.mainStat == "luk")
+            ? 0.6f * Stats.dex + 0.3f * Stats.luk : 0.8f * Stats.dex + 0.5f * Stats.luk) + Sum(i => i.accuracy) + Buff(p => p.accuracy);
+        /// <summary>회피율: DEX×0.25 + LUK×0.5. 여기에 장비·버프 회피율.</summary>
+        public float Evasion => 0.25f * Stats.dex + 0.5f * Stats.luk + Sum(i => i.evasion) + Buff(p => p.evasion);
         /// <summary>손재주: 네 능력치 합 / 4.</summary>
         public int Handicraft => (Stats.str + Stats.dex + Stats.intel + Stats.luk) / 4;
         /// <summary>총 공격력: 장비(무기·장갑) 공격력에, 아대를 끼면 표창 공격력을 더한다.</summary>
@@ -124,9 +125,6 @@ namespace Fantasy.Player
 
         /// <summary>표창 공격력. 가진 표창이 없어도 기본 표창(combat.json 의 shurikenAttack)은 던진다.</summary>
         public int StarAttack => Mathf.Max(Fantasy.Combat.CombatRules.Values.shurikenAttack, Star?.attack ?? 0);
-        /// <summary>아대의 스탯 공격력: (LUK × 무기 상수 / 10 + DEX + STR) × 총 공격력 / 100.</summary>
-        public float ClawStatAttack =>
-            (Stats.luk * Fantasy.Combat.CombatRules.Values.clawConstant / 10f + Stats.dex + Stats.str) * TotalAttack / 100f;
         public int EquipAttack => Sum(i => i.attack);
         public int EquipMagicAttack => Sum(i => i.magicAttack);
 
@@ -802,10 +800,75 @@ namespace Fantasy.Player
             cc.enabled = false; transform.position = new Vector3(0, 1.1f, 0); cc.enabled = true;
         }
 
-        public int AttackDamage() => DamageAt(Random.Range(0.9f, 1.1f));
+        /// <summary>크리티컬 퍼뎀(1.5 = 150%). 아대를 낀 어쌔신은 직업 값(200%)을 쓴다.</summary>
+        public float CritDamage => Job != null && Job.critDamage > 0f && WeaponKind == "claw"
+            ? Job.critDamage : Fantasy.Combat.CombatRules.Values.critMultiplier;
 
-        /// <summary>기본 공격 한 번의 피해 범위(치명타 제외).</summary>
-        public void AttackRange(out int min, out int max) { min = DamageAt(0.9f); max = DamageAt(1.1f); }
+        /// <summary>자신을 포함해 targets 명에게 거는 percent 짜리 힐 한 번. 회복량과 언데드 피해가 같은 식이다.</summary>
+        public Fantasy.Combat.Blow HealBlow(int targets, float percent) => new Fantasy.Combat.Blow(
+            Fantasy.Combat.DamageFormula.HealMin(Stats.intel, Stats.luk, MagicPower, targets, percent),
+            Fantasy.Combat.DamageFormula.HealMax(Stats.intel, Stats.luk, MagicPower, targets, percent), 1f, true, percent);
+
+        /// <summary>마력으로 때리는 직업인가.</summary>
+        public bool UsesMagic => Class.attack.mainStat == "intel";
+
+        // 부스탯: 주스탯이 STR 이면 DEX, DEX 면 STR, LUK(도적의 단검·아대)이면 STR 과 DEX.
+        float SubStat => Class.attack.mainStat == "dex" ? Stats.str : Class.attack.mainStat == "luk" ? Stats.str + Stats.dex : Stats.dex;
+
+        /// <summary>
+        /// 착용 무기의 스탯 공격력. stab 은 찌르기(true)·베기(false)이고, null 이면 능력치창처럼
+        /// 최소에는 최소 상수, 최대에는 최대 상수를 쓴다.
+        /// </summary>
+        public void StatAttack(out float min, out float max, bool? stab = null)
+        {
+            var weapon = Fantasy.Combat.CombatRules.Constants(WeaponKind);
+            float low = weapon.min, high = weapon.max;
+            if (stab.HasValue) low = high = stab.Value == weapon.stabUsesMax ? weapon.max : weapon.min;
+            float main = Class.MainStat(Stats), attack = TotalAttack * (1f + BuffPower("attack"));
+            min = Fantasy.Combat.DamageFormula.StatMin(main, low, Fantasy.Combat.CombatRules.Values.mastery, SubStat, attack);
+            max = Fantasy.Combat.DamageFormula.StatMax(main, high, SubStat, attack);
+        }
+
+        /// <summary>스킬 공격력 skillAttack 인 마법의 데미지 범위(방어 전).</summary>
+        public Fantasy.Combat.Blow MagicBlow(float skillAttack)
+        {
+            float magic = MagicPower, scale = 1f + BuffPower("attack");
+            return new Fantasy.Combat.Blow(
+                Fantasy.Combat.DamageFormula.MagicMin(magic, Stats.intel, Fantasy.Combat.CombatRules.Values.mastery, skillAttack) * scale,
+                Fantasy.Combat.DamageFormula.MagicMax(magic, Stats.intel, skillAttack) * scale, 1f, true,
+                skillAttack / Fantasy.Combat.CombatRules.Values.magicSkillBase);
+        }
+
+        /// <summary>
+        /// percent(1.0 = 100%)짜리 공격 한 번. 마법 직업은 마법 데미지 식, 나머지는 스탯 공격력 식이다.
+        /// 무기를 벗으면 주 능력치에 주먹 위력을 곱한다.
+        /// </summary>
+        public Fantasy.Combat.Blow MakeBlow(float percent = 1f, bool? stab = false)
+        {
+            var rules = Fantasy.Combat.CombatRules.Values;
+            if (WeaponKind == null)
+            {
+                float fist = Class.MainStat(Stats) * rules.unarmedPower;
+                return new Fantasy.Combat.Blow(fist * 0.9f, fist * 1.1f, percent);
+            }
+            if (UsesMagic) return MagicBlow(percent * rules.magicSkillBase);
+            StatAttack(out float min, out float max, stab);
+            return new Fantasy.Combat.Blow(min, max, percent);
+        }
+
+        /// <summary>럭키세븐 표창 한 발. 방어력을 먼저 빼고 스킬 퍼데미지를 곱한다.</summary>
+        public Fantasy.Combat.Blow LuckyBlow(float percent)
+        {
+            LuckyRange(1f, out float min, out float max);
+            return new Fantasy.Combat.Blow(min, max, percent);
+        }
+
+        /// <summary>기본 공격 한 번의 피해 범위(방어·치명타 제외).</summary>
+        public void AttackRange(out int min, out int max)
+        {
+            var blow = MakeBlow(1f, null);
+            min = Mathf.Max(1, Mathf.RoundToInt(blow.min)); max = Mathf.Max(1, Mathf.RoundToInt(blow.max));
+        }
 
         /// <summary>
         /// 럭키세븐 표창 한 발의 피해 범위: (2.5 ~ 5.0 × LUK × 총 공격력 × 스킬 퍼데미지) / 100.
@@ -824,15 +887,5 @@ namespace Fantasy.Player
             return Mathf.Max(1, Mathf.RoundToInt(Random.Range(min, max)));
         }
 
-        // 아대는 스탯 공격력 식을 쓴다. 그 밖의 무기는 아래 방식이다.
-        // 마법 직업은 장비의 마력을, 나머지는 공격력을 주 능력치에 더한다. 무기가 없으면 주먹 위력만 쓴다.
-        int DamageAt(float roll)
-        {
-            roll *= 1f + BuffPower("attack");
-            if (WeaponKind == "claw") return Mathf.Max(1, Mathf.RoundToInt(ClawStatAttack * roll));
-            int bonus = Class.attack.mainStat == "intel" ? EquipMagicAttack + Buff(p => p.magicAttack) : EquipAttack + Buff(p => p.attack);
-            float power = WeaponKind != null ? Class.attack.power : Fantasy.Combat.CombatRules.Values.unarmedPower;
-            return Mathf.Max(1, Mathf.RoundToInt((Class.MainStat(Stats) + bonus) * power * roll));
-        }
     }
 }

@@ -79,7 +79,8 @@ namespace Fantasy.Tests
             Assert.AreEqual(mp, _stats.Mp);
             _stats.Hp = 1;
             Assert.IsTrue(skills.TryCast(3));
-            Assert.AreEqual(1 + Mathf.RoundToInt(_stats.MaxHp * 0.3f), _stats.Hp);
+            var heal = _stats.HealBlow(1, skills.Get(3).power);
+            Assert.That(_stats.Hp, Is.InRange(1 + Mathf.Max(1, Mathf.FloorToInt(heal.min)), 1 + Mathf.CeilToInt(heal.max)), "INT·LUK·마력으로 정한 만큼 회복한다");
         }
 
         [UnityTest]

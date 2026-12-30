@@ -94,7 +94,7 @@
           "id": "cleric",
           "name": "클레릭", "skills": [
           {"id": "holy_arrow", "name": "홀리 애로우", "desc": "성스러운 화살 하나를 날린다.", "key": "C", "unlockLevel": 8, "mpCost": 14, "cooldown": 0.2, "type": "shot", "power": 1.8, "radius": 0, "range": 14, "pierce": false, "fxColor": "#fff2b0", "shape": "arrow", "fx": "holy"},
-          {"id": "heal", "name": "힐", "desc": "HP를 회복한다.", "key": "V", "unlockLevel": 8, "mpCost": 18, "cooldown": 1, "type": "heal", "power": 0.3, "radius": 0, "range": 0, "pierce": false, "fxColor": "#8effa8"}]
+          {"id": "heal", "name": "힐", "desc": "HP를 회복하고, 주변의 언데드에게는 피해를 준다.", "key": "V", "unlockLevel": 8, "mpCost": 18, "cooldown": 1, "type": "heal", "power": 1.5, "radius": 6, "range": 0, "pierce": false, "fxColor": "#8effa8"}]
         }
       ],
       "attack": {
@@ -132,7 +132,7 @@
         {
           "id": "hunter",
           "name": "헌터", "skills": [
-          {"id": "arrow_bomb", "name": "애로우 봄", "desc": "터지는 화살을 쏜다. 맞은 적과 그 주변까지 최대 6마리.", "key": "C", "unlockLevel": 8, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.3, "radius": 2.5, "range": 16, "pierce": false, "fxColor": "#ffa03c", "shape": "arrow", "effect": "splash", "maxTargets": 6, "fx": "bomb"},
+          {"id": "arrow_bomb", "name": "애로우 봄", "desc": "터지는 화살을 쏜다. 맞은 적과 그 주변까지 최대 6마리.", "key": "C", "unlockLevel": 8, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.3, "radius": 2.5, "range": 16, "pierce": false, "fxColor": "#ffa03c", "shape": "arrow", "effect": "splash", "directPower": 0.5, "critMultiplies": true, "maxTargets": 6, "fx": "bomb"},
           {"id": "bow_booster", "name": "보우 부스터", "desc": "한동안 활을 더 빠르게 쏜다.", "key": "V", "unlockLevel": 8, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#d4ff6a", "buff": "booster", "seconds": 60}]
         },
         {
@@ -181,7 +181,7 @@
           {"id": "haste", "name": "헤이스트", "desc": "한동안 더 빠르게 움직인다.", "key": "V", "unlockLevel": 8, "mpCost": 12, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#b8ffcf", "buff": "speed", "seconds": 60}]
         },
         {
-          "id": "assassin",
+          "id": "assassin", "critDamage": 2.0,
           "name": "어쌔신", "skills": [
           {"id": "drain", "name": "드레인", "desc": "표창을 던져 준 피해의 일부만큼 HP를 흡수한다. 아대가 있어야 한다.", "key": "C", "unlockLevel": 8, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.8, "radius": 0, "range": 12, "pierce": false, "fxColor": "#d86bff", "shape": "shuriken", "needWeapon": "claw", "effect": "leech", "fx": "drain"},
           {"id": "haste", "name": "헤이스트", "desc": "한동안 더 빠르게 움직인다.", "key": "V", "unlockLevel": 8, "mpCost": 12, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#b8ffcf", "buff": "speed", "seconds": 60}]

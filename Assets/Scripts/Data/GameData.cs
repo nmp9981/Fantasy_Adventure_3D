@@ -13,6 +13,8 @@ namespace Fantasy.Data
     [Serializable]
     public class JobData
     {
+        /// <summary>아대를 낀 이 직업의 크리티컬 퍼뎀(2.0 = 200%). 0 이면 기본값.</summary>
+        public float critDamage;
         public string id;
         public string name;
         /// <summary>2차 전직으로 얻는 스킬. 1차 스킬 뒤 칸(C, V)에 붙는다.</summary>
@@ -76,9 +78,9 @@ namespace Fantasy.Data
         {
             string value = $"{power * 100f:0}";
             string time = withTime && seconds > 0f ? $", {seconds:0}초" : "";
-            if (type == "heal") return $"HP {value}% 회복";
+            if (type == "heal") return $"회복·언데드 피해 {value}%";
             if (type == "debuff") return $"적 공격력 -{value}%{time}";
-            if (type != "buff") return $"데미지 {value}%";
+            if (type != "buff") return directPower > 0f ? $"대상 {directPower * 100f:0}%, 주변 {value}%" : $"데미지 {value}%";
             switch (buff)
             {
                 case "attack": return $"공격력 +{value}%{time}";
@@ -98,6 +100,10 @@ namespace Fantasy.Data
         public string needWeapon = "";
         /// <summary>"lucky" 면 럭키세븐 피해 식을 쓰고 power 를 퍼데미지로 본다. 비우면 기본 공격 피해 × power.</summary>
         public string formula = "";
+        /// <summary>맞은 대상에게만 쓰는 퍼뎀(애로우 봄 50%). 0 이면 power 를 그대로 쓴다.</summary>
+        public float directPower;
+        /// <summary>크리티컬 퍼뎀을 더하지 않고 곱한다.</summary>
+        public bool critMultiplies;
         public string fxColor = "#ffffff";
         /// <summary>SkillFx 의 이펙트 이름: fire, poison, ice, holy, bomb, iron, drain. 비우면 기본 이펙트.</summary>
         public string fx = "";
