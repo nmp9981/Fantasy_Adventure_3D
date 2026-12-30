@@ -44,6 +44,7 @@ namespace Fantasy.World
             MapBuilder.Build(data, Root, Resources.Load<Material>("Maps/ToonBase"), Resources.Load<Material>("Maps/FxBase"));
             ApplyAtmosphere(data.theme);
             Current = data; CurrentId = id;
+            Bgm.PlayFor(id);
 
             var player = FindFirstObjectByType<PlayerStats>();
             if (player != null)
