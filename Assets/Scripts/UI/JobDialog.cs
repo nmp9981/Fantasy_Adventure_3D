@@ -31,7 +31,9 @@ namespace Fantasy.UI
             _player = player;
             if (!player.CanAdvance) return;
             if (player.Tier == 0)
-                _choices.AddRange(player.Db.classes.FindAll(c => c.id != player.Db.startClass).ConvertAll(c => new Choice(c.id, c.name)));
+                _choices.AddRange(player.Db.classes
+                    .FindAll(c => c.id != player.Db.startClass && player.Level >= player.Db.FirstJobLevel(c))
+                    .ConvertAll(c => new Choice(c.id, c.name)));
             else
                 _choices.AddRange(player.Class.jobs.ConvertAll(j => new Choice(j.id, j.name)));
         }
@@ -43,7 +45,7 @@ namespace Fantasy.UI
             {
                 if (Picked != null) return $"'{Picked.Value.Name}'의 길을 걷겠느냐?";
                 if (_choices.Count > 0) return _player.Tier == 0 ? "어떤 길을 걷고 싶으냐?" : "이제 더 깊은 길을 골라라.";
-                if (_player.Tier == 0) return $"Lv.{_player.Db.firstJobLevel} 이 되면 다시 찾아오너라.";
+                if (_player.Tier == 0) return $"Lv.{_player.Db.firstJobLevel}(매지션은 Lv.{_player.Db.LowestFirstJobLevel})에 다시 오너라.";
                 if (_player.Tier == 1) return $"Lv.{_player.Db.secondJobLevel} 이 되면 다시 찾아오너라.";
                 return "지금은 더 가르칠 것이 없다.";
             }

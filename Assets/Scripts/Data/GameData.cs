@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace Fantasy.Data
@@ -115,6 +116,8 @@ namespace Fantasy.Data
         public string id;
         public string name;
         public WeaponData weapon;
+        /// <summary>이 직업으로 1차 전직하는 레벨. 0 이면 ClassDatabase.firstJobLevel.</summary>
+        public int firstJobLevel;
         /// <summary>자동배분이 포인트를 넣는 순서("STR", "DEX", "INT", "LUK"). 끝까지 가면 처음부터 반복한다.</summary>
         public List<string> autoAp;
         public AttackData attack;
@@ -154,7 +157,11 @@ namespace Fantasy.Data
         /// <summary>캐릭터를 만들면 갖는 직업과 시작하는 맵.</summary>
         public string startClass = "beginner", startMap = "lith";
         /// <summary>1차·2차 전직을 할 수 있는 레벨.</summary>
-        public int firstJobLevel = 3, secondJobLevel = 8;
+        public int firstJobLevel = 10, secondJobLevel = 30;
+        /// <summary>c 직업으로 1차 전직할 수 있는 레벨.</summary>
+        public int FirstJobLevel(ClassData c) => c.firstJobLevel > 0 ? c.firstJobLevel : firstJobLevel;
+        /// <summary>어느 직업으로든 1차 전직을 할 수 있게 되는 가장 낮은 레벨.</summary>
+        public int LowestFirstJobLevel => classes.FindAll(c => c.id != startClass).ConvertAll(FirstJobLevel).Min();
         /// <summary>레벨이 1 오를 때마다 받는 능력치 포인트.</summary>
         public int apPerLevel = 5;
         /// <summary>레벨이 1 오를 때마다 받는 스킬 포인트.</summary>

@@ -2,8 +2,8 @@
   "maxLevel": 100,
   "startClass": "beginner",
   "startMap": "lith",
-  "firstJobLevel": 3,
-  "secondJobLevel": 8,
+  "firstJobLevel": 10,
+  "secondJobLevel": 30,
   "apPerLevel": 5,
   "skillPointsPerLevel": 3,
   "skillMaxLevel": 20,
@@ -30,20 +30,20 @@
         {
           "id": "fighter",
           "name": "파이터", "skills": [
-          {"id": "rage", "name": "분노", "desc": "분노를 끌어올려 한동안 공격력을 높인다.", "key": "C", "unlockLevel": 8, "mpCost": 16, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#ff5a3c", "buff": "attack", "seconds": 60},
-          {"id": "power_guard", "name": "파워 가드", "desc": "한동안 받는 피해를 줄인다.", "key": "V", "unlockLevel": 8, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#8fd0ff", "buff": "guard", "seconds": 60}]
+          {"id": "rage", "name": "분노", "desc": "분노를 끌어올려 한동안 공격력을 높인다.", "key": "C", "unlockLevel": 30, "mpCost": 16, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#ff5a3c", "buff": "attack", "seconds": 60},
+          {"id": "power_guard", "name": "파워 가드", "desc": "한동안 받는 피해를 줄인다.", "key": "V", "unlockLevel": 30, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#8fd0ff", "buff": "guard", "seconds": 60}]
         },
         {
           "id": "page",
           "name": "페이지", "skills": [
-          {"id": "threaten", "name": "위협", "desc": "주변의 적을 위협해 한동안 공격력을 떨어뜨린다.", "key": "C", "unlockLevel": 8, "mpCost": 12, "cooldown": 1, "type": "debuff", "power": 0.2, "radius": 6, "range": 0, "pierce": false, "fxColor": "#9a7bd8", "seconds": 20},
-          {"id": "power_guard", "name": "파워 가드", "desc": "한동안 받는 피해를 줄인다.", "key": "V", "unlockLevel": 8, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#8fd0ff", "buff": "guard", "seconds": 60}]
+          {"id": "threaten", "name": "위협", "desc": "주변의 적을 위협해 한동안 공격력을 떨어뜨린다.", "key": "C", "unlockLevel": 30, "mpCost": 12, "cooldown": 1, "type": "debuff", "power": 0.2, "radius": 6, "range": 0, "pierce": false, "fxColor": "#9a7bd8", "seconds": 20},
+          {"id": "power_guard", "name": "파워 가드", "desc": "한동안 받는 피해를 줄인다.", "key": "V", "unlockLevel": 30, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#8fd0ff", "buff": "guard", "seconds": 60}]
         },
         {
           "id": "spearman",
           "name": "스피어맨", "skills": [
-          {"id": "hyper_body", "name": "하이퍼 바디", "desc": "한동안 최대 HP와 MP를 늘린다.", "key": "C", "unlockLevel": 8, "mpCost": 20, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#ff9ad0", "buff": "hp", "seconds": 60},
-          {"id": "iron_wall", "name": "아이언 월", "desc": "한동안 방어력을 높인다.", "key": "V", "unlockLevel": 8, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#c9d2dc", "buff": "defense", "seconds": 60}]
+          {"id": "hyper_body", "name": "하이퍼 바디", "desc": "한동안 최대 HP와 MP를 늘린다.", "key": "C", "unlockLevel": 30, "mpCost": 20, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#ff9ad0", "buff": "hp", "seconds": 60},
+          {"id": "iron_wall", "name": "아이언 월", "desc": "한동안 방어력을 높인다.", "key": "V", "unlockLevel": 30, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#c9d2dc", "buff": "defense", "seconds": 60}]
         }
       ],
       "attack": {
@@ -63,6 +63,7 @@
     {
       "id": "mage",
       "name": "매지션",
+      "firstJobLevel": 8,
       "autoAp": [ "INT", "INT", "INT", "INT", "LUK" ],
       "weapon": { "kind": "wand", "name": "우드 완드" },
       "baseStats": {
@@ -81,20 +82,20 @@
         {
           "id": "fire_poison_wizard",
           "name": "위자드(불,독)", "skills": [
-          {"id": "fire_arrow", "name": "파이어 애로우", "desc": "불화살 하나를 날려 강하게 태운다.", "key": "C", "unlockLevel": 8, "mpCost": 16, "cooldown": 0.2, "type": "shot", "power": 2.0, "radius": 0, "range": 14, "pierce": false, "fxColor": "#ff7a2e", "fx": "fire", "shape": "arrow"},
-          {"id": "poison_breath", "name": "포이즌 브레스", "desc": "독 숨결로 적 하나를 맞혀 5초 동안 중독시킨다.", "key": "V", "unlockLevel": 8, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.2, "radius": 0, "range": 12, "pierce": false, "fxColor": "#8fe04a", "effect": "poison", "seconds": 5, "fx": "poison"}]
+          {"id": "fire_arrow", "name": "파이어 애로우", "desc": "불화살 하나를 날려 강하게 태운다.", "key": "C", "unlockLevel": 30, "mpCost": 16, "cooldown": 0.2, "type": "shot", "power": 2.0, "radius": 0, "range": 14, "pierce": false, "fxColor": "#ff7a2e", "fx": "fire", "shape": "arrow"},
+          {"id": "poison_breath", "name": "포이즌 브레스", "desc": "독 숨결로 적 하나를 맞혀 5초 동안 중독시킨다.", "key": "V", "unlockLevel": 30, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.2, "radius": 0, "range": 12, "pierce": false, "fxColor": "#8fe04a", "effect": "poison", "seconds": 5, "fx": "poison"}]
         },
         {
           "id": "ice_lightning_wizard",
           "name": "위자드(냉기,번개)", "skills": [
-          {"id": "cold_beam", "name": "콜드 빔", "desc": "얼음 광선으로 적 하나를 맞혀 잠깐 얼린다.", "key": "C", "unlockLevel": 8, "mpCost": 16, "cooldown": 0.2, "type": "shot", "power": 1.6, "radius": 0, "range": 14, "pierce": false, "fxColor": "#9be8ff", "effect": "freeze", "seconds": 1.5, "fx": "ice"},
-          {"id": "thunder_bolt", "name": "썬더 볼트", "desc": "주변의 적을 최대 6마리까지 벼락으로 친다.", "key": "V", "unlockLevel": 8, "mpCost": 24, "cooldown": 0.6, "type": "burst", "power": 1.2, "radius": 6, "range": 0, "pierce": false, "fxColor": "#ffe95a", "maxTargets": 6, "shape": "bolt"}]
+          {"id": "cold_beam", "name": "콜드 빔", "desc": "얼음 광선으로 적 하나를 맞혀 잠깐 얼린다.", "key": "C", "unlockLevel": 30, "mpCost": 16, "cooldown": 0.2, "type": "shot", "power": 1.6, "radius": 0, "range": 14, "pierce": false, "fxColor": "#9be8ff", "effect": "freeze", "seconds": 1.5, "fx": "ice"},
+          {"id": "thunder_bolt", "name": "썬더 볼트", "desc": "주변의 적을 최대 6마리까지 벼락으로 친다.", "key": "V", "unlockLevel": 30, "mpCost": 24, "cooldown": 0.6, "type": "burst", "power": 1.2, "radius": 6, "range": 0, "pierce": false, "fxColor": "#ffe95a", "maxTargets": 6, "shape": "bolt"}]
         },
         {
           "id": "cleric",
           "name": "클레릭", "skills": [
-          {"id": "holy_arrow", "name": "홀리 애로우", "desc": "성스러운 화살 하나를 날린다.", "key": "C", "unlockLevel": 8, "mpCost": 14, "cooldown": 0.2, "type": "shot", "power": 1.8, "radius": 0, "range": 14, "pierce": false, "fxColor": "#fff2b0", "shape": "arrow", "fx": "holy"},
-          {"id": "heal", "name": "힐", "desc": "HP를 회복하고, 주변의 언데드에게는 피해를 준다.", "key": "V", "unlockLevel": 8, "mpCost": 18, "cooldown": 1, "type": "heal", "power": 1.5, "radius": 6, "range": 0, "pierce": false, "fxColor": "#8effa8"}]
+          {"id": "holy_arrow", "name": "홀리 애로우", "desc": "성스러운 화살 하나를 날린다.", "key": "C", "unlockLevel": 30, "mpCost": 14, "cooldown": 0.2, "type": "shot", "power": 1.8, "radius": 0, "range": 14, "pierce": false, "fxColor": "#fff2b0", "shape": "arrow", "fx": "holy"},
+          {"id": "heal", "name": "힐", "desc": "HP를 회복하고, 주변의 언데드에게는 피해를 준다.", "key": "V", "unlockLevel": 30, "mpCost": 18, "cooldown": 1, "type": "heal", "power": 1.5, "radius": 6, "range": 0, "pierce": false, "fxColor": "#8effa8"}]
         }
       ],
       "attack": {
@@ -132,14 +133,14 @@
         {
           "id": "hunter",
           "name": "헌터", "skills": [
-          {"id": "arrow_bomb", "name": "애로우 봄", "desc": "터지는 화살을 쏜다. 맞은 적과 그 주변까지 최대 6마리.", "key": "C", "unlockLevel": 8, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.3, "radius": 2.5, "range": 16, "pierce": false, "fxColor": "#ffa03c", "shape": "arrow", "effect": "splash", "directPower": 0.5, "critMultiplies": true, "maxTargets": 6, "fx": "bomb"},
-          {"id": "bow_booster", "name": "보우 부스터", "desc": "한동안 활을 더 빠르게 쏜다.", "key": "V", "unlockLevel": 8, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#d4ff6a", "buff": "booster", "seconds": 60}]
+          {"id": "arrow_bomb", "name": "애로우 봄", "desc": "터지는 화살을 쏜다. 맞은 적과 그 주변까지 최대 6마리.", "key": "C", "unlockLevel": 30, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.3, "radius": 2.5, "range": 16, "pierce": false, "fxColor": "#ffa03c", "shape": "arrow", "effect": "splash", "directPower": 0.5, "critMultiplies": true, "maxTargets": 6, "fx": "bomb"},
+          {"id": "bow_booster", "name": "보우 부스터", "desc": "한동안 활을 더 빠르게 쏜다.", "key": "V", "unlockLevel": 30, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#d4ff6a", "buff": "booster", "seconds": 60}]
         },
         {
           "id": "crossbowman",
           "name": "사수", "skills": [
-          {"id": "iron_arrow", "name": "아이언 애로우", "desc": "쇠화살로 일직선의 적을 꿰뚫는다.", "key": "C", "unlockLevel": 8, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.6, "radius": 0, "range": 18, "pierce": true, "fxColor": "#c9d2dc", "shape": "arrow", "fx": "iron"},
-          {"id": "crossbow_booster", "name": "크로스보우 부스터", "desc": "한동안 석궁을 더 빠르게 쏜다.", "key": "V", "unlockLevel": 8, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#d4ff6a", "buff": "booster", "seconds": 60}]
+          {"id": "iron_arrow", "name": "아이언 애로우", "desc": "쇠화살로 일직선의 적을 꿰뚫는다.", "key": "C", "unlockLevel": 30, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.6, "radius": 0, "range": 18, "pierce": true, "fxColor": "#c9d2dc", "shape": "arrow", "fx": "iron"},
+          {"id": "crossbow_booster", "name": "크로스보우 부스터", "desc": "한동안 석궁을 더 빠르게 쏜다.", "key": "V", "unlockLevel": 30, "mpCost": 14, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#d4ff6a", "buff": "booster", "seconds": 60}]
         }
       ],
       "attack": {
@@ -177,14 +178,14 @@
         {
           "id": "bandit",
           "name": "시프", "skills": [
-          {"id": "savage_blow", "name": "새비지 블로우", "desc": "단검으로 앞의 적 하나를 여섯 번 찌른다. 단검이 있어야 한다.", "key": "C", "unlockLevel": 8, "mpCost": 20, "cooldown": 1.1, "type": "melee", "power": 0.45, "radius": 0, "range": 2.6, "pierce": false, "fxColor": "#ff6bd6", "shots": 6, "maxTargets": 1, "shape": "stab", "needWeapon": "dagger"},
-          {"id": "haste", "name": "헤이스트", "desc": "한동안 더 빠르게 움직인다.", "key": "V", "unlockLevel": 8, "mpCost": 12, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#b8ffcf", "buff": "speed", "seconds": 60}]
+          {"id": "savage_blow", "name": "새비지 블로우", "desc": "단검으로 앞의 적 하나를 여섯 번 찌른다. 단검이 있어야 한다.", "key": "C", "unlockLevel": 30, "mpCost": 20, "cooldown": 1.1, "type": "melee", "power": 0.45, "radius": 0, "range": 2.6, "pierce": false, "fxColor": "#ff6bd6", "shots": 6, "maxTargets": 1, "shape": "stab", "needWeapon": "dagger"},
+          {"id": "haste", "name": "헤이스트", "desc": "한동안 더 빠르게 움직인다.", "key": "V", "unlockLevel": 30, "mpCost": 12, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#b8ffcf", "buff": "speed", "seconds": 60}]
         },
         {
           "id": "assassin", "critDamage": 2.0,
           "name": "어쌔신", "skills": [
-          {"id": "drain", "name": "드레인", "desc": "표창을 던져 준 피해의 일부만큼 HP를 흡수한다. 아대가 있어야 한다.", "key": "C", "unlockLevel": 8, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.8, "radius": 0, "range": 12, "pierce": false, "fxColor": "#d86bff", "shape": "shuriken", "needWeapon": "claw", "effect": "leech", "fx": "drain"},
-          {"id": "haste", "name": "헤이스트", "desc": "한동안 더 빠르게 움직인다.", "key": "V", "unlockLevel": 8, "mpCost": 12, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#b8ffcf", "buff": "speed", "seconds": 60}]
+          {"id": "drain", "name": "드레인", "desc": "표창을 던져 준 피해의 일부만큼 HP를 흡수한다. 아대가 있어야 한다.", "key": "C", "unlockLevel": 30, "mpCost": 18, "cooldown": 0.2, "type": "shot", "power": 1.8, "radius": 0, "range": 12, "pierce": false, "fxColor": "#d86bff", "shape": "shuriken", "needWeapon": "claw", "effect": "leech", "fx": "drain"},
+          {"id": "haste", "name": "헤이스트", "desc": "한동안 더 빠르게 움직인다.", "key": "V", "unlockLevel": 30, "mpCost": 12, "cooldown": 1, "type": "buff", "power": 0.2, "radius": 0, "range": 0, "pierce": false, "fxColor": "#b8ffcf", "buff": "speed", "seconds": 60}]
         }
       ],
       "attack": {

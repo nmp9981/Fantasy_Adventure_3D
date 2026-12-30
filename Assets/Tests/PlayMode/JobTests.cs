@@ -33,20 +33,22 @@ namespace Fantasy.Tests
         }
 
         [Test]
-        public void Beginner_HasNoSkills_AndCannotAdvanceBeforeLv3()
+        public void Beginner_HasNoSkills_AndCannotAdvanceBeforeItsLevel()
         {
             Assert.AreEqual("초보자", _s.JobName);
             Assert.AreEqual(0, _s.Class.skills.Count);
             Assert.AreEqual("sword1h", _s.WeaponKind);
-            _s.Level = 2;
+            _s.Level = 7;
             Assert.IsFalse(_s.CanAdvance);
-            Assert.IsFalse(_s.AdvanceFirst("warrior"));
+            Assert.IsFalse(_s.AdvanceFirst("mage"));
+            _s.Level = 9;
+            foreach (var id in new[] { "warrior", "archer", "thief" }) Assert.IsFalse(_s.AdvanceFirst(id), id);
         }
 
         [Test]
         public void FirstAndSecondJob_ChangeNameWeaponAndSave()
         {
-            _s.Level = 3;
+            _s.Level = 8;
             Assert.IsTrue(_s.AddStat("STR"));
             Assert.IsFalse(_s.AdvanceSecond("fighter"), "1차 전직이 먼저");
             Assert.IsTrue(_s.AdvanceFirst("mage"));
@@ -54,14 +56,14 @@ namespace Fantasy.Tests
             Assert.AreEqual("wand", _s.WeaponKind);
             Assert.AreEqual(2, _s.Skills.Count);
             Assert.AreEqual(0, _s.AbilityPoints, "남는 포인트는 모두 주스탯에 들어간다");
-            // Lv.3: 시작 합 25 + 포인트 10 = 35. 주 INT 19, 부 LUK 8, 나머지 4.
-            CollectionAssert.AreEqual(new[] { 4, 4, 19, 8 }, new[] { _s.Stats.str, _s.Stats.dex, _s.Stats.intel, _s.Stats.luk });
+            // Lv.8: 시작 합 25 + 포인트 35 = 60. 주 INT 44, 부 LUK 8, 나머지 4.
+            CollectionAssert.AreEqual(new[] { 4, 4, 44, 8 }, new[] { _s.Stats.str, _s.Stats.dex, _s.Stats.intel, _s.Stats.luk });
             Assert.IsFalse(_s.Bag.Count > 0 && _s.Bag[0].classId == "beginner");
             Assert.IsFalse(_s.AdvanceFirst("thief"), "1차 직업은 바꿀 수 없다");
 
-            _s.Level = 7;
+            _s.Level = 29;
             Assert.IsFalse(_s.AdvanceSecond("cleric"));
-            _s.Level = 8;
+            _s.Level = 30;
             Assert.IsFalse(_s.AdvanceSecond("fighter"), "다른 직업의 세부 직업은 고를 수 없다");
             Assert.IsTrue(_s.AdvanceSecond("cleric"));
             Assert.AreEqual("클레릭", _s.JobName);
@@ -120,10 +122,17 @@ namespace Fantasy.Tests
 
             var early = new JobDialog(master, _s);
             Assert.AreEqual(0, early.Choices.Count);
-            StringAssert.Contains("Lv.3", early.Words);
+            StringAssert.Contains("Lv.10", early.Words);
+            StringAssert.Contains("Lv.8", early.Words);
             early.Close();
 
-            _s.Level = 3;
+            _s.Level = 8;
+            var magicOnly = new JobDialog(master, _s);
+            Assert.AreEqual(1, magicOnly.Choices.Count);
+            Assert.AreEqual("mage", magicOnly.Choices[0].Id);
+            magicOnly.Close();
+
+            _s.Level = 10;
             var talk = new JobDialog(master, _s);
             Assert.AreEqual(4, talk.Choices.Count);
             Assert.IsFalse(talk.Confirm(), "고르기 전에는 전직하지 않는다");
@@ -133,7 +142,7 @@ namespace Fantasy.Tests
             talk.Close();
             Assert.AreEqual("검사", _s.JobName);
 
-            _s.Level = 8;
+            _s.Level = 30;
             var second = new JobDialog(master, _s);
             Assert.AreEqual(3, second.Choices.Count);
             second.Close();

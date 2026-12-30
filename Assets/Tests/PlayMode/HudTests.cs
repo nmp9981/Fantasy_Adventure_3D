@@ -495,7 +495,7 @@ namespace Fantasy.Tests
             var maps = Fantasy.World.MapLoader.Instance;
             string before = maps.CurrentId;
             maps.Load("lith");
-            s.Level = 3;
+            s.Level = 10;
             yield return new WaitForSeconds(0.5f);
             yield return Capture(dir, "job_npc.png");
             hud.OpenTalk(Fantasy.World.QuestNpc.All.Find(n => n.jobMaster));

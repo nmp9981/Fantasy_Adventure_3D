@@ -25,7 +25,7 @@ namespace Fantasy.Tests
 
         void SecondJob(string jobId)
         {
-            _stats.Level = 8;
+            _stats.Level = 30;
             Assert.IsTrue(_stats.AdvanceSecond(jobId), jobId);
         }
 

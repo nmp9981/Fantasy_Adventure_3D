@@ -61,7 +61,7 @@ namespace Fantasy.Player
         public int Tier => !Ready || Class.id == Db.startClass ? 0 : Job == null ? 1 : 2;
         /// <summary>지금 전직할 수 있는가.</summary>
         public bool CanAdvance => Ready && !Dead &&
-            (Tier == 0 ? Level >= Db.firstJobLevel : Tier == 1 && Level >= Db.secondJobLevel);
+            (Tier == 0 ? Level >= Db.LowestFirstJobLevel : Tier == 1 && Level >= Db.secondJobLevel);
         public const string DefaultName = "모험가";
         public const int MaxNameLength = 12;
         /// <summary>캐릭터 이름. 비어 있으면 DefaultName.</summary>
@@ -516,7 +516,7 @@ namespace Fantasy.Player
         public bool AdvanceFirst(string classId)
         {
             var next = Db.Find(classId);
-            if (Tier != 0 || !CanAdvance || next == null || next.id == Db.startClass) return false;
+            if (Tier != 0 || !CanAdvance || next == null || next.id == Db.startClass || Level < Db.FirstJobLevel(next)) return false;
             var old = Class;
             Class = next;
             _apStr = _apDex = _apInt = _apLuk = 0;
