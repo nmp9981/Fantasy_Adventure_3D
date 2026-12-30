@@ -84,7 +84,7 @@ namespace Fantasy.Player
             if (_cc.isGrounded && _vy < 0f) _vy = -2f;
             bool jumpPressed = kb.spaceKey.wasPressedThisFrame || kb.leftAltKey.wasPressedThisFrame || kb.rightAltKey.wasPressedThisFrame;
             if (_cc.isGrounded && jumpPressed && !dead)
-                _vy = Mathf.Sqrt(jumpHeight * -2f * gravity);
+                _vy = Mathf.Sqrt(jumpHeight * -2f * gravity) * (1f + (stats != null ? stats.JumpBonus : 0) / 100f);
             _vy += gravity * Time.deltaTime;
 
             float speed = moveSpeed * (1f + (stats != null ? stats.SpeedBonus : 0) / 100f);

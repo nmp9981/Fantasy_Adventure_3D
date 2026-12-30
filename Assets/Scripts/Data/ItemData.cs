@@ -35,10 +35,17 @@ namespace Fantasy.Data
         public int hp, mp;
         /// <summary>툴팁에 보일 장비 분류(예: 대검, 모자).</summary>
         public string category = "";
+        /// <summary>장비가 더하는 점프력.</summary>
+        public int jump;
+        /// <summary>주문서를 바른 횟수와 그중 성공한 횟수. 가진 장비마다 다르다.</summary>
+        public int upgrades, successes;
         /// <summary>착용 조건. 0 이면 조건이 없다.</summary>
         public int reqLevel, reqStr, reqDex, reqInt, reqLuk;
 
         public bool Fits(string playerClass) => string.IsNullOrEmpty(classId) || classId == playerClass;
+
+        /// <summary>강화할 때 쓰는 이 장비만의 사본.</summary>
+        public ItemData Copy() => (ItemData)MemberwiseClone();
     }
 
     /// <summary>마시면 HP·MP 를 채우는 물약.</summary>

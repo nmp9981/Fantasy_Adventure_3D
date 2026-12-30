@@ -36,6 +36,16 @@ namespace Fantasy.UI
         /// <summary>월드맵 창이 열려 있는가.</summary>
         public bool WorldMapOpen { get; private set; }
 
+        /// <summary>주문서를 바르는 창. 닫혀 있으면 null.</summary>
+        public ScrollWindow Scroll { get; private set; }
+
+        /// <summary>id 주문서를 바를 장비를 고르는 창을 연다.</summary>
+        public void OpenScroll(string id)
+        {
+            if (Shop != null || Talk != null || player == null || !player.Ready || player.Dead || player.ScrollCount(id) <= 0) return;
+            Scroll = new ScrollWindow(id);
+        }
+
         /// <summary>열려 있는 상점 창. 닫혀 있으면 null.</summary>
         public ShopWindow Shop { get; private set; }
 
@@ -100,7 +110,8 @@ namespace Fantasy.UI
             UpdateIme(kb);
             if (!player.Ready) return;
             // 상점·대화·키 설정 창이 떠 있으면 배치한 스킬·물약 키를 받지 않는다.
-            KeyBindings.Blocked = Shop != null || Talk != null || KeysOpen;
+            KeyBindings.Blocked = Shop != null || Talk != null || KeysOpen || Scroll != null;
+            if (Scroll != null && (kb.escapeKey.wasPressedThisFrame || player.Dead)) { Scroll = null; return; }
             if (KeysOpen && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame || player.Dead)) { KeysOpen = false; return; }
             if (kb.pKey.wasPressedThisFrame && !player.Dead && Shop == null && Talk == null) { KeysOpen = true; WorldMapOpen = false; }
             // 월드맵이 떠 있으면 Esc 는 월드맵만 닫는다. 쓰러지면 닫아 부활 창이 보이게 한다.
@@ -183,6 +194,14 @@ namespace Fantasy.UI
                 DrawFeed(W);
                 return;
             }
+            // 주문서 창도 다른 창을 가리고 그린다.
+            if (Scroll != null)
+            {
+                if (!Scroll.Draw(player, W)) Scroll = null;
+                DrawFeed(W);
+                ItemUi.DrawTooltip();
+                return;
+            }
             // 월드맵은 다른 창을 가리고 그린다(뒤의 창이 클릭을 가져가지 않도록 먼저 돌아간다).
             if (WorldMapOpen)
             {
@@ -196,6 +215,7 @@ namespace Fantasy.UI
             DrawNpcNames(s);
             if (EquipOpen) EquipWindow.Draw(player, MiniMapOpen);
             if (ItemOpen) ItemWindow.Draw(W, SkillOpen, player);
+            if (ItemWindow.PickedScroll != null) { OpenScroll(ItemWindow.PickedScroll); ItemWindow.PickedScroll = null; }
             FollowCamera.ZoomBlocked = Shop != null || (ItemOpen && ItemWindow.TakesWheel);
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);

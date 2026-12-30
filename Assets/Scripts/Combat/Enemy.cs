@@ -239,6 +239,7 @@ namespace Fantasy.Combat
                     EtcDrop.Spawn(ground + new Vector3(-0.7f, 0f, 0f), etc);
                 DropEquips(ground);
                 DropEtcs(ground);
+                DropScrolls(ground);
                 _respawnAt = Time.time + respawnDelay;
                 _diedAt = Time.time;
                 _bar.Hide();
@@ -262,6 +263,19 @@ namespace Fantasy.Combat
                 if (CombatRules.Chance(table.Chance(drop)))
                 {
                     EquipDrop.Spawn(ground + new Vector3((count % 5 - 2) * 0.6f, 0f, 0.7f + count / 5 * 0.6f), drop.id);
+                    count++;
+                }
+        }
+
+        /// <summary>드롭 표의 주문서를 하나씩 판정해, 장비 뒤쪽에 늘어놓는다.</summary>
+        void DropScrolls(Vector3 ground)
+        {
+            var table = Fantasy.Data.DropTable.Values;
+            int count = 0;
+            foreach (var drop in table.ScrollsOf(kind))
+                if (CombatRules.Chance(table.Chance(drop)))
+                {
+                    ScrollDrop.Spawn(ground + new Vector3((count % 5 - 2) * 0.6f, 0f, -1.3f - count / 5 * 0.6f), drop.id);
                     count++;
                 }
         }

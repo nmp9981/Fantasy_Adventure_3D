@@ -91,18 +91,22 @@ namespace Fantasy.UI
             var stock = player.ShopStock();
             if (BuySelected < 0 || BuySelected >= stock.Count) { Message = "살 물건을 고르세요"; return; }
             _target = stock[BuySelected].id;
-            Ask(player.Items.FindPotion(stock[BuySelected].id) != null ? Dialog.BuyCount : Dialog.Buy);
+            Ask(player.Items.Find(stock[BuySelected].id) == null ? Dialog.BuyCount : Dialog.Buy);
         }
 
         /// <summary>지금 탭에 있는 줄 수.</summary>
-        int SellRows(PlayerStats player) => Tab == 0 ? player.Bag.Count : Tab == 1 ? player.Potions.Count : player.Etcs.Count;
+        int SellRows(PlayerStats player) => Tab == 0 ? player.Bag.Count : Tab == 1 ? player.Potions.Count + player.Scrolls.Count : player.Etcs.Count;
+
+        /// <summary>지금 탭의 index 번째 줄에 있는 것. 소비 탭은 물약 다음에 주문서가 온다.</summary>
+        object SellRow(PlayerStats player, int index) =>
+            Tab == 0 ? (object)player.Bag[index] : Tab == 2 ? player.Etcs[index]
+            : index < player.Potions.Count ? (object)player.Potions[index] : player.Scrolls[index - player.Potions.Count];
 
         /// <summary>고른 물건을 팔지 묻는다. 소비·기타는 수량을 입력받는다.</summary>
         public void RequestSell(PlayerStats player)
         {
             if (SellSelected < 0 || SellSelected >= SellRows(player)) { Message = "팔 물건을 고르세요"; return; }
-            _target = Tab == 0 ? (object)player.Bag[SellSelected]
-                    : Tab == 1 ? (object)player.Potions[SellSelected] : player.Etcs[SellSelected];
+            _target = SellRow(player, SellSelected);
             Ask(Tab == 0 ? Dialog.Sell : Dialog.SellCount);
         }
 
@@ -124,7 +128,7 @@ namespace Fantasy.UI
             var text = _fresh ? "" : CountText;
             if (text.Length >= MaxDigits || (text.Length == 0 && c == '0')) return;
             text += c; _fresh = false;
-            int owned = _target is PotionStack p ? p.count : _target is EtcStack e ? e.count : int.MaxValue;
+            int owned = _target is PotionStack p ? p.count : _target is EtcStack e ? e.count : _target is ScrollStack s ? s.count : int.MaxValue;
             if (Asking == Dialog.SellCount && int.Parse(text) > owned) text = owned.ToString();
             CountText = text;
         }
@@ -162,13 +166,13 @@ namespace Fantasy.UI
             int rows = SellRows(player), index = -1;
             for (int i = 0; i < rows && index < 0; i++)
             {
-                object row = Tab == 0 ? (object)player.Bag[i] : Tab == 1 ? (object)player.Potions[i] : player.Etcs[i];
-                if (row == target) index = i;
+                if (SellRow(player, i) == target) index = i;
             }
             if (index < 0) return false;
-            var name = target is ItemData item ? item.name : target is PotionStack p ? p.data.name : ((EtcStack)target).data.name;
-            bool done = Tab == 0 ? player.SellItem(index)
-                      : Tab == 1 ? player.SellPotion(index, count) : player.SellEtc(index, count);
+            var name = target is ItemData item ? Tooltip.NameOf(item) : target is PotionStack p ? p.data.name
+                     : target is ScrollStack s ? s.data.name : ((EtcStack)target).data.name;
+            bool done = Tab == 0 ? player.SellItem(index) : Tab == 2 ? player.SellEtc(index, count)
+                      : target is ScrollStack ? player.SellScroll(index - player.Potions.Count, count) : player.SellPotion(index, count);
             if (!done) return false;
             Message = count > 1 ? $"{name} {count}개 판매" : $"{name} 판매";
             // 그 칸이 없어지면 고른 것을 푼다. 다른 물건을 이어서 팔지 않게 한다.
@@ -264,11 +268,14 @@ namespace Fantasy.UI
 
             if (Tab == 0)
                 List(panel, 230f, player.Bag.Count, ref _sellTop, SellSelected,
-                    i => (player.Bag[i].icon, player.Bag[i].name, player.SellPrice(player.Bag[i].price)), i => Tooltip.Of(player.Bag[i], player), SelectSell, () => RequestSell(player));
+                    i => (player.Bag[i].icon, Tooltip.NameOf(player.Bag[i]), player.SellPrice(player.Bag[i].price)), i => Tooltip.Of(player.Bag[i], player), SelectSell, () => RequestSell(player));
             else if (Tab == 1)
-                List(panel, 230f, player.Potions.Count, ref _sellTop, SellSelected,
-                    i => (player.Potions[i].data.icon, $"{player.Potions[i].data.name} × {player.Potions[i].count}",
-                          player.SellPrice(player.Potions[i].data.price)), i => Tooltip.Of(player.Potions[i].data), SelectSell, () => RequestSell(player));
+                List(panel, 230f, SellRows(player), ref _sellTop, SellSelected,
+                    i => SellRow(player, i) is PotionStack p
+                        ? (p.data.icon, $"{p.data.name} × {p.count}", player.SellPrice(p.data.price))
+                        : SellRow(player, i) is ScrollStack s ? (s.data.icon, $"{s.data.name} × {s.count}", player.SellPrice(s.data.price)) : default,
+                    i => SellRow(player, i) is PotionStack p ? Tooltip.Of(p.data) : Tooltip.Of(((ScrollStack)SellRow(player, i)).data),
+                    SelectSell, () => RequestSell(player));
             else
                 List(panel, 230f, player.Etcs.Count, ref _sellTop, SellSelected,
                     i => (player.Etcs[i].data.icon, $"{player.Etcs[i].data.name} × {player.Etcs[i].count}",

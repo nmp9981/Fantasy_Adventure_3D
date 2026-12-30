@@ -13,6 +13,10 @@ namespace Fantasy.UI
         public const int Columns = 4, Rows = 6;
         /// <summary>기타 탭에서 맨 위에 보이는 줄.</summary>
         public static int EtcTop;
+        /// <summary>소비 탭에서 맨 위에 보이는 줄.</summary>
+        public static int UseTop;
+        /// <summary>더블클릭해 바르려는 주문서의 id. 창을 그린 쪽이 가져간 뒤 비운다.</summary>
+        public static string PickedScroll;
         /// <summary>마우스가 넘길 것이 있는 창 위에 있어, 휠을 카메라가 아니라 창이 쓴다.</summary>
         public static bool TakesWheel { get; private set; }
 
@@ -86,26 +90,41 @@ namespace Fantasy.UI
                 if (ItemUi.Slot(SlotRect(panel, i), player.Bag[i].icon, () => Tooltip.Of(player.Bag[i], player))) wear = i;
             if (wear >= 0) player.Equip(wear);
 
-            int drink = -1;
-            for (int i = 0; Tab == 1 && i < player.Potions.Count && i < Columns * Rows; i++)
-            {
-                var slot = SlotRect(panel, i);
-                var stack = player.Potions[i];
-                if (ItemUi.Slot(slot, stack.data.icon, () => Tooltip.Of(stack.data))) drink = i;
-                GUI.Label(new Rect(slot.x, slot.yMax - 22, slot.width - 5, 20), stack.count.ToString(), _money);
-            }
-            if (drink >= 0) player.UsePotion(drink);
-
-            // 전리품은 종류가 칸보다 많을 수 있어 줄 단위로 넘긴다.
-            int hidden = Tab == 2 ? Mathf.Max(0, (player.Etcs.Count + Columns - 1) / Columns - Rows) : 0;
+            // 소비(물약 다음에 주문서)와 전리품은 종류가 칸보다 많을 수 있어 줄 단위로 넘긴다.
+            int potions = player.Potions.Count;
+            int total = Tab == 1 ? potions + player.Scrolls.Count : Tab == 2 ? player.Etcs.Count : 0;
+            int hidden = Mathf.Max(0, (total + Columns - 1) / Columns - Rows);
+            int top = Tab == 1 ? UseTop : EtcTop;
             var ev = Event.current;
             TakesWheel = hidden > 0 && panel.Contains(ev.mousePosition);
-            EtcTop = Tab == 2 ? Mathf.Clamp(EtcTop, 0, hidden) : EtcTop;
+            top = Mathf.Clamp(top, 0, hidden);
             if (hidden > 0)
             {
-                if (TakesWheel && ev.type == EventType.ScrollWheel) { EtcTop = Mathf.Clamp(EtcTop + (ev.delta.y > 0 ? 1 : -1), 0, hidden); ev.Use(); }
-                EtcTop = Mathf.RoundToInt(GUI.VerticalScrollbar(new Rect(panel.x + 310f, panel.y + 100f, 14f, Rows * 68f - 4f), EtcTop, Rows, 0, hidden + Rows));
+                if (TakesWheel && ev.type == EventType.ScrollWheel) { top = Mathf.Clamp(top + (ev.delta.y > 0 ? 1 : -1), 0, hidden); ev.Use(); }
+                top = Mathf.RoundToInt(GUI.VerticalScrollbar(new Rect(panel.x + 310f, panel.y + 100f, 14f, Rows * 68f - 4f), top, Rows, 0, hidden + Rows));
             }
+            if (Tab == 1) UseTop = top; else if (Tab == 2) EtcTop = top;
+
+            int drink = -1;
+            for (int i = 0; Tab == 1 && i < Columns * Rows && UseTop * Columns + i < total; i++)
+            {
+                var slot = SlotRect(panel, i);
+                int index = UseTop * Columns + i, count;
+                if (index < potions)
+                {
+                    var stack = player.Potions[index];
+                    if (ItemUi.Slot(slot, stack.data.icon, () => Tooltip.Of(stack.data))) drink = index;
+                    count = stack.count;
+                }
+                else
+                {
+                    var stack = player.Scrolls[index - potions];
+                    if (ItemUi.Slot(slot, stack.data.icon, () => Tooltip.Of(stack.data))) PickedScroll = stack.data.id;
+                    count = stack.count;
+                }
+                GUI.Label(new Rect(slot.x, slot.yMax - 22, slot.width - 5, 20), count.ToString(), _money);
+            }
+            if (drink >= 0) player.UsePotion(drink);
             for (int i = 0; Tab == 2 && i < Columns * Rows && EtcTop * Columns + i < player.Etcs.Count; i++)
             {
                 var slot = SlotRect(panel, i);

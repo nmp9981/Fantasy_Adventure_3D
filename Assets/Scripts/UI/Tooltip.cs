@@ -46,10 +46,22 @@ namespace Fantasy.UI
             Add("MaxHP", item.hp); Add("MaxMP", item.mp);
             Add("STR", item.str); Add("DEX", item.dex); Add("INT", item.intel); Add("LUK", item.luk);
             Add("공격력", item.attack); Add("마력", item.magicAttack); Add("물리방어력", item.defense); Add("마법방어력", item.magicDefense);
-            Add("명중률", item.accuracy); Add("회피율", item.evasion); Add("이동속도", item.speed);
+            Add("명중률", item.accuracy); Add("회피율", item.evasion); Add("이동속도", item.speed); Add("점프력", item.jump);
+            if (ScrollDatabase.Values.MaxUpgrades(item.slot) > 0) lines.Add($"업그레이드 가능 횟수 : {p.UpgradesLeft(item)}");
             if (item.slot == "STAR") lines.Add(p.Star == item ? "(사용 중)" : "가장 센 표창이 자동으로 쓰인다");
-            return new Tooltip { Title = item.name, Icon = ItemUi.Icon(item.icon), Reqs = reqs, Options = lines.ToArray() };
+            return new Tooltip { Title = NameOf(item), Icon = ItemUi.Icon(item.icon), Reqs = reqs, Options = lines.ToArray() };
         }
+
+        public static Tooltip Of(ScrollData scroll)
+        {
+            var body = $"성공률 {scroll.rate}%";
+            foreach (var (stat, value) in scroll.Bonuses()) body += $"\n{stat} +{value}";
+            body += "\n더블클릭하면 바를 장비를 고른다.";
+            return new Tooltip { Title = scroll.name, Icon = ItemUi.Icon(scroll.icon), Body = body };
+        }
+
+        /// <summary>장비 이름. 주문서가 성공한 장비는 그 횟수를 붙인다.</summary>
+        public static string NameOf(ItemData item) => item.successes > 0 ? $"{item.name} (+{item.successes})" : item.name;
 
         public static Tooltip Of(PotionData potion)
         {
@@ -75,6 +87,8 @@ namespace Fantasy.UI
             var items = p.Items;
             var potion = items.FindPotion(id);
             if (potion != null) return Of(potion);
+            var scroll = ScrollDatabase.Values.Find(id);
+            if (scroll != null) return Of(scroll);
             var item = items.Find(id);
             return item != null ? Of(item, p) : null;
         }

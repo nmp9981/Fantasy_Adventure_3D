@@ -5,7 +5,7 @@ using Fantasy.Data;
 namespace Fantasy.Player
 {
     /// <summary>플레이어의 직업·레벨·HP/MP·경험치와 저장/불러오기.</summary>
-    public class PlayerStats : MonoBehaviour
+    public partial class PlayerStats : MonoBehaviour
     {
         public ClassDatabase Db { get; private set; }
         public ExpTable Exp { get; private set; }
@@ -211,14 +211,14 @@ namespace Fantasy.Player
         {
             if (!s.hasItems) { GiveStartItems(); return; }
             _bag.Clear(); _equipped.Clear();
-            foreach (var id in s.equipped ?? new string[0])
+            for (int i = 0; s.equipped != null && i < s.equipped.Length; i++)
             {
-                var item = Items.Find(id);
+                var item = Restore(Items.Find(s.equipped[i]), s.equippedUpgrades, i);
                 if (item != null && item.Fits(Class.id) && Equipped(item.slot) == null) _equipped[item.slot] = item;
             }
-            foreach (var id in s.bag ?? new string[0])
+            for (int i = 0; s.bag != null && i < s.bag.Length; i++)
             {
-                var item = Items.Find(id);
+                var item = Restore(Items.Find(s.bag[i]), s.bagUpgrades, i);
                 if (item != null && _bag.Count < Items.bagSize) _bag.Add(item);
             }
         }
@@ -308,6 +308,9 @@ namespace Fantasy.Player
             foreach (var k in _buffs) if (Time.time < k.until) total += value(k.data);
             return total;
         }
+
+        /// <summary>장비가 올려 주는 점프력(%).</summary>
+        public int JumpBonus => Sum(i => i.jump);
 
         /// <summary>버프로 오른 이동속도(%).</summary>
         public int SpeedBonus => Sum(i => i.speed) + Buff(p => p.speed) + Mathf.RoundToInt(BuffPower("speed") * 100f);
@@ -420,7 +423,12 @@ namespace Fantasy.Player
             {
                 var potion = Items.FindPotion(id);
                 var item = Items.Find(id);
-                if (potion != null) goods.Add(new ShopGoods { id = id, name = potion.name, icon = potion.icon, price = potion.price });
+                var scroll = Fantasy.Data.ScrollDatabase.Values.Find(id);
+                if (scroll != null)
+                {
+                    if (SellsToMe(scroll)) goods.Add(new ShopGoods { id = id, name = scroll.name, icon = scroll.icon, price = scroll.price });
+                }
+                else if (potion != null) goods.Add(new ShopGoods { id = id, name = potion.name, icon = potion.icon, price = potion.price });
                 else if (item != null && item.Fits(Class.id)) goods.Add(new ShopGoods { id = id, name = item.name, icon = item.icon, price = item.price });
             }
             return goods;
@@ -442,7 +450,7 @@ namespace Fantasy.Player
             if (item != null && _bag.Count >= Items.bagSize) { reason = "장비 가방이 가득 찼습니다"; return false; }
             Meso -= total;
             if (item != null) _bag.Add(item);
-            else for (int i = 0; i < count; i++) PutPotion(id);
+            else if (!PutScroll(id, count)) for (int i = 0; i < count; i++) PutPotion(id);
             return true;
         }
 
@@ -566,6 +574,7 @@ namespace Fantasy.Player
             Meso = 0;
             GiveStartItems();
             GiveStartPotions();
+            _scrolls.Clear();
             _buffs.Clear();
             _etcs.Clear();
             Quests.Clear();
@@ -611,6 +620,7 @@ namespace Fantasy.Player
             LoadPotions(s);
             _buffs.Clear();
             LoadEtcs(s);
+            LoadScrolls(s);
             Quests.Load(s.quests);
             Recalc(true);
             Hp = Mathf.Clamp(s.hp, 1, MaxHp); Mp = Mathf.Clamp(s.mp, 0, MaxMp);
@@ -637,6 +647,10 @@ namespace Fantasy.Player
                 etcCounts = _etcs.ConvertAll(k => k.count).ToArray(),
                 bag = _bag.ConvertAll(i => i.id).ToArray(),
                 equipped = new List<ItemData>(_equipped.Values).ConvertAll(i => i.id).ToArray(),
+                bagUpgrades = _bag.ConvertAll(Record).ToArray(),
+                equippedUpgrades = new List<ItemData>(_equipped.Values).ConvertAll(Record).ToArray(),
+                scrolls = _scrolls.ConvertAll(k => k.data.id).ToArray(),
+                scrollCounts = _scrolls.ConvertAll(k => k.count).ToArray(),
                 mapId = Fantasy.World.MapLoader.Instance != null ? Fantasy.World.MapLoader.Instance.CurrentId : UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,
                 posX = p.x, posY = p.y, posZ = p.z
             };

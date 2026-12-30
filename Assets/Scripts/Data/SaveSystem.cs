@@ -4,6 +4,32 @@ using UnityEngine;
 
 namespace Fantasy.Data
 {
+    /// <summary>강화한 장비 하나가 원래 장비보다 늘어난 값. upgrades 가 0 이면 강화하지 않은 것이다.</summary>
+    [Serializable]
+    public class ItemUpgrade
+    {
+        public int upgrades, successes;
+        public int attack, magicAttack, defense, magicDefense, str, dex, intel, luk, accuracy, evasion, speed, jump, hp, mp;
+
+        public static ItemUpgrade Of(ItemData now, ItemData original) => new ItemUpgrade
+        {
+            upgrades = now.upgrades, successes = now.successes,
+            attack = now.attack - original.attack, magicAttack = now.magicAttack - original.magicAttack,
+            defense = now.defense - original.defense, magicDefense = now.magicDefense - original.magicDefense,
+            str = now.str - original.str, dex = now.dex - original.dex, intel = now.intel - original.intel, luk = now.luk - original.luk,
+            accuracy = now.accuracy - original.accuracy, evasion = now.evasion - original.evasion,
+            speed = now.speed - original.speed, jump = now.jump - original.jump, hp = now.hp - original.hp, mp = now.mp - original.mp
+        };
+
+        public void ApplyTo(ItemData item)
+        {
+            item.upgrades = upgrades; item.successes = successes;
+            item.attack += attack; item.magicAttack += magicAttack; item.defense += defense; item.magicDefense += magicDefense;
+            item.str += str; item.dex += dex; item.intel += intel; item.luk += luk;
+            item.accuracy += accuracy; item.evasion += evasion; item.speed += speed; item.jump += jump; item.hp += hp; item.mp += mp;
+        }
+    }
+
     /// <summary>플레이어 저장 데이터. JSON 한 파일로 저장한다.</summary>
     [Serializable]
     public class PlayerSave
@@ -26,6 +52,11 @@ namespace Fantasy.Data
         /// <summary>가방의 장비 id 와 착용 중인 장비 id.</summary>
         public string[] bag = new string[0];
         public string[] equipped = new string[0];
+        /// <summary>bag, equipped 와 같은 순서의 강화 내용. 없던 저장이면 강화가 없다.</summary>
+        public ItemUpgrade[] bagUpgrades = new ItemUpgrade[0];
+        public ItemUpgrade[] equippedUpgrades = new ItemUpgrade[0];
+        public string[] scrolls = new string[0];
+        public int[] scrollCounts = new int[0];
         /// <summary>물약을 저장했는가. 물약이 없던 예전 저장이면 false 라서 처음 물약을 준다.</summary>
         public bool hasPotions;
         public string[] potions = new string[0];
