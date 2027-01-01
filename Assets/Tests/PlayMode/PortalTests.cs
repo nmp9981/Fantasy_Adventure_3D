@@ -238,6 +238,8 @@ namespace Fantasy.Tests
         public IEnumerator SavedMap_IsRestored_WithLoadSaved()
         {
             Fantasy.Data.SaveSystem.PathOverride = System.IO.Path.Combine(Application.temporaryCachePath, "portal_test_save.json");
+            System.IO.File.Delete(Fantasy.Data.SaveSystem.PathOverride);
+            Fantasy.Data.SaveSystem.Current = -1;
             yield return FieldHelper.Open("henesys");
             var s = Stats; s.StartNew("thief"); s.Level = 4;
             s.Save();                                              // 고원에서 저장

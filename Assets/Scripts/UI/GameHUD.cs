@@ -5,12 +5,12 @@ using Fantasy.World;
 
 namespace Fantasy.UI
 {
-    /// <summary>캐릭터 생성 화면과 HP/MP/EXP 표시. S 능력치 창, F5 저장, F9 불러오기. (임시 OnGUI 구현)</summary>
+    /// <summary>캐릭터 선택 화면과 HP/MP/EXP 표시. S 능력치 창, F5 저장, F9 불러오기. (임시 OnGUI 구현)</summary>
     public class GameHUD : MonoBehaviour
     {
         public PlayerStats player;
-        /// <summary>캐릭터 생성 화면에서 입력 중인 캐릭터 이름.</summary>
-        string _nameInput = "";
+        /// <summary>캐릭터 선택 화면. 게임 중에는 null.</summary>
+        public CharacterSelect Select { get; private set; }
 
         /// <summary>하단 상태 바의 높이(기준 해상도 1024 기준).</summary>
         public const float BarHeight = 60f;
@@ -110,7 +110,7 @@ namespace Fantasy.UI
             return false;
         }
 
-        void OnDisable() { CloseShop(); CloseTalk(); KeyBindings.Blocked = false; }
+        void OnDisable() { Select?.Close(); Select = null; CloseShop(); CloseTalk(); KeyBindings.Blocked = false; }
 
         /// <summary>장면에 연결이 비어 있어도 플레이어를 스스로 찾는다.</summary>
         void EnsurePlayer()
@@ -152,7 +152,7 @@ namespace Fantasy.UI
             if (kb.oKey.wasPressedThisFrame || (SoundOpen && kb.escapeKey.wasPressedThisFrame)) { SoundOpen = !SoundOpen; if (!SoundOpen) PlayerPrefs.Save(); }
             if (player.Refused != null && (kb.escapeKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame
                 || kb.numpadEnterKey.wasPressedThisFrame)) player.DismissRefusal();
-            if (kb.f5Key.wasPressedThisFrame) { player.Save(); Toast("저장했습니다"); }
+            if (kb.f5Key.wasPressedThisFrame) { Toast(player.Save() ? "저장했습니다" : "저장할 캐릭터 자리가 없습니다"); }
             if (kb.f9Key.wasPressedThisFrame) Toast(player.LoadSaved() ? "불러왔습니다" : "저장 파일이 없습니다");
             if (player.Dead && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) player.Respawn();
         }
@@ -183,7 +183,8 @@ namespace Fantasy.UI
             float s = Screen.height / 1024f * 1.0f; GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1));
             float W = Screen.width / s;
 
-            if (!player.Ready) { DrawSelect(W); return; }
+            if (!player.Ready) { (Select ??= new CharacterSelect(player)).Draw(W); return; }
+            if (Select != null) { Select.Close(); Select = null; }
 
             DrawStatusBar(W);
             DrawBuffs(W);
@@ -375,17 +376,6 @@ namespace Fantasy.UI
             }
         }
 
-        void DrawSelect(float W)
-        {
-            GUI.Box(new Rect(W / 2 - 260, 300, 520, 230), "캐릭터를 만드세요");
-            GUI.Label(new Rect(W / 2 - 240, 344, 60, 30), "이름");
-            _nameInput = GUI.TextField(new Rect(W / 2 - 180, 340, 420, 32), _nameInput, PlayerStats.MaxNameLength);
-            if (GUI.Button(new Rect(W / 2 - 240, 390, 480, 60), "시작하기\n(초보자 · 리스항구)")) player.CreateCharacter(_nameInput);
-            if (SaveSystemHasFile() && GUI.Button(new Rect(W / 2 - 240, 462, 480, 40), "이어하기"))
-                player.LoadSaved();
-        }
-
-        static bool SaveSystemHasFile() => Fantasy.Data.SaveSystem.Exists();
 
         /// <summary>하단 상태 바의 칸 위치. 왼쪽부터 레벨, 이름, HP, MP, EXP, 빈칸.</summary>
         public static Rect[] StatusSlots(float width)

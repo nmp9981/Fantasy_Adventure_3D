@@ -6,11 +6,11 @@ namespace Fantasy.UI
     public static class Portrait
     {
         /// <summary>studio 아래에 카메라를 만들어 who 를 찍는 그림을 돌려준다. 그림은 Release 로 버린다.</summary>
-        public static RenderTexture Shoot(Transform studio, Transform who)
+        public static RenderTexture Shoot(Transform studio, Transform who, int width = 160, int height = 180)
         {
             // 햇빛을 받는 쪽(게임 카메라가 보는 -Z)을 보게 세운다.
             who.rotation = Quaternion.Euler(0f, 180f, 0f);
-            var texture = new RenderTexture(160, 180, 16, RenderTextureFormat.ARGB32);
+            var texture = new RenderTexture(width, height, 16, RenderTextureFormat.ARGB32);
             var go = new GameObject("PortraitCamera");
             go.transform.SetParent(studio, false);
             var forward = Quaternion.Euler(0f, 18f, 0f) * who.forward;

@@ -504,6 +504,7 @@ namespace Fantasy.Player
         /// <summary>새 캐릭터: 초보자로 시작 마을에서 시작한다.</summary>
         public void CreateCharacter(string characterName)
         {
+            SaveSystem.Current = -1;
             StartNew(Db.startClass, characterName);
             Level = Db.startLevel;
             Recalc(true);
@@ -590,10 +591,18 @@ namespace Fantasy.Player
             Recalc(true);
         }
 
+        /// <summary>저장한 index 번째 캐릭터로 시작한다.</summary>
+        public bool LoadCharacter(int index)
+        {
+            SaveSystem.Current = index;
+            return LoadSaved();
+        }
+
         public bool LoadSaved()
         {
             var s = SaveSystem.Load();
             if (s == null || Db.Find(s.classId) == null) return false;
+            if (SaveSystem.Current < 0) SaveSystem.Current = 0;
             ApplySave(s);
             // 저장한 맵이 지금 맵과 다르면 그 맵으로 옮긴다(화면 암전 후 저장 위치에서 시작)
             var loader = Fantasy.World.MapLoader.Instance;
@@ -666,11 +675,8 @@ namespace Fantasy.Player
             };
         }
 
-        public void Save()
-        {
-            if (!Ready) return;
-            SaveSystem.Save(ToSave());
-        }
+        /// <summary>지금 캐릭터를 저장한다. 저장할 자리가 없으면 false.</summary>
+        public bool Save() => Ready && SaveSystem.Save(ToSave());
 
         int _hpGain, _mpGain, _grownLevel = 1;
 
