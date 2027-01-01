@@ -197,7 +197,7 @@ namespace Fantasy.Combat
                 DamageText.ShowMiss(TextPosition + Vector3.up * (LineHeight * line), DamageKind.MissAttack);
                 return;
             }
-            bool crit = CombatRules.Chance(rules.critChance);
+            bool crit = CombatRules.Chance(known ? by.CritChance : rules.critChance);
             float dealt = DamageFormula.Damage(blow, gap, defense, magicDefense, CombatRules.Roll());
             if (crit) dealt *= DamageFormula.CritFactor(blow, known ? by.CritDamage : rules.critMultiplier);
             TakeDamage(Mathf.Max(1, Mathf.RoundToInt(dealt)), by, crit, line);

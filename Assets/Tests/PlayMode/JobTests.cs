@@ -54,7 +54,7 @@ namespace Fantasy.Tests
             Assert.IsTrue(_s.AdvanceFirst("mage"));
             Assert.AreEqual("매지션", _s.JobName);
             Assert.AreEqual("wand", _s.WeaponKind);
-            Assert.AreEqual(2, _s.Skills.Count);
+            Assert.AreEqual(2, _s.Skills.FindAll(k => !k.HasTable).Count);
             Assert.AreEqual(0, _s.AbilityPoints, "남는 포인트는 모두 주스탯에 들어간다");
             // Lv.8: 시작 합 25 + 포인트 35 = 60. 주 INT 44, 부 LUK 8, 나머지 4.
             CollectionAssert.AreEqual(new[] { 4, 4, 44, 8 }, new[] { _s.Stats.str, _s.Stats.dex, _s.Stats.intel, _s.Stats.luk });

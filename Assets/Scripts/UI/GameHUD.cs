@@ -285,7 +285,7 @@ namespace Fantasy.UI
             if (EquipOpen) EquipWindow.Draw(player, MiniMapOpen);
             if (ItemOpen) ItemWindow.Draw(W, SkillOpen, player);
             if (ItemWindow.PickedScroll != null) { OpenScroll(ItemWindow.PickedScroll); ItemWindow.PickedScroll = null; }
-            FollowCamera.ZoomBlocked = Shop != null || (ItemOpen && ItemWindow.TakesWheel);
+            FollowCamera.ZoomBlocked = Shop != null || (ItemOpen && ItemWindow.TakesWheel) || (SkillOpen && SkillWindow.TakesWheel);
             if (SkillOpen) SkillWindow.Draw(player, W);
             if (StatOpen) StatWindow.Draw(player, StatWindowX(MiniMapOpen), 44f);
             if (QuestOpen) QuestWindow.Draw(player, W);
@@ -423,7 +423,7 @@ namespace Fantasy.UI
                 if (icon != null) GUI.DrawTexture(new Rect(r.x + 5, r.y + 5, 32, 32), icon);
                 GUI.Label(new Rect(r.x - 4, r.yMax, 52, 22), Mathf.CeilToInt(Mathf.Max(0f, buff.until - Time.time)) + "초");
                 var b = buff;
-                ItemUi.Hover(r, () => new Tooltip { Title = b.data.name, Icon = SkillWindow.Icon(b.data.id), Body = b.data.Effect(b.power) });
+                ItemUi.Hover(r, () => new Tooltip { Title = b.data.name, Icon = SkillWindow.Icon(b.data.id), Body = b.data.HasTable ? b.data.Describe(b.level) : b.data.Effect(b.power) });
                 x -= 48f;
             }
         }

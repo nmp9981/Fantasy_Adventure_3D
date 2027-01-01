@@ -47,6 +47,8 @@ namespace Fantasy.Data
         public int apStr, apDex, apInt, apLuk;
         /// <summary>스킬 슬롯별로 올린 횟수. 남은 스킬 포인트는 레벨로 계산한다.</summary>
         public int[] skillUps = new int[0];
+        /// <summary>skillUps 와 같은 순서의 스킬 id. 없는 예전 저장은 공격 스킬 순서다.</summary>
+        public string[] skillIds = new string[0];
         /// <summary>레벨업과 전직으로 늘어난 HP·MP, 그리고 어느 레벨까지 더했는가. grownLevel 이 0 이면 예전 저장이다.</summary>
         public int hpGain, mpGain, grownLevel;
         public long meso;

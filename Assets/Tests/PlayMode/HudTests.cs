@@ -246,7 +246,7 @@ namespace Fantasy.Tests
             Assert.AreEqual(1, s.SkillPoints);
             s.Level = 11;
             Assert.AreEqual(4, s.SkillPoints);
-            Assert.IsFalse(s.RaiseSkill(2), "2차 전직 전에는 올릴 수 없다");
+            Assert.AreEqual(0, SkillWindow.Rows(s, 2).Count, "2차 전직 전에는 2차 스킬이 없다");
             Assert.IsTrue(s.RaiseSkill(0));
             Assert.IsTrue(s.RaiseSkill(0));
             Assert.AreEqual(2, s.SkillLevel(0));
@@ -280,7 +280,7 @@ namespace Fantasy.Tests
                 var slot = ItemWindow.SlotRect(panel, i);
                 Assert.IsTrue(panel.Contains(slot.min) && panel.Contains(slot.max), "칸 " + i);
             }
-            Assert.IsFalse(panel.Overlaps(SkillWindow.PanelRect(1820f, 4)));
+            Assert.IsFalse(panel.Overlaps(SkillWindow.PanelRect(1820f)));
             CollectionAssert.AreEqual(new[] { "장비", "소비", "기타" }, ItemWindow.Tabs);
             Assert.AreEqual(ItemWindow.SlotRect(panel, 0).xMin, ItemWindow.TabRect(panel, 0).xMin, 0.01f);
             Assert.AreEqual(ItemWindow.SlotRect(panel, 3).xMax, ItemWindow.TabRect(panel, 2).xMax, 0.01f);

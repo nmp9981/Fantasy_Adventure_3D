@@ -5,12 +5,15 @@ using Fantasy.Player;
 namespace Fantasy.UI
 {
     /// <summary>
-    /// K 키로 여닫는 스킬창. 위에서부터 제목, 전직 단계 탭, 스킬북과 직업 이름, 스킬 4줄, 남은 스킬 포인트.
+    /// K 키로 여닫는 스킬창. 위에서부터 제목, 전직 단계 탭, 스킬북과 직업 이름, 스킬 5줄(넘치면 슬라이더), 남은 스킬 포인트.
     /// 아이콘은 Resources/UI/Skills/{스킬 id}.bytes(PNG)를 읽는다.
     /// </summary>
     public static class SkillWindow
     {
-        public const float Width = 350f, RowH = 78f;
+        public const float Width = 372f, RowH = 78f;
+        /// <summary>한 번에 보이는 스킬 수. 더 많으면 슬라이더로 내린다.</summary>
+        public const int VisibleRows = 5;
+        const float ScrollW = 18f;
         const float TitleH = 42f, TabH = 34f, BookH = 80f, FootH = 48f;
 
         static readonly Color Frame = Hex("#8a9db8"), Gray = Hex("#e4e4e4"), Red = Hex("#c3141c"), Navy = Hex("#353347");
@@ -24,11 +27,23 @@ namespace Fantasy.UI
         /// <summary>탭마다 다른 스킬북 아이콘.</summary>
         public static Texture2D Book(int tab) => Icon("book_" + tab);
 
-        // 스킬이 없는 초보자도 4칸 높이를 지킨다.
-        public static float Height(int skillCount) => TitleH + TabH + BookH + Mathf.Max(4, skillCount) * RowH + 10f + FootH;
+        /// <summary>창 높이는 스킬 수와 상관없이 같다.</summary>
+        public static float Height => TitleH + TabH + BookH + VisibleRows * RowH + 10f + FootH;
+
+        static Vector2 _scroll;
+        static int _scrollTab;
+
+        /// <summary>목록을 내린 거리(px).</summary>
+        public static float ScrollY { get => _scroll.y; set => _scroll.y = value; }
+
+        /// <summary>마우스가 넘치는 목록이 있는 창 위에 있어 휠을 가져가는가.</summary>
+        public static bool TakesWheel { get; private set; }
+
+        /// <summary>count 개를 늘어놓았을 때 내릴 수 있는 최대 거리(px).</summary>
+        public static float MaxScroll(int count) => Mathf.Max(0, count - VisibleRows) * RowH;
 
         /// <summary>화면 오른쪽에 붙는 창 위치(HUD 는 1024 높이 기준).</summary>
-        public static Rect PanelRect(float screenWidth, int skillCount) => new Rect(screenWidth - Width - 20f, 44f, Width, Height(skillCount));
+        public static Rect PanelRect(float screenWidth) => new Rect(screenWidth - Width - 20f, 44f, Width, Height);
 
         /// <summary>아이콘을 읽는다. 없으면 null.</summary>
         public static Texture2D Icon(string name)
@@ -44,8 +59,10 @@ namespace Fantasy.UI
         public static void Draw(PlayerStats p, float screenWidth)
         {
             EnsureStyles();
-            var skills = p.Skills;
-            var panel = PanelRect(screenWidth, skills.Count);
+            // I 탭은 1차 직업의 스킬, II 탭은 2차 직업의 스킬이다. 공격 스킬 뒤에 패시브·버프가 온다.
+            var shown = Rows(p, Tab);
+            var panel = PanelRect(screenWidth);
+            if (_scrollTab != Tab) { _scrollTab = Tab; _scroll = Vector2.zero; }
             float x = panel.x + 6, w = panel.width - 12, y = panel.y + 6;
             Fill(panel, Frame);
 
@@ -83,15 +100,24 @@ namespace Fantasy.UI
             if (book != null) GUI.DrawTexture(new Rect(slot.x + 6, slot.y + 2, 52, 60), book);
             y += BookH;
 
-            Fill(new Rect(x, y, w, Mathf.Max(4, skills.Count) * RowH + 10), Color.white);
-            // I 탭은 1차 직업의 스킬, II 탭은 2차 직업의 스킬이다.
-            int first = Tab == 2 ? p.Class.skills.Count : 0;
-            int end = Tab == 1 ? p.Class.skills.Count : Tab == 2 ? skills.Count : 0;
-            if (end > first)
-                for (int i = first; i < end; i++) Row(p, i, new Rect(x + 6, y + 6 + (i - first) * RowH, w - 12, RowH - 6));
+            Fill(new Rect(x, y, w, VisibleRows * RowH + 10), Color.white);
+            var view = new Rect(x + 6, y + 6, w - 12, VisibleRows * RowH - 6);
+            bool overflow = shown.Count > VisibleRows;
+            TakesWheel = overflow && panel.Contains(Event.current.mousePosition);
+            _scroll.y = Mathf.Clamp(_scroll.y, 0f, MaxScroll(shown.Count));
+            if (shown.Count > 0)
+            {
+                // 잘려서 안 보이는 줄에는 툴팁을 띄우지 않는다.
+                bool over = view.Contains(Event.current.mousePosition);
+                float rowW = view.width - (overflow ? ScrollW : 0f);
+                var content = new Rect(0f, 0f, rowW, shown.Count * RowH - 6);
+                _scroll = GUI.BeginScrollView(view, _scroll, content, false, false, GUIStyle.none, overflow ? GUI.skin.verticalScrollbar : GUIStyle.none);
+                for (int n = 0; n < shown.Count; n++) Row(p, shown[n], new Rect(0f, n * RowH, rowW, RowH - 6), over);
+                GUI.EndScrollView();
+            }
             else
                 GUI.Label(new Rect(x + 6, y + 30, w - 12, 30), "아직 배울 수 있는 기술이 없습니다", _empty);
-            y += Mathf.Max(4, skills.Count) * RowH + 10;
+            y += VisibleRows * RowH + 10;
 
             var foot = new Rect(x, y, w, panel.yMax - y - 6);
             GUI.Label(new Rect(foot.x + 8, foot.y + 4, 150, foot.height - 4), "SKILL POINT", _title);
@@ -100,12 +126,25 @@ namespace Fantasy.UI
             GUI.Label(box, p.SkillPoints.ToString(), _point);
         }
 
-        static void Row(PlayerStats p, int i, Rect r)
+        /// <summary>tab 단계에 보이는 스킬의 칸 번호.</summary>
+        public static List<int> Rows(PlayerStats p, int tab)
+        {
+            var list = new List<int>();
+            for (int i = 0; i < p.Skills.Count; i++)
+            {
+                var sk = p.Skills[i];
+                bool first = p.Class.skills.Contains(sk) || p.Class.extras.Contains(sk);
+                if (tab == (first ? 1 : 2)) list.Add(i);
+            }
+            return list;
+        }
+
+        static void Row(PlayerStats p, int i, Rect r, bool hover)
         {
             var sk = p.Skills[i];
             bool locked = p.Level < sk.unlockLevel;
 
-            ItemUi.Hover(r, () => Tooltip.OfSkill(p, i));
+            if (hover) ItemUi.Hover(r, () => Tooltip.OfSkill(p, i));
 
             var iconBox = new Rect(r.x, r.y, r.height, r.height);
             Fill(iconBox, IconBox);
@@ -123,7 +162,12 @@ namespace Fantasy.UI
             GUI.Label(new Rect(info.x + 10, info.y + 6, info.width - 12, 26), sk.name, _row);
             Fill(new Rect(info.x + 8, info.y + 36, info.width - 16, 2), Color.white);
             GUI.Label(new Rect(info.x + 10, info.y + 42, 60, 26), locked ? "-" : p.SkillLevel(i).ToString(), _row);
-            string note = locked ? $"Lv.{sk.unlockLevel} 해금" : $"[{KeyBindings.Label(KeyBindings.KeyOf(KeyBindings.Skill(i)))}]  {(sk.hpCost > 0 ? $"HP {sk.hpCost} " : "")}MP {sk.mpCost}  {sk.Effect(p.SkillPower(i), false)}";
+            string key = sk.Passive ? "" : KeyBindings.Label(KeyBindings.KeyOf(p.SkillAction(i)));
+            int shownLevel = Mathf.Max(1, p.SkillLevel(i));
+            string note = locked ? $"Lv.{sk.unlockLevel} 해금"
+                : sk.Passive ? $"패시브  /{p.SkillMaxLevel(i)}"
+                : sk.HasTable ? $"[{key}]  버프  MP {sk.Value("mp", shownLevel):0}  /{p.SkillMaxLevel(i)}"
+                : $"[{key}]  {(sk.hpCost > 0 ? $"HP {sk.hpCost} " : "")}MP {sk.mpCost}  {sk.Effect(p.SkillPower(i), false)}";
             GUI.Label(new Rect(info.x + 44, info.y + 43, info.width - 80, 24), note, _small);
 
             var plus = new Rect(info.xMax - 32, info.y + 42, 26, 24);

@@ -31,6 +31,8 @@ namespace Fantasy.Data
         public string name;
         /// <summary>2차 전직으로 얻는 스킬. 1차 스킬 뒤 칸(C, V)에 붙는다.</summary>
         public List<SkillData> skills = new List<SkillData>();
+        /// <summary>2차 전직의 패시브·버프 스킬.</summary>
+        public List<SkillData> extras = new List<SkillData>();
     }
 
     [Serializable]
@@ -85,6 +87,38 @@ namespace Fantasy.Data
         /// <summary>buff·debuff·poison·freeze 가 이어지는 시간(초).</summary>
         public float seconds;
 
+        /// <summary>최대 스킬 레벨. 0 이면 ClassDatabase.skillMaxLevel.</summary>
+        public int maxLevel;
+        /// <summary>이 무기를 들었을 때만 통한다(쉼표로 여럿). 비우면 상관없다.</summary>
+        public string weapons = "";
+        /// <summary>효과 설명. {열 이름} 자리에 레벨의 값을 넣는다.</summary>
+        public string text = "";
+        /// <summary>패시브·버프의 레벨별 값. 비어 있으면 power 를 쓰는 예전 방식의 스킬이다.</summary>
+        public List<SkillColumn> table = new List<SkillColumn>();
+
+        public bool HasTable => table != null && table.Count > 0;
+        public bool Passive => type == "passive";
+
+        public bool Allows(string weaponKind) =>
+            string.IsNullOrEmpty(weapons) || Array.IndexOf(weapons.Split(','), weaponKind) >= 0;
+
+        /// <summary>level 에서의 key 값. 배우지 않았거나 없는 열이면 0.</summary>
+        public float Value(string key, int level)
+        {
+            if (level < 1 || table == null) return 0f;
+            foreach (var c in table)
+                if (c.k == key) return c.v[Mathf.Min(level, c.v.Length) - 1];
+            return 0f;
+        }
+
+        /// <summary>level 의 효과를 사람이 읽는 말로.</summary>
+        public string Describe(int level)
+        {
+            string result = text;
+            foreach (var c in table) result = result.Replace("{" + c.k + "}", Value(c.k, level).ToString("0.#"));
+            return result;
+        }
+
         /// <summary>power 가 뜻하는 것을 사람이 읽는 말로. withTime 이면 지속 시간도 붙인다.</summary>
         public string Effect(float power, bool withTime = true)
         {
@@ -122,6 +156,13 @@ namespace Fantasy.Data
     }
 
     [Serializable]
+    public class SkillColumn
+    {
+        public string k;
+        public float[] v = new float[0];
+    }
+
+    [Serializable]
     public class ClassData
     {
         public string id;
@@ -133,6 +174,8 @@ namespace Fantasy.Data
         public List<string> autoAp;
         public AttackData attack;
         public List<SkillData> skills = new List<SkillData>();
+        /// <summary>1차 전직의 패시브·버프 스킬.</summary>
+        public List<SkillData> extras = new List<SkillData>();
         public StatBlock baseStats;
         /// <summary>이 직업으로 레벨이 1 오를 때 늘어나는 HP·MP.</summary>
         public Growth levelUp = new Growth();

@@ -24,6 +24,8 @@ namespace Fantasy.Tests
             FieldHelper.Learn(_stats);
         }
 
+        int Attacks() => _stats.Skills.FindAll(k => !k.HasTable).Count;
+
         void SecondJob(string jobId)
         {
             _stats.Level = 30;
@@ -44,9 +46,9 @@ namespace Fantasy.Tests
                 {
                     _stats.StartNew(c.id);
                     FieldHelper.Learn(_stats);
-                    Assert.AreEqual(2, skills.Count);
+                    Assert.AreEqual(2, Attacks());
                     SecondJob(j.id);
-                    Assert.AreEqual(4, skills.Count, j.id);
+                    Assert.AreEqual(4, Attacks(), j.id);
                     if (j.id == "bandit") { _stats.Level = 30; _stats.AddEquip("dagger_doruko"); Assert.IsTrue(_stats.Equip(_stats.Bag.Count - 1)); }
                     for (int i = 2; i < 4; i++)
                     {

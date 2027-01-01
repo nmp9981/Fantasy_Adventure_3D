@@ -87,7 +87,8 @@ namespace Fantasy.UI
                 foreach (var key in row) DrawKey(panel, p, key, null);
 
             Fill(new Rect(panel.x + 6, panel.y + 392f, panel.width - 12, panel.height - 398f), new Color(0.9f, 0.91f, 0.93f));
-            for (int i = 0; i < p.Skills.Count; i++) DrawSource(ItemRect(panel, i, false), p, KeyBindings.Skill(i));
+            for (int i = 0, n = 0; i < p.Skills.Count; i++)
+                if (!p.Skills[i].Passive) DrawSource(ItemRect(panel, n++, false), p, p.SkillAction(i));
             for (int i = 0; i < p.Potions.Count && i < 15; i++) DrawSource(ItemRect(panel, i, true), p, KeyBindings.Potion(p.Potions[i].data.id));
 
             bool open = true;
@@ -148,8 +149,8 @@ namespace Fantasy.UI
         static void DrawAction(Rect r, PlayerStats p, string action)
         {
             var old = GUI.color;
-            int slot = KeyBindings.SkillSlot(action);
-            if (slot >= 0 && slot < p.Skills.Count)
+            int slot = p.SkillIndex(action);
+            if (slot >= 0)
             {
                 var icon = SkillWindow.Icon(p.Skills[slot].id);
                 if (p.SkillLevel(slot) < 1) GUI.color = new Color(0.45f, 0.45f, 0.45f, 0.8f);

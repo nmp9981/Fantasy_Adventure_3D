@@ -18,7 +18,7 @@ namespace Fantasy.Player
         const float ClawGap = 2.6f;
 
         PlayerStats _s;
-        readonly float[] _readyAt = new float[8];
+        readonly float[] _readyAt = new float[32];
 
         void Awake() => _s = GetComponent<PlayerStats>();
 
@@ -38,7 +38,7 @@ namespace Fantasy.Player
         /// <summary>키에 배치한 동작 하나를 한다: 스킬 시전 또는 물약 사용.</summary>
         void Run(string action)
         {
-            int slot = KeyBindings.SkillSlot(action);
+            int slot = _s.SkillIndex(action);
             if (slot >= 0) TryCast(slot);
             else if (KeyBindings.PotionId(action) is string id) _s.UsePotion(id);
         }
@@ -58,11 +58,18 @@ namespace Fantasy.Player
         {
             var sk = Get(i);
             if (sk == null || _s.Dead || _s.WeaponKind == null || (!string.IsNullOrEmpty(sk.needWeapon) && sk.needWeapon != _s.WeaponKind) || _s.SkillLevel(i) < 1 || !IsUnlocked(i) || Time.time < _readyAt[i]) return false;
+            if (sk.Passive || !sk.Allows(_s.WeaponKind) && sk.HasTable) return false;
+            // 숨어 있는 동안에는 공격하지 못한다. 숨는 스킬을 다시 쓰면 풀린다.
+            if (_s.Hidden && sk.type != "buff") return false;
+            if (_s.Hidden && sk.Value("hide", 1) > 0f) { _s.RemoveSkillBuff(sk.buff); return true; }
+            int level = _s.SkillLevel(i);
+            int mpCost = sk.HasTable ? (int)sk.Value("mp", level) : sk.mpCost;
+            int hpCost = sk.HasTable ? (int)sk.Value("hp", level) : sk.hpCost;
             // 가득 차 있고 주변에 언데드도 없으면 MP 를 쓰지 않는다
             if (sk.type == "heal" && _s.Hp >= _s.MaxHp && Undead(sk.radius).Count == 0) return false;
             // HP 를 쓰는 스킬로 죽지는 않는다. HP 가 모자라면 MP 도 쓰지 않는다.
-            if (_s.Hp <= sk.hpCost || !_s.SpendMp(sk.mpCost)) return false;
-            _s.Hp -= sk.hpCost;
+            if (_s.Hp <= hpCost || !_s.SpendMp(mpCost)) return false;
+            _s.Hp -= hpCost;
             _readyAt[i] = Time.time + sk.cooldown;
             Sfx.Play(sk.id);
 
@@ -74,8 +81,9 @@ namespace Fantasy.Player
 
             if (sk.type == "buff")
             {
-                _s.AddSkillBuff(sk, _s.SkillPower(i));
-                SkillFx.Buff(transform, sk.buff, col);
+                _s.AddSkillBuff(sk, sk.HasTable ? sk.power : _s.SkillPower(i), level);
+                string look = sk.Value("pdef", level) > 0f || sk.Value("guard", level) > 0f || sk.Value("magicGuard", level) > 0f ? "guard" : sk.buff;
+                SkillFx.Buff(transform, look, col);
             }
             else if (sk.type == "heal")
             {
@@ -107,6 +115,8 @@ namespace Fantasy.Player
                     Enemy.QuietHit = bolt;
                     targets[n].Hit(n == 0 ? dmg : Damage(i, sk), _s);
                     Enemy.QuietHit = false;
+                    _s.EatMp(targets[n]);
+                    _s.FinalAttack(targets[n], 1);
                 }
             }
             else if (sk.type == "melee") Melee(sk, col, dmg, i);
@@ -126,12 +136,18 @@ namespace Fantasy.Player
                     // 발마다 피해를 따로 굴린다.
                     Blow each = n == 0 ? dmg : Damage(i, sk);
                     var shot = Projectile.Spawn(muzzle - transform.forward * (gap * n), transform.forward,
-                        sk.range + gap * n, each, _s, col, sk.pierce, shape);
+                        sk.range * _s.RangeScale + gap * n, each, _s, col, sk.pierce, shape);
                     shot.Line = n;
                     shot.Volley = volley;
                     shot.Dress(sk.fx);
                     Blow around = sk.directPower > 0f ? Damage(sk, _s.SkillPower(i)) : each;     // 주변 대상의 피해
-                    if (!string.IsNullOrEmpty(sk.effect)) shot.OnHit = (e, dealt) => OnShotHit(sk, col, around, e, dealt);
+                    int line = Mathf.Max(1, sk.shots);
+                    shot.OnHit = (e, dealt) =>
+                    {
+                        if (!string.IsNullOrEmpty(sk.effect)) OnShotHit(sk, col, around, e, dealt);
+                        _s.EatMp(e);
+                        _s.FinalAttack(e, line);
+                    };
                 }
             }
             return true;
@@ -194,6 +210,7 @@ namespace Fantasy.Player
                 // 여러 번 치는 스킬은 숫자를 한 줄씩 위에 쌓는다. 중간에 죽으면 멈춘다.
                 for (int h = 0; h < Mathf.Max(1, sk.shots) && !targets[n].Dead; h++)
                     targets[n].Hit(n == 0 && h == 0 ? dmg : Damage(slot, sk), _s, h);
+                _s.FinalAttack(targets[n], Mathf.Max(1, sk.shots));
             }
         }
 

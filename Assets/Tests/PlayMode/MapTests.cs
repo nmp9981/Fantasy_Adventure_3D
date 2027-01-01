@@ -20,9 +20,11 @@ namespace Fantasy.Tests
         /// <summary>SP 와 상관없이 모든 스킬을 1레벨로 배운다(스킬을 시전하는 테스트용).</summary>
         public static void Learn(PlayerStats s)
         {
-            var field = typeof(PlayerStats).GetField("_skillUps", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            var ups = (int[])field.GetValue(s);
-            for (int i = 0; i < ups.Length; i++) ups[i] = Mathf.Max(1, ups[i]);
+            var field = typeof(PlayerStats).GetField("_skillLevels", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var levels = (System.Collections.Generic.Dictionary<string, int>)field.GetValue(s);
+            // 공격 스킬만 배운다. 패시브는 능력치를 바꾸므로 따로 배우게 둔다.
+            foreach (var sk in s.Skills)
+                if (!sk.HasTable) levels[sk.id] = levels.TryGetValue(sk.id, out var lv) && lv > 0 ? lv : 1;
         }
 
         /// <summary>Field 장면을 열고(처음 맵 자동 로드 포함) 지정한 맵을 불러온다.</summary>

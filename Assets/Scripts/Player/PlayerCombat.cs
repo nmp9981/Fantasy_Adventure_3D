@@ -27,7 +27,7 @@ namespace Fantasy.Player
         /// <summary>쿨다운이 지났으면 공격하고 true. 입력과 분리해 테스트할 수 있게 공개한다.</summary>
         public bool TryAttack()
         {
-            if (!_s.Ready || _s.Dead || Time.time < _next) return false;
+            if (!_s.Ready || _s.Dead || _s.Hidden || Time.time < _next) return false;
             var a = _s.Class.attack;
             _next = Time.time + a.cooldown * _s.AttackCooldownScale;
             AttackCount++;
@@ -55,7 +55,7 @@ namespace Fantasy.Player
                 var shape = weapon == "bow" || weapon == "crossbow" ? Projectile.Shape.Arrow : weapon == "claw" ? Projectile.Shape.Shuriken : Projectile.Shape.Orb;
                 if (shape == Projectile.Shape.Orb) Fx.Burst(muzzle, col, 1.2f);
                 else muzzle += Vector3.up * 0.2f;
-                Projectile.Spawn(muzzle, transform.forward, a.range, _s.MakeBlow(), _s, col, false, shape);
+                Projectile.Spawn(muzzle, transform.forward, a.range * _s.RangeScale, _s.MakeBlow(), _s, col, false, shape);
             }
             else Strike(a.range, a.hitHeight, col, stab);
             return true;

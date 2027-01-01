@@ -25,10 +25,11 @@ namespace Fantasy.Tests
             {
                 s.StartNew(cls);
                 FieldHelper.Learn(s);
-                foreach (var sk in s.Skills) ids.Add(sk.id);
+                foreach (var sk in s.Skills) if (!sk.Passive) ids.Add(sk.id);
                 foreach (var job in Fantasy.Data.ClassDatabase.Load().Find(cls).jobs) foreach (var sk in job.skills) ids.Add(sk.id);
+                foreach (var job in Fantasy.Data.ClassDatabase.Load().Find(cls).jobs) foreach (var sk in job.extras) if (!sk.Passive) ids.Add(sk.id);
             }
-            Assert.AreEqual(26, ids.Count);
+            Assert.AreEqual(41, ids.Count);
             foreach (var id in ids) Assert.IsNotNull(Sfx.Clip(id), id + " 효과음이 없다");
             Assert.AreEqual(ids.Count, ids.Select(id => Sfx.Clip(id)).Distinct().Count());
         }

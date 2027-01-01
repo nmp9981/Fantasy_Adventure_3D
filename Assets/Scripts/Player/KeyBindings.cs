@@ -7,12 +7,12 @@ namespace Fantasy.Player
 {
     /// <summary>
     /// 스킬·물약 키 배치. 이 컴퓨터에 남는다(PlayerPrefs, 바꾸는 즉시 저장).
-    /// 동작은 "skill:슬롯번호" 또는 "potion:아이템id" 이다. 한 동작은 한 키에만 놓인다.
+    /// 동작은 "skill:슬롯번호", "buff:스킬id", "potion:아이템id" 이다. 한 동작은 한 키에만 놓인다.
     /// </summary>
     public static class KeyBindings
     {
         public const string PrefKey = "keys.binds";
-        const string SkillHead = "skill:", PotionHead = "potion:";
+        const string SkillHead = "skill:", BuffHead = "buff:", PotionHead = "potion:";
 
         /// <summary>배치할 수 있는 키. 이동·점프·공격·창 열기에 쓰는 키는 없다.</summary>
         public static readonly Key[] Bindable =
@@ -52,6 +52,9 @@ namespace Fantasy.Player
         };
 
         public static string Skill(int slot) => SkillHead + slot;
+        public static string Buff(string id) => BuffHead + id;
+        public static string BuffId(string action) =>
+            action != null && action.StartsWith(BuffHead) ? action.Substring(BuffHead.Length) : null;
         public static string Potion(string id) => PotionHead + id;
 
         /// <summary>action 이 스킬이면 슬롯 번호, 아니면 -1.</summary>
