@@ -8,7 +8,7 @@ namespace Fantasy.Player
 {
     /// <summary>
     /// 직업별 스킬. classes.json 의 skills 순서대로 슬롯 0,1,… 이고, KeyBindings 에 배치한 키로 시전한다(물약도 같다).
-    /// MP 를 소모하고, 쿨다운이 있으며, unlockLevel 이 되어야 쓸 수 있다.
+    /// MP 를 소모하고, 쿨다운이 있으며, unlockLevel 이 되고 SP 로 배워야(1레벨 이상) 쓸 수 있다.
     /// </summary>
     public class PlayerSkills : MonoBehaviour
     {
@@ -24,15 +24,7 @@ namespace Fantasy.Player
 
         public int Count => _s != null && _s.Ready ? _s.Skills.Count : 0;
         public SkillData Get(int i) => i >= 0 && i < Count ? _s.Skills[i] : null;
-        public bool IsUnlocked(int i) { var sk = Get(i); return sk != null && _s.Level >= sk.unlockLevel && MetRequirement(sk); }
-
-        /// <summary>선행 스킬을 해금했고 필요한 레벨에 닿았는가.</summary>
-        bool MetRequirement(SkillData sk)
-        {
-            if (string.IsNullOrEmpty(sk.requires)) return true;
-            int j = _s.Skills.FindIndex(k => k.id == sk.requires);
-            return j >= 0 && _s.Level >= _s.Skills[j].unlockLevel && _s.SkillLevel(j) >= sk.requiresLevel;
-        }
+        public bool IsUnlocked(int i) => Get(i) != null && _s.SkillUnlocked(i);
         public float CooldownLeft(int i) => Mathf.Max(0f, _readyAt[i] - Time.time);
 
         void Update()
@@ -65,7 +57,7 @@ namespace Fantasy.Player
         public bool TryCast(int i)
         {
             var sk = Get(i);
-            if (sk == null || _s.Dead || _s.WeaponKind == null || (!string.IsNullOrEmpty(sk.needWeapon) && sk.needWeapon != _s.WeaponKind) || !IsUnlocked(i) || Time.time < _readyAt[i]) return false;
+            if (sk == null || _s.Dead || _s.WeaponKind == null || (!string.IsNullOrEmpty(sk.needWeapon) && sk.needWeapon != _s.WeaponKind) || _s.SkillLevel(i) < 1 || !IsUnlocked(i) || Time.time < _readyAt[i]) return false;
             // 가득 차 있고 주변에 언데드도 없으면 MP 를 쓰지 않는다
             if (sk.type == "heal" && _s.Hp >= _s.MaxHp && Undead(sk.radius).Count == 0) return false;
             // HP 를 쓰는 스킬로 죽지는 않는다. HP 가 모자라면 MP 도 쓰지 않는다.

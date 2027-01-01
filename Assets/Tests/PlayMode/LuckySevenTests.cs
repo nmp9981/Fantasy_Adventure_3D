@@ -17,6 +17,7 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             var stats = FieldHelper.Stats;
             stats.StartNew("thief");
+            FieldHelper.Learn(stats);
             yield return null;
             var skills = stats.GetComponent<PlayerSkills>();
             var sk = skills.Get(0);

@@ -21,12 +21,14 @@ namespace Fantasy.Tests
             _stats = _player.AddComponent<PlayerStats>();
             _combat = _player.AddComponent<PlayerCombat>();
             _stats.StartNew(classId);          // 플레이어는 원점에서 +Z 를 본다
+            FieldHelper.Learn(_stats);
         }
 
         void SecondJob(string jobId)
         {
             _stats.Level = 30;
             Assert.IsTrue(_stats.AdvanceSecond(jobId), jobId);
+            FieldHelper.Learn(_stats);
         }
 
         [UnityTest]
@@ -41,6 +43,7 @@ namespace Fantasy.Tests
                 foreach (var j in c.jobs ?? new System.Collections.Generic.List<Fantasy.Data.JobData>())
                 {
                     _stats.StartNew(c.id);
+                    FieldHelper.Learn(_stats);
                     Assert.AreEqual(2, skills.Count);
                     SecondJob(j.id);
                     Assert.AreEqual(4, skills.Count, j.id);
@@ -71,6 +74,7 @@ namespace Fantasy.Tests
             Assert.AreEqual(defense + 20, _stats.Defense);
 
             _stats.StartNew("mage");
+            FieldHelper.Learn(_stats);
             Assert.AreEqual(0, _stats.SkillBuffs.Count, "새 캐릭터에는 버프가 없다");
             SecondJob("cleric");
             yield return new WaitForSeconds(1.2f);
@@ -99,6 +103,7 @@ namespace Fantasy.Tests
             Assert.Less(e.Hp, after, "중독 피해가 이어져야 한다");
 
             _stats.StartNew("warrior");
+            FieldHelper.Learn(_stats);
             SecondJob("page");
             e.touchDamage = 100;
             e.transform.position = new Vector3(0, 0, 3f);
@@ -123,6 +128,7 @@ namespace Fantasy.Tests
             Assert.AreEqual(apart.maxHp, apart.Hp);
 
             _stats.StartNew("thief");
+            FieldHelper.Learn(_stats);
             SecondJob("assassin");
             _stats.Hp = 1; a.transform.position = new Vector3(0, 0.5f, 4f); beside.transform.position = new Vector3(9f, 0, 0);
             Assert.IsTrue(skills.TryCast(2));

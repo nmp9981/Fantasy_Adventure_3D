@@ -24,6 +24,7 @@ namespace Fantasy.Tests
             foreach (var cls in new[] { "warrior", "mage", "archer", "thief" })
             {
                 s.StartNew(cls);
+                FieldHelper.Learn(s);
                 foreach (var sk in s.Skills) ids.Add(sk.id);
                 foreach (var job in Fantasy.Data.ClassDatabase.Load().Find(cls).jobs) foreach (var sk in job.skills) ids.Add(sk.id);
             }
@@ -40,6 +41,7 @@ namespace Fantasy.Tests
             var s = _go.AddComponent<PlayerStats>();
             var skills = _go.AddComponent<PlayerSkills>();
             s.StartNew("warrior");
+            FieldHelper.Learn(s);
             yield return null;
             Assert.IsTrue(skills.TryCast(0));
             Assert.AreEqual("power_strike", Sfx.Last);

@@ -519,8 +519,10 @@ namespace Fantasy.Player
         {
             var next = Db.Find(classId);
             if (Tier != 0 || !CanAdvance || next == null || next.id == Db.startClass || Level < Db.FirstJobLevel(next)) return false;
+            Grow();
             var old = Class;
             Class = next;
+            Add(next.advance);
             _apStr = _apDex = _apInt = _apLuk = 0;
             int points = AbilityPoints;
             switch (Class.attack.mainStat)
@@ -556,7 +558,9 @@ namespace Fantasy.Player
         {
             var next = Ready ? Class.jobs?.Find(j => j.id == jobId) : null;
             if (Tier != 1 || !CanAdvance || next == null) return false;
+            Grow();
             Job = next;
+            Add(next.advance);
             RefreshSkills();
             Recalc(true);
             Fantasy.Combat.Fx.LevelUp(transform);
@@ -574,6 +578,7 @@ namespace Fantasy.Player
             _apStr = _apDex = _apInt = _apLuk = 0;
             _skillUps = new int[Class.skills.Count + JobSkillSlots];
             Meso = 0;
+            ReplayGrowth();
             GiveStartItems();
             GiveStartPotions();
             _scrolls.Clear();
@@ -612,12 +617,14 @@ namespace Fantasy.Player
             RefreshSkills();
             _skillBuffs.Clear();
             _skillUps = new int[Class.skills.Count + JobSkillSlots];
-            int sp = Db.skillPointsPerLevel * (Level - 1);
+            int sp = EarnedSkillPoints;
             for (int i = 0; s.skillUps != null && i < Skills.Count && i < s.skillUps.Length; i++)
             {
-                _skillUps[i] = Mathf.Clamp(s.skillUps[i], 0, Mathf.Min(sp, Db.skillMaxLevel - 1));
+                _skillUps[i] = Mathf.Clamp(s.skillUps[i], 0, Mathf.Min(sp, Db.skillMaxLevel));
                 sp -= _skillUps[i];
             }
+            _hpGain = s.hpGain; _mpGain = s.mpGain; _grownLevel = s.grownLevel;
+            if (_grownLevel < 1) ReplayGrowth();
             LoadItems(s);
             LoadPotions(s);
             _buffs.Clear();
@@ -639,6 +646,7 @@ namespace Fantasy.Player
                 classId = Class.id, jobId = Job != null ? Job.id : "", name = CharacterName, level = Level, exp = CurExp, hp = Hp, mp = Mp,
                 apStr = _apStr, apDex = _apDex, apInt = _apInt, apLuk = _apLuk,
                 skillUps = (int[])_skillUps.Clone(),
+                hpGain = _hpGain, mpGain = _mpGain, grownLevel = _grownLevel,
                 meso = Meso,
                 quests = Quests.Save(),
                 hasItems = true,
@@ -664,6 +672,44 @@ namespace Fantasy.Player
             SaveSystem.Save(ToSave());
         }
 
+        int _hpGain, _mpGain, _grownLevel = 1;
+
+        static int Pick(int min, int max) =>
+            min + Mathf.Min(max - min, (int)(Fantasy.Combat.CombatRules.Roll() * (max - min + 1)));
+
+        void Add(Fantasy.Data.Growth g)
+        {
+            _hpGain += Pick(g.hpMin, g.hpMax);
+            _mpGain += Pick(g.mpMin, g.mpMax);
+        }
+
+        // 아직 더하지 않은 레벨의 HP·MP 를 지금 직업의 범위에서 뽑아 더한다.
+        void Grow()
+        {
+            while (_grownLevel < Level) GrowOne(Class);
+        }
+
+        void GrowOne(Fantasy.Data.ClassData job)
+        {
+            _grownLevel++;
+            Add(job.levelUp);
+            if (job.levelUp.intMp) _mpGain += (job.baseStats.intel + _apInt) / 10;
+        }
+
+        // 기록이 없는 캐릭터(예전 저장, 직업을 지정해 새로 만든 경우)는 초보자부터 지나온 것으로 치고 다시 뽑는다.
+        void ReplayGrowth()
+        {
+            _hpGain = _mpGain = 0;
+            _grownLevel = 1;
+            if (Class.id == Db.startClass) return;
+            var beginner = Db.Find(Db.startClass);
+            while (_grownLevel < Mathf.Min(Level, Db.FirstJobLevel(Class))) GrowOne(beginner);
+            Add(Class.advance);
+            if (Job == null) return;
+            while (_grownLevel < Mathf.Min(Level, Db.secondJobLevel)) GrowOne(Class);
+            Add(Job.advance);
+        }
+
         void Recalc(bool fill)
         {
             RefreshStats();
@@ -678,7 +724,10 @@ namespace Fantasy.Player
 
         void RefreshStats()
         {
-            Stats = Class.StatsAt(Level);
+            Grow();
+            Stats = Class.Base();
+            var start = Db.Find(Db.startClass).baseStats;           // HP·MP 는 초보자에서 시작해 쌓아 온 값이다
+            Stats.hp = start.hp + _hpGain; Stats.mp = start.mp + _mpGain;
             Stats.str += _apStr + Sum(i => i.str); Stats.dex += _apDex + Sum(i => i.dex);
             Stats.intel += _apInt + Sum(i => i.intel); Stats.luk += _apLuk + Sum(i => i.luk);
             Stats.hp += Sum(i => i.hp); Stats.mp += Sum(i => i.mp);
@@ -709,27 +758,42 @@ namespace Fantasy.Player
             return used;
         }
 
+        /// <summary>
+        /// 지금까지 받은 스킬 포인트. 초보자는 없다. 전직할 때마다 1, 1차 전직 레벨을 넘은 레벨마다 skillPointsPerLevel.
+        /// </summary>
+        int EarnedSkillPoints =>
+            Tier == 0 ? 0 : Tier + Db.skillPointsPerLevel * Mathf.Max(0, Level - Db.FirstJobLevel(Class));
+
         /// <summary>아직 쓰지 않은 스킬 포인트.</summary>
         public int SkillPoints
         {
             get
             {
-                int left = Db.skillPointsPerLevel * (Level - 1);
+                int left = EarnedSkillPoints;
                 foreach (int u in _skillUps) left -= u;
-                return left;
+                return Mathf.Max(0, left);
             }
         }
 
-        /// <summary>슬롯 i 스킬의 레벨(1부터).</summary>
-        public int SkillLevel(int i) => i >= 0 && i < _skillUps.Length ? 1 + _skillUps[i] : 1;
+        /// <summary>슬롯 i 스킬의 레벨. 배우기 전에는 0.</summary>
+        public int SkillLevel(int i) => i >= 0 && i < _skillUps.Length ? _skillUps[i] : 0;
 
-        /// <summary>스킬 레벨을 반영한 위력 배율.</summary>
-        public float SkillPower(int i) => Skills[i].power * (1f + Db.skillPowerPerLevel * (SkillLevel(i) - 1));
+        /// <summary>스킬 레벨을 반영한 위력 배율. 배우기 전에는 1레벨의 값을 보여 준다.</summary>
+        public float SkillPower(int i) => Skills[i].power * (1f + Db.skillPowerPerLevel * Mathf.Max(0, SkillLevel(i) - 1));
+
+        /// <summary>슬롯 i 의 해금 레벨과 선행 스킬 조건을 채웠는가.</summary>
+        public bool SkillUnlocked(int i)
+        {
+            if (!Ready || i < 0 || i >= Skills.Count || Level < Skills[i].unlockLevel) return false;
+            var sk = Skills[i];
+            if (string.IsNullOrEmpty(sk.requires)) return true;
+            int j = Skills.FindIndex(k => k.id == sk.requires);
+            return j >= 0 && Level >= Skills[j].unlockLevel && SkillLevel(j) >= sk.requiresLevel;
+        }
 
         /// <summary>슬롯 i 를 올릴 수 있는가: 포인트가 있고, 해금됐고, 상한 전이어야 한다.</summary>
         public bool CanRaiseSkill(int i) =>
-            Ready && !Dead && i >= 0 && i < Skills.Count && SkillPoints > 0
-            && Level >= Skills[i].unlockLevel && SkillLevel(i) < Db.skillMaxLevel;
+            !Dead && SkillPoints > 0 && SkillUnlocked(i) && SkillLevel(i) < Db.skillMaxLevel;
 
         /// <summary>스킬 포인트 1 로 슬롯 i 의 레벨을 올린다.</summary>
         public bool RaiseSkill(int i)

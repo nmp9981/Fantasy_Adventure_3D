@@ -113,7 +113,7 @@ namespace Fantasy.UI
             var old = GUI.color;
             if (icon != null)
             {
-                GUI.color = locked ? new Color(0.45f, 0.45f, 0.45f, 0.8f) : Color.white;
+                GUI.color = locked || p.SkillLevel(i) < 1 ? new Color(0.45f, 0.45f, 0.45f, 0.8f) : Color.white;
                 GUI.DrawTexture(new Rect(iconBox.x + 8, iconBox.y + 8, iconBox.width - 16, iconBox.height - 16), icon);
                 GUI.color = old;
             }

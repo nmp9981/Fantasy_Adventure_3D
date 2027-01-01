@@ -98,10 +98,11 @@ namespace Fantasy.UI
         {
             var sk = p.Skills[i];
             int level = p.SkillLevel(i);
-            string Line(int lv) => $"{(sk.hpCost > 0 ? $"HP -{sk.hpCost}, " : "")}MP -{sk.mpCost}, {sk.Effect(sk.power * (1f + p.Db.skillPowerPerLevel * (lv - 1)))}";
+            string Line(int lv) => $"{(sk.hpCost > 0 ? $"HP -{sk.hpCost}, " : "")}MP -{sk.mpCost}, {sk.Effect(sk.power * (1f + p.Db.skillPowerPerLevel * Mathf.Max(0, lv - 1)))}";
 
             string[] levels;
             if (p.Level < sk.unlockLevel) levels = new[] { $"[레벨 {sk.unlockLevel}에 해금]", Line(level) };
+            else if (level == 0) levels = new[] { "[레벨 0 -> 1]", Line(1) };
             else if (level >= p.Db.skillMaxLevel) levels = new[] { $"[레벨 {level}]", Line(level) };
             else levels = new[] { $"[레벨 {level} -> {level + 1}]", Line(level), Line(level + 1) };
 

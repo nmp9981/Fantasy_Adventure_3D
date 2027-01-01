@@ -95,6 +95,57 @@ namespace Fantasy.Tests
             }
         }
 
+        // 레벨을 하나 올리고 늘어난 (HP, MP) 를 돌려준다.
+        (int hp, int mp) Gain(System.Action action)
+        {
+            int hp = _s.MaxHp, mp = _s.MaxMp;
+            action();
+            return (_s.MaxHp - hp, _s.MaxMp - mp);
+        }
+
+        [TestCase("warrior", "fighter", 0f, 200, 0, 24, 4, true, 300, 0)]
+        [TestCase("warrior", "fighter", 0.9999f, 250, 0, 28, 6, true, 360, 0)]
+        [TestCase("warrior", "page", 0f, 200, 0, 24, 4, true, 110, 100)]
+        [TestCase("warrior", "spearman", 0.9999f, 250, 0, 28, 6, true, 150, 0)]
+        [TestCase("mage", "cleric", 0f, 0, 110, 10, 22, true, 0, 300)]
+        [TestCase("mage", "cleric", 0.9999f, 0, 150, 14, 24, true, 0, 340)]
+        [TestCase("archer", "hunter", 0f, 100, 30, 20, 14, true, 300, 150)]
+        [TestCase("thief", "assassin", 0.9999f, 150, 50, 24, 16, true, 340, 200)]
+        public void HpAndMp_GrowByTheJobRules(string job, string second, float roll, int firstHp, int firstMp,
+            int levelHp, int levelMp, bool intBonus, int secondHp, int secondMp)
+        {
+            var keep = Fantasy.Combat.CombatRules.Roll;
+            try
+            {
+                Fantasy.Combat.CombatRules.Roll = () => roll;
+                int low = roll < 0.5f ? 1 : 0;
+                _s.StartNew(_s.Db.startClass);
+                int level = _s.Db.FirstJobLevel(_s.Db.Find(job));
+                var beginner = Gain(() => { _s.Level = level - 1; _s.AddExp(_s.Exp.NeedFor(level - 1)); });
+                Assert.AreEqual((level - 1) * (low == 1 ? 12 : 16), beginner.hp, "초보자 HP");
+                Assert.AreEqual((level - 1) * (low == 1 ? 10 : 12), beginner.mp, "초보자 MP");
+
+                Assert.AreEqual((firstHp, firstMp), Gain(() => Assert.IsTrue(_s.AdvanceFirst(job))), "1차 전직");
+                var up = Gain(() => _s.AddExp(_s.Exp.NeedFor(_s.Level)));
+                Assert.AreEqual(levelHp, up.hp, "레벨업 HP");
+                Assert.AreEqual(levelMp + (intBonus ? _s.Stats.intel / 10 : 0), up.mp, "레벨업 MP");
+
+                _s.Level = _s.Db.secondJobLevel - 1;
+                _s.AddExp(_s.Exp.NeedFor(_s.Level));
+                Assert.AreEqual((secondHp, secondMp), Gain(() => Assert.IsTrue(_s.AdvanceSecond(second))), "2차 전직");
+
+                int hp = _s.MaxHp, mp = _s.MaxMp;
+                var save = _s.ToSave();
+                _s.StartNew(_s.Db.startClass);
+                _s.ApplySave(save);
+                Assert.AreEqual((hp, mp), (_s.MaxHp, _s.MaxMp), "저장한 HP·MP 는 다시 뽑지 않는다");
+                save.grownLevel = 0; save.hpGain = 0; save.mpGain = 0;          // 예전 저장
+                _s.ApplySave(save);
+                Assert.Greater(_s.MaxHp, _s.Db.Find(_s.Db.startClass).baseStats.hp + 29 * 10, "예전 저장은 지나온 레벨만큼 다시 채운다");
+            }
+            finally { Fantasy.Combat.CombatRules.Roll = keep; }
+        }
+
         [Test]
         public void JobNames_MatchTheDesign()
         {

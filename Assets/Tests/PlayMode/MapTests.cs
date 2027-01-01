@@ -17,6 +17,14 @@ namespace Fantasy.Tests
         public static PlayerStats Stats => UnityEngine.Object.FindFirstObjectByType<PlayerStats>();
         public static MapLoader Loader => MapLoader.Instance;
 
+        /// <summary>SP 와 상관없이 모든 스킬을 1레벨로 배운다(스킬을 시전하는 테스트용).</summary>
+        public static void Learn(PlayerStats s)
+        {
+            var field = typeof(PlayerStats).GetField("_skillUps", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var ups = (int[])field.GetValue(s);
+            for (int i = 0; i < ups.Length; i++) ups[i] = Mathf.Max(1, ups[i]);
+        }
+
         /// <summary>Field 장면을 열고(처음 맵 자동 로드 포함) 지정한 맵을 불러온다.</summary>
         public static IEnumerator Open(string mapId)
         {

@@ -37,6 +37,7 @@ namespace Fantasy.Tests
             foreach (var c in _s.Db.classes)
             {
                 _s.StartNew(c.id);
+                FieldHelper.Learn(_s);
                 Assert.AreEqual(c.weapon.name, _s.Equipped("WEAPON").name, c.id);
                 Assert.AreEqual(5, _s.Bag.Count, c.id);
                 foreach (var item in _s.Items.items) Assert.IsNotNull(ItemUi.Icon(item.icon), item.id);
@@ -47,6 +48,7 @@ namespace Fantasy.Tests
         public void WearingAndTakingOff_ChangesStats()
         {
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             int dex = _s.Stats.dex;
             Assert.AreEqual(3, _s.Defense, "(3×STR 9 + DEX 8) / 9");
 
@@ -68,6 +70,7 @@ namespace Fantasy.Tests
         public void Weapon_RaisesAttack_AndLeavesTheHand()
         {
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             var model = _go.GetComponent<HumanoidModel>();
             _s.AttackRange(out _, out int armed);
             Assert.AreEqual("sword1h", model.WeaponKind);
@@ -91,6 +94,7 @@ namespace Fantasy.Tests
         public void Defense_ReducesDamage()
         {
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             _s.InvincibleSeconds = 0f;
             int hp = _s.Hp;
             _s.TakeDamage(20);
@@ -108,6 +112,7 @@ namespace Fantasy.Tests
         public void Armor_ShowsOnBody_AndComesOff()
         {
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             var model = _go.GetComponent<HumanoidModel>();
             Assert.AreEqual(0, model.Worn.Count);
             int bare = model.GetComponentsInChildren<Renderer>().Length;
@@ -125,6 +130,7 @@ namespace Fantasy.Tests
             _s.ApplySave(save);
             Assert.AreEqual(5, model.Worn.Count, "불러오면 입은 모습도 돌아온다");
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             Assert.AreEqual(0, model.Worn.Count);
         }
 
@@ -132,6 +138,7 @@ namespace Fantasy.Tests
         public void Potion_Restores_AndRunsOut()
         {
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             _s.InvincibleSeconds = 0f;
             Assert.AreEqual(2, _s.Potions.Count);
             Assert.AreEqual(30, _s.Potions[0].count);
@@ -150,6 +157,7 @@ namespace Fantasy.Tests
 
             var save = _s.ToSave();
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             _s.ApplySave(save);
             Assert.AreEqual(29, _s.Potions[0].count);
 
@@ -169,11 +177,13 @@ namespace Fantasy.Tests
         public void Save_KeepsEquipment_AndOldSaveGetsStartItems()
         {
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             _s.Equip(Index("cap_leather"));
             _s.Unequip("WEAPON");
             var save = _s.ToSave();
 
             _s.StartNew("warrior");
+            FieldHelper.Learn(_s);
             _s.ApplySave(save);
             Assert.AreEqual("cap_leather", _s.Equipped("CAP").id);
             Assert.IsNull(_s.Equipped("WEAPON"));

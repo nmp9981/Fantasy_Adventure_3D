@@ -25,6 +25,7 @@ namespace Fantasy.Tests
             foreach (var (id, kind, name) in Cases)
             {
                 stats.StartNew(id);
+                FieldHelper.Learn(stats);
                 yield return null;
                 var model = stats.GetComponent<HumanoidModel>();
                 Assert.AreEqual(name, stats.Class.weapon.name);
@@ -41,6 +42,7 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             var stats = FieldHelper.Stats;
             stats.StartNew("archer");
+            FieldHelper.Learn(stats);
             yield return null;
             Assert.IsTrue(stats.GetComponent<PlayerCombat>().TryAttack());
             var shots = Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None);
@@ -55,6 +57,7 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             var stats = FieldHelper.Stats;
             stats.StartNew("thief");
+            FieldHelper.Learn(stats);
             yield return null;
             Assert.IsTrue(stats.GetComponent<PlayerCombat>().TryAttack());
             var shots = Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None);
@@ -68,6 +71,7 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             var stats = FieldHelper.Stats;
             stats.StartNew("thief");
+            FieldHelper.Learn(stats);
             foreach (var other in Enemy.All.ToArray()) Object.DestroyImmediate(other.gameObject);
             var roll = CombatRules.Roll;
             CombatRules.Roll = () => 0.99f;                 // 빗나감·치명타 없음
@@ -91,6 +95,7 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             var stats = FieldHelper.Stats;
             stats.StartNew("archer");
+            FieldHelper.Learn(stats);
             foreach (var other in Enemy.All.ToArray()) Object.DestroyImmediate(other.gameObject);
             var go = new GameObject("AimTarget");
             var e = go.AddComponent<Enemy>(); e.speed = 0f; e.touchDamage = 0;
@@ -114,6 +119,7 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             var stats = FieldHelper.Stats;
             stats.StartNew("warrior");
+            FieldHelper.Learn(stats);
             yield return null;
             Assert.AreEqual(14, WeaponModel.Kinds.Count);
             var model = stats.GetComponent<HumanoidModel>();
@@ -135,6 +141,7 @@ namespace Fantasy.Tests
             foreach (var (cls, id, kind, shots) in new[] { ("thief", "dagger_short", "dagger", 0), ("archer", "crossbow_oak", "crossbow", 1) })
             {
                 stats.StartNew(cls);
+                FieldHelper.Learn(stats);
                 stats.AddMeso(10000);
                 Assert.IsTrue(stats.Buy(id, out var why), why);
                 int index = 0;
@@ -158,6 +165,7 @@ namespace Fantasy.Tests
             yield return FieldHelper.Open("forest");
             var stats = FieldHelper.Stats;
             stats.StartNew("warrior");
+            FieldHelper.Learn(stats);
             stats.transform.rotation = Quaternion.Euler(0, 90f, 0);
             var model = stats.GetComponent<HumanoidModel>();
             foreach (var kind in WeaponModel.Kinds)
@@ -188,6 +196,7 @@ namespace Fantasy.Tests
             foreach (var (id, _, _) in Cases)
             {
                 stats.StartNew(id);
+                FieldHelper.Learn(stats);
                 stats.transform.rotation = Quaternion.Euler(0, 90f, 0);
                 for (int i = 0; i < 30; i++) yield return null;
                 Shoot(cam, stats.transform, Path.Combine(dir, id + "_stand.png"));

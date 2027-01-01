@@ -102,12 +102,13 @@ namespace Fantasy.Combat
             // 옆에서 보는 카메라(+Z 방향)를 향한 평면에 그린다. 몬스터에 가리지 않게 앞으로 당긴다.
             root.transform.position = pos + Offset(0f, 0.25f, -0.7f);
             root.transform.rotation = Facing * Quaternion.Euler(0f, 0f, mirror ? 38f : -38f);
-            var edge = color * new Color(0.45f, 0.55f, 0.9f, 1f); edge.a = 1f;
+            var edge = color; edge.a = 1f;
+            var core = Color.Lerp(edge, new Color(0.35f, 0.75f, 1f), 0.6f);
             for (int i = -1; i <= 1; i++)
             {
                 float length = i == 0 ? 2.1f : 1.6f;
                 ClawMark(root.transform, new Vector3(i * 0.42f, length / 2f, 0f), 0.3f, length, edge);
-                ClawMark(root.transform, new Vector3(i * 0.42f, length / 2f - 0.08f, -0.02f), 0.13f, length - 0.2f, Color.white);
+                ClawMark(root.transform, new Vector3(i * 0.42f, length / 2f - 0.08f, -0.02f), 0.13f, length - 0.2f, core);
             }
             Object.Destroy(root, 0.4f);
         }

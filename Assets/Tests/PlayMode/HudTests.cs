@@ -35,12 +35,16 @@ namespace Fantasy.Tests
             yield return null;
 
             s.StartNew("warrior", "   ");
+            FieldHelper.Learn(s);
             Assert.AreEqual(Fantasy.Player.PlayerStats.DefaultName, s.CharacterName);
             s.StartNew("warrior", "  아주아주아주아주긴이름입니다  ");
+            FieldHelper.Learn(s);
             Assert.AreEqual(Fantasy.Player.PlayerStats.MaxNameLength, s.CharacterName.Length);
             s.StartNew("warrior", " 시그마 ");
+            FieldHelper.Learn(s);
             var save = s.ToSave();
             s.StartNew("mage");
+            FieldHelper.Learn(s);
             s.ApplySave(save);
             Assert.AreEqual("시그마", s.CharacterName);
             save.name = "";                                     // 이름이 없던 예전 저장 파일
@@ -57,6 +61,7 @@ namespace Fantasy.Tests
             var s = go.AddComponent<Fantasy.Player.PlayerStats>();
             yield return null;
             s.StartNew("warrior", "시그마");
+            FieldHelper.Learn(s);
 
             var info = StatWindow.InfoRows(s);
             CollectionAssert.AreEqual(new[] { "이름", "직업", "레벨", "길드", "HP", "MP", "경험치", "인기도" }, System.Array.ConvertAll(info, r => r.Label));
@@ -81,6 +86,7 @@ namespace Fantasy.Tests
             var s = go.AddComponent<Fantasy.Player.PlayerStats>();
             yield return null;
             s.StartNew("warrior");
+            FieldHelper.Learn(s);
             Assert.AreEqual(0, s.AbilityPoints);
             Assert.IsFalse(s.AddStat("STR"), "포인트가 없으면 올릴 수 없다");
 
@@ -97,6 +103,7 @@ namespace Fantasy.Tests
 
             var save = s.ToSave();
             s.StartNew("warrior");
+            FieldHelper.Learn(s);
             Assert.AreEqual(9, s.Stats.str);
             s.ApplySave(save);
             Assert.AreEqual(11, s.Stats.str);
@@ -119,7 +126,8 @@ namespace Fantasy.Tests
                 ("warrior", 4, 1, 0, 0), ("mage", 0, 0, 4, 1), ("archer", 1, 4, 0, 0), ("thief", 0, 1, 0, 4) })
             {
                 s.StartNew(id);
-                var before = s.Class.StatsAt(1);
+                FieldHelper.Learn(s);
+                var before = s.Class.Base();
                 Assert.AreEqual(0, s.AutoAssign());
                 s.AddExp(s.Exp.NeedFor(1));
                 Assert.AreEqual(5, s.AutoAssign(), id);
@@ -195,6 +203,7 @@ namespace Fantasy.Tests
             yield return null; yield return null;
             Assert.IsTrue(hud.ImeEnabled, "이름 입력 화면에서는 한글 입력이 켜져야 한다");
             FieldHelper.Stats.StartNew("warrior", "한글이름");
+            FieldHelper.Learn(FieldHelper.Stats);
             yield return null; yield return null;
             Assert.IsFalse(hud.ImeEnabled, "게임 중에는 꺼야 한다");
             Assert.AreEqual("한글이름", FieldHelper.Stats.CharacterName);
@@ -222,12 +231,23 @@ namespace Fantasy.Tests
                 }
             }
 
+            s.StartNew("beginner");
+            s.Level = 8;
+            Assert.AreEqual(0, s.SkillPoints, "초보자는 SP 를 받지 않는다");
+            Assert.IsTrue(s.AdvanceFirst("mage"));
+            Assert.AreEqual(1, s.SkillPoints, "Lv.8 에 매지션이 되면 SP 는 1");
+            Assert.AreEqual(0, s.SkillLevel(0));
+            Assert.IsFalse(s.RaiseSkill(1), "선행 스킬을 배우기 전");
+            Assert.IsTrue(s.RaiseSkill(0));
+            Assert.AreEqual(1, s.SkillLevel(0));
+
             s.StartNew("warrior");
-            Assert.AreEqual(0, s.SkillPoints);
-            Assert.IsFalse(s.RaiseSkill(0), "포인트가 없으면 올릴 수 없다");
-            s.AddExp(s.Exp.NeedFor(1));
-            Assert.AreEqual(3, s.SkillPoints);
+            s.Level = 10;
+            Assert.AreEqual(1, s.SkillPoints);
+            s.Level = 11;
+            Assert.AreEqual(4, s.SkillPoints);
             Assert.IsFalse(s.RaiseSkill(2), "2차 전직 전에는 올릴 수 없다");
+            Assert.IsTrue(s.RaiseSkill(0));
             Assert.IsTrue(s.RaiseSkill(0));
             Assert.AreEqual(2, s.SkillLevel(0));
             Assert.AreEqual(2, s.SkillPoints);
@@ -235,7 +255,7 @@ namespace Fantasy.Tests
 
             var save = s.ToSave();
             s.StartNew("warrior");
-            Assert.AreEqual(1, s.SkillLevel(0));
+            Assert.AreEqual(0, s.SkillLevel(0));
             s.ApplySave(save);
             Assert.AreEqual(2, s.SkillLevel(0));
             save.skillUps = new[] { 99, 99 };                    // 손댄 저장 파일
@@ -243,7 +263,10 @@ namespace Fantasy.Tests
             Assert.AreEqual(0, s.SkillPoints);
             save.skillUps = null;                                // 스킬 포인트가 없던 예전 저장
             s.ApplySave(save);
-            Assert.AreEqual(3, s.SkillPoints);
+            Assert.AreEqual(4, s.SkillPoints);
+            s.Level = 30;
+            Assert.IsTrue(s.AdvanceSecond("fighter"));
+            Assert.AreEqual(62, s.SkillPoints, "전직 2번과 60레벨 분");
             Object.DestroyImmediate(go);
         }
 
@@ -272,6 +295,7 @@ namespace Fantasy.Tests
 #endif
             yield return FieldHelper.Open("forest");
             FieldHelper.Stats.StartNew("warrior");
+            FieldHelper.Learn(FieldHelper.Stats);
             var hud = Object.FindFirstObjectByType<GameHUD>();
             var kb = InputSystem.AddDevice<Keyboard>();
             yield return new WaitForSeconds(0.3f);
@@ -309,6 +333,7 @@ namespace Fantasy.Tests
 #endif
             yield return FieldHelper.Open("forest");
             FieldHelper.Stats.StartNew("warrior");
+            FieldHelper.Learn(FieldHelper.Stats);
             var hud = Object.FindFirstObjectByType<GameHUD>();
             var kb = InputSystem.AddDevice<Keyboard>();
             yield return new WaitForSeconds(0.3f);
@@ -330,6 +355,7 @@ namespace Fantasy.Tests
 #endif
             yield return FieldHelper.Open("forest");
             FieldHelper.Stats.StartNew("warrior");
+            FieldHelper.Learn(FieldHelper.Stats);
             var hud = Object.FindFirstObjectByType<GameHUD>();
             var kb = InputSystem.AddDevice<Keyboard>();
             yield return new WaitForSeconds(0.3f);
@@ -353,6 +379,7 @@ namespace Fantasy.Tests
             yield return new WaitForSeconds(0.3f);
             if (!s.Ready) yield return Capture(dir, "select.png");
             s.StartNew("warrior", "시그마");
+            FieldHelper.Learn(s);
             s.AddExp(3);
             s.Hp = s.MaxHp * 2 / 3; s.Mp = s.MaxMp / 2;
             yield return new WaitForSeconds(0.5f);
@@ -506,6 +533,7 @@ namespace Fantasy.Tests
             // 럭키세븐: 표창 두 개와 두 줄 피해
             maps.Load("forest");
             s.StartNew("thief");
+            FieldHelper.Learn(s);
             s.Level = 3;
             yield return new WaitForSeconds(0.3f);
             var dummy = new GameObject("Dummy").AddComponent<Fantasy.Combat.Enemy>();
@@ -520,6 +548,7 @@ namespace Fantasy.Tests
             Fantasy.Combat.CombatRules.Roll = keepRoll;
             Object.DestroyImmediate(dummy.gameObject);
             s.StartNew("warrior");
+            FieldHelper.Learn(s);
             yield return new WaitForSeconds(0.6f);
             s.GetComponent<Fantasy.Player.PlayerCombat>().TryAttack();
             yield return new WaitForSeconds(0.08f);
@@ -549,6 +578,7 @@ namespace Fantasy.Tests
             foreach (var id in new[] { "mage", "archer", "thief" })
             {
                 s.StartNew(id, "시그마");
+                FieldHelper.Learn(s);
                 yield return new WaitForSeconds(0.6f);
                 yield return Capture(dir, "class_" + id + ".png");
             }

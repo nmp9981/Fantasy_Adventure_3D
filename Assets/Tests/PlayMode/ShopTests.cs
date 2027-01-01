@@ -180,6 +180,8 @@ namespace Fantasy.Tests
             foreach (var c in _s.Db.classes)
                 foreach (var sk in c.skills.Concat(c.jobs?.SelectMany(j => j.skills) ?? Enumerable.Empty<Fantasy.Data.SkillData>())) Assert.IsNotEmpty(sk.desc, sk.id);
 
+            CollectionAssert.AreEqual(new[] { "[레벨 0 -> 1]", "MP -8, 데미지 135%" }, Fantasy.UI.Tooltip.OfSkill(_s, 0).Levels);
+            FieldHelper.Learn(_s);
             CollectionAssert.AreEqual(new[] { "[레벨 1 -> 2]", "MP -8, 데미지 135%", "MP -8, 데미지 142%" },
                 Fantasy.UI.Tooltip.OfSkill(_s, 0).Levels);
             Assert.AreEqual("[레벨 2에 해금]", Fantasy.UI.Tooltip.OfSkill(_s, 1).Levels[0]);

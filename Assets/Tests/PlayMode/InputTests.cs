@@ -64,6 +64,7 @@ namespace Fantasy.Tests
             _player.AddComponent<PlayerCombat>();
             _player.AddComponent<PlayerController>();     // Awake 에서 +X 를 본다
             _stats.StartNew(classId);
+            FieldHelper.Learn(_stats);
         }
 
         [UnityTest]

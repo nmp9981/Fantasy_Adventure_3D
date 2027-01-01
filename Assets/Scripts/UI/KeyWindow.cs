@@ -152,7 +152,7 @@ namespace Fantasy.UI
             if (slot >= 0 && slot < p.Skills.Count)
             {
                 var icon = SkillWindow.Icon(p.Skills[slot].id);
-                if (p.Level < p.Skills[slot].unlockLevel) GUI.color = new Color(0.45f, 0.45f, 0.45f, 0.8f);
+                if (p.SkillLevel(slot) < 1) GUI.color = new Color(0.45f, 0.45f, 0.45f, 0.8f);
                 if (icon != null) GUI.DrawTexture(r, icon);
                 GUI.color = old;
                 return;

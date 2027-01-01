@@ -11,9 +11,20 @@ namespace Fantasy.Data
         public int hp, mp, str, dex, intel, luk;
     }
 
+    /// <summary>레벨업이나 전직 때 늘어나는 HP·MP 의 범위(양 끝 포함).</summary>
+    [Serializable]
+    public class Growth
+    {
+        public int hpMin, hpMax, mpMin, mpMax;
+        /// <summary>참이면 MP 에 INT/10(소수점 버림)을 더한다.</summary>
+        public bool intMp;
+    }
+
     [Serializable]
     public class JobData
     {
+        /// <summary>2차 전직하며 늘어나는 HP·MP.</summary>
+        public Growth advance = new Growth();
         /// <summary>아대를 낀 이 직업의 크리티컬 퍼뎀(2.0 = 200%). 0 이면 기본값.</summary>
         public float critDamage;
         public string id;
@@ -123,7 +134,10 @@ namespace Fantasy.Data
         public AttackData attack;
         public List<SkillData> skills = new List<SkillData>();
         public StatBlock baseStats;
-        public StatBlock perLevel;
+        /// <summary>이 직업으로 레벨이 1 오를 때 늘어나는 HP·MP.</summary>
+        public Growth levelUp = new Growth();
+        /// <summary>이 직업으로 1차 전직하며 늘어나는 HP·MP.</summary>
+        public Growth advance = new Growth();
         public List<JobData> jobs;
 
         public int MainStat(StatBlock s)
@@ -131,23 +145,12 @@ namespace Fantasy.Data
             switch (attack.mainStat) { case "dex": return s.dex; case "intel": return s.intel; case "luk": return s.luk; default: return s.str; }
         }
 
-        /// <summary>
-        /// 레벨 level(1부터)의 능력치. HP·MP 는 기본치 + 레벨당 증가량 × (level-1).
-        /// STR·DEX·INT·LUK 는 기본치 그대로이며, 레벨업 포인트를 직접 나눠 올린다.
-        /// </summary>
-        public StatBlock StatsAt(int level)
+        /// <summary>시작 능력치의 사본. 레벨과 전직으로 늘어난 HP·MP 는 캐릭터가 따로 갖는다.</summary>
+        public StatBlock Base() => new StatBlock
         {
-            int n = Mathf.Max(0, level - 1);
-            return new StatBlock
-            {
-                hp = baseStats.hp + perLevel.hp * n,
-                mp = baseStats.mp + perLevel.mp * n,
-                str = baseStats.str,
-                dex = baseStats.dex,
-                intel = baseStats.intel,
-                luk = baseStats.luk,
-            };
-        }
+            hp = baseStats.hp, mp = baseStats.mp,
+            str = baseStats.str, dex = baseStats.dex, intel = baseStats.intel, luk = baseStats.luk,
+        };
     }
 
     [Serializable]
