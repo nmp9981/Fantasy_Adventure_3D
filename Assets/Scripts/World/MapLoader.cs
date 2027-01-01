@@ -61,7 +61,7 @@ namespace Fantasy.World
         {
             if (_switching || !Exists(id)) return;
             _switching = true;
-            ScreenFader.FadeOutThen(() => { Load(id, arrival); _switching = false; });
+            ScreenFader.FadeOutThen(() => { if (this == null) return; Load(id, arrival); _switching = false; });   // 그 사이 장면을 다시 열었으면 버린다
         }
 
         void ApplyAtmosphere(ThemeData t)

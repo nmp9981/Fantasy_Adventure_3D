@@ -88,6 +88,34 @@ namespace Fantasy.Tests
             Assert.AreEqual("새싹", SaveSystem.LoadAll()[0].name);
         }
 
+        [UnityTest]
+        public IEnumerator LeaveButton_Saves_AndReturnsToSelect_WithThatCharacter()
+        {
+            Make("warrior", "먼저");
+            yield return FieldHelper.Open("lith");
+            var hud = Object.FindFirstObjectByType<GameHUD>();
+            SaveSystem.Current = -1;
+            FieldHelper.Stats.StartNew("mage", "나중");
+            Assert.IsTrue(FieldHelper.Stats.Save());
+            FieldHelper.Stats.AddMeso(700);
+            yield return null; yield return null;
+
+            hud.AskLeave();
+            hud.CancelLeave();
+            Assert.IsFalse(hud.LeaveAsking);
+            Assert.AreEqual(0, SaveSystem.LoadAll()[1].meso, "취소하면 저장하지 않는다");
+            hud.AskLeave();
+            Assert.IsTrue(hud.LeaveToSelect());
+            yield return null; yield return null; yield return null;
+
+            Assert.AreEqual(700, SaveSystem.LoadAll()[1].meso);
+            var after = Object.FindFirstObjectByType<GameHUD>();
+            Assert.IsNotNull(after.Select, "선택창이 떠야 한다");
+            Assert.AreEqual(1, after.Select.Selected);
+            Assert.IsTrue(after.Select.Enter());
+            Assert.AreEqual("나중", FieldHelper.Stats.CharacterName);
+        }
+
         [Test]
         public void PureStats_IgnoreEquipmentAndSkills()
         {

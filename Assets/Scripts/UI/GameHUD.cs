@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using Fantasy.Player;
 using Fantasy.World;
 
@@ -126,7 +127,7 @@ namespace Fantasy.UI
             UpdateIme(kb);
             if (!player.Ready) return;
             // 상점·대화·키 설정 창이 떠 있으면 배치한 스킬·물약 키를 받지 않는다.
-            KeyBindings.Blocked = Shop != null || Talk != null || KeysOpen || Scroll != null;
+            KeyBindings.Blocked = LeaveAsking || Shop != null || Talk != null || KeysOpen || Scroll != null;
             if (Scroll != null && (kb.escapeKey.wasPressedThisFrame || player.Dead)) { Scroll = null; return; }
             if (KeysOpen && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame || player.Dead)) { KeysOpen = false; return; }
             if (kb.pKey.wasPressedThisFrame && !player.Dead && Shop == null && Talk == null) { KeysOpen = true; WorldMapOpen = false; }
@@ -152,6 +153,7 @@ namespace Fantasy.UI
             if (kb.oKey.wasPressedThisFrame || (SoundOpen && kb.escapeKey.wasPressedThisFrame)) { SoundOpen = !SoundOpen; if (!SoundOpen) PlayerPrefs.Save(); }
             if (player.Refused != null && (kb.escapeKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame
                 || kb.numpadEnterKey.wasPressedThisFrame)) player.DismissRefusal();
+            if (LeaveAsking && kb.escapeKey.wasPressedThisFrame) CancelLeave();
             if (kb.f5Key.wasPressedThisFrame) { Toast(player.Save() ? "저장했습니다" : "저장할 캐릭터 자리가 없습니다"); }
             if (kb.f9Key.wasPressedThisFrame) Toast(player.LoadSaved() ? "불러왔습니다" : "저장 파일이 없습니다");
             if (player.Dead && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) player.Respawn();
@@ -173,6 +175,54 @@ namespace Fantasy.UI
         /// <summary>한글 입력이 켜져 있는가.</summary>
         public bool ImeEnabled => _imeOn;
 
+        /// <summary>캐릭터 선택창으로 갈지 묻는 중인가.</summary>
+        public bool LeaveAsking { get; private set; }
+
+        public void AskLeave() { if (player != null && player.Ready) LeaveAsking = true; }
+
+        public void CancelLeave() => LeaveAsking = false;
+
+        /// <summary>지금 캐릭터를 저장하고 장면을 다시 열어 캐릭터 선택창으로 간다. 저장하지 못하면 그대로 남는다.</summary>
+        public bool LeaveToSelect()
+        {
+            LeaveAsking = false;
+            if (!player.Save()) { Toast("저장할 캐릭터 자리가 없습니다"); return false; }
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            return true;
+        }
+
+        /// <summary>하단 바의 빈칸 오른쪽에 두는 캐릭터 선택 단추의 자리.</summary>
+        public static Rect LeaveButtonRect(float width)
+        {
+            var blank = StatusSlots(width)[5];
+            float w = Mathf.Min(190f, blank.width - 16f);
+            return new Rect(blank.xMax - w - 8f, blank.y + 10f, w, blank.height - 19f);
+        }
+
+        GUIStyle _leaveText;
+
+        bool BlueButton(Rect r, string text)
+        {
+            var picture = ItemUi.Icon("charsel_button");
+            if (picture != null) { picture.filterMode = FilterMode.Bilinear; GUI.DrawTexture(r, picture, ScaleMode.StretchToFill); }
+            _leaveText ??= Style(20, TextAnchor.MiddleCenter, Color.white);
+            GUI.Label(r, text, _leaveText);
+            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+        }
+
+        void DrawLeave(float W)
+        {
+            Fill(new Rect(0f, 0f, W, 1024f), new Color(0f, 0f, 0f, 0.5f));
+            var box = new Rect(Mathf.Round(W / 2f - 270f), 380f, 540f, 210f);
+            Fill(box, new Color(0.49f, 0.53f, 0.58f));
+            Fill(new Rect(box.x + 4, box.y + 4, box.width - 8, box.height - 8), new Color(0.17f, 0.19f, 0.23f));
+            _leaveText ??= Style(20, TextAnchor.MiddleCenter, Color.white);
+            GUI.Label(new Rect(box.x, box.y + 30, box.width, 30), "캐릭터 선택창으로 갈까요?", _leaveText);
+            GUI.Label(new Rect(box.x, box.y + 68, box.width, 30), "지금 상태를 저장한 뒤 이동합니다.", _leaveText);
+            if (BlueButton(new Rect(box.x + 40, box.y + 130, 220, 52), "저장하고 이동")) LeaveToSelect();
+            else if (BlueButton(new Rect(box.x + 280, box.y + 130, 220, 52), "취소")) CancelLeave();
+        }
+
         void Toast(string m) { _msg = m; _msgUntil = Time.time + 2f; }
 
         void OnGUI()
@@ -187,6 +237,8 @@ namespace Fantasy.UI
             if (Select != null) { Select.Close(); Select = null; }
 
             DrawStatusBar(W);
+            if (LeaveAsking) { DrawLeave(W); return; }
+            if (BlueButton(LeaveButtonRect(W), "캐릭터 선택")) AskLeave();
             DrawBuffs(W);
 
             GUI.Label(new Rect(W - 1470, 12, 1450, 24), "방향키 이동(↑↓ 깊이) / Space·Alt 점프 / P 키설정 / K 스킬창 / I 아이템창 / E 장비창 / Q 퀘스트 / 왼쪽 Ctrl 공격 / 휠 카메라 거리 / F1 시점 / S 능력치 / M 미니맵 / O 소리 / W 월드맵 / F5 저장 / F9 불러오기", RightAligned());

@@ -35,7 +35,8 @@ namespace Fantasy.UI
         {
             _player = player;
             _list = SaveSystem.LoadAll();
-            Selected = _list.Count > 0 ? 0 : -1;
+            // 방금 하던 캐릭터가 있으면 그 캐릭터를 골라 둔다.
+            Selected = _list.Count == 0 ? -1 : Mathf.Clamp(SaveSystem.Current, 0, _list.Count - 1);
         }
 
         public void Select(int index)
